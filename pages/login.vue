@@ -22,8 +22,8 @@
 
       <div v-if="error" class="error">{{ error }}</div>
       <div id="tentativiEsauriti" v-if="tentativiEsauriti">
-        Superato il numero di tentativi di login. Aggiorna la pagina o <NuxtLink to="/passwordReset">clicca qui
-        </NuxtLink>.
+        Superato il numero di tentativi di login. Aggiorna la pagina o
+        <NuxtLink to="/passwordReset">clicca qui</NuxtLink>.
       </div>
     </div>
   </div>
@@ -43,14 +43,15 @@ const password = ref('')
 const error = ref('')
 const tentativiEsauriti = ref(false)
 const router = useRouter()
-const userStore = useUserStore()
+const user = useUserStore()
+const isAdmin = computed(() => user.categoria && user.categoria !== 'Utente')
 
 const maxTentativi = 3
 
 onMounted(() => {
-  userStore.loadFromStorage()
+  user.loadFromStorage()
 
-  if (userStore.isLoggedIn) {
+  if (user.isLoggedIn) {
     router.push('/')
   }
 
@@ -61,14 +62,14 @@ onMounted(() => {
 const login = async () => {
   if (tentativiEsauriti.value) return
 
-  const { data } = await useFetch('/api/login', {
+  const { data } = await useFetch('/api/auth/login', {
     method: 'POST',
     body: { username: username.value, password: password.value }
   })
 
   if (data.value?.success) {
     localStorage.setItem('tentativiLogin', '0')
-    userStore.login({
+    user.login({
       username: data.value.username,
       categoria: data.value.categoria
     })

@@ -1,7 +1,26 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@tailwind utilities;
+
 
 @custom-variant dark (&:is(.dark *));
+
+/* assets/css/main.css */
+.button {
+  @apply bg-green-700 text-white p-2 rounded-md;
+}
+
+.tag {
+  @apply text-xs bg-green-700 rounded-md p-1;
+}
+
+.filterBox {
+  @apply border border-gray-300 rounded px-2 py-1 w-full text-sm text-[#39393A] bg-white;
+}
+
+.input {
+  @apply border border-gray-300 rounded px-2 py-1 w-full;
+}
 
 @theme inline {
   --color-background: var(--background);

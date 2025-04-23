@@ -1,15 +1,24 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import tailwindcss from "@tailwindcss/vite";
+// import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
+  app: {
+    head: {
+      title: "Remotegate", // default fallback title
+      htmlAttrs: {
+        lang: "it",
+      },
+      link: [{ rel: "icon", type: "image/x-icon", href: "/logo.ico" }],
+    },
+  },
   modules: [
     "@nuxt/icon",
     "@nuxt/ui",
-    "shadcn-nuxt",
     "@pinia/nuxt",
     "@vite-pwa/nuxt", // ✅ questo va bene
+    // "shadcn-nuxt",
   ],
   pwa: {
     registerType: "autoUpdate",
@@ -38,13 +47,13 @@ export default defineNuxtConfig({
     },
   },
   css: ["~/assets/css/main.css"],
-  vite: {
+  /*vite: {
     plugins: [tailwindcss()],
-  },
-  shadcn: {
+  },*/
+  /*shadcn: {
     prefix: "",
     componentDir: "./components/ui",
-  },
+  },*/
   devServer: {
     host: "0.0.0.0",
   },
