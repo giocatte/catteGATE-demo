@@ -1,0 +1,53 @@
+import { defineEventHandler, readBody } from "h3";
+import pool from "@/server/utils/db";
+
+export default defineEventHandler(async (event) => {
+  const body = await readBody(event);
+  const {
+    username,
+    password,
+    nome,
+    cognome,
+    email,
+    categoria = "Utente",
+    societa = "",
+    valido = true,
+  } = body;
+
+  // Mock temporaneo del responsabile
+  const usernameresponsabile =
+    categoria !== "SuperAmministratore" ? "admin" : null;
+
+  try {
+    const client = await pool.connect();
+
+    await client.query(
+      `INSERT INTO utente (
+        username, password, nome, cognome, email, categoria, societa,
+        valido, usernameresponsabile, passworderrate, livello
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, 0)`,
+      [
+        username,
+        password,
+        nome,
+        cognome,
+        email,
+        categoria,
+        societa,
+        valido,
+        usernameresponsabile,
+      ]
+    );
+
+    client.release();
+    return { success: true, message: "Utente creato con successo" };
+  } catch (err) {
+    console.error("Errore inserimento utente:", err);
+    throw createError({
+      statusCode: 500,
+      statusMessage: "Errore inserimento utente",
+      message: err instanceof Error ? err.message : "Errore sconosciuto",
+    });
+  }
+});

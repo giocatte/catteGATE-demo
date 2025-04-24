@@ -1,0 +1,86 @@
+<template>
+  <div class="contenitore_main p-4">
+    <h1 class="text-2xl font-bold mb-4">Lista Utenti</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <input v-model="search.nome" placeholder="Nome" class="input" />
+      <input v-model="search.cognome" placeholder="Cognome" class="input" />
+      <input v-model="search.email" placeholder="Email" class="input" />
+      <select v-model="search.categoria" class="input">
+        <option value="">Tutte le categorie</option>
+        <option v-for="cat in categorieDisponibili" :key="cat" :value="cat">{{ cat }}</option>
+      </select>
+    </div>
+
+    <div v-if="loading" class="text-center">
+      <img src="/images/spinningball.gif" class="worker mx-auto" />
+    </div>
+
+    <UCard v-for="utente in utentiFiltrati" :key="utente.username" class="mb-4">
+      <template #header>
+        <div class="font-semibold">{{ utente.nome }} {{ utente.cognome }}</div>
+      </template>
+      <template #default>
+        <div>Email: {{ utente.email }}</div>
+        <div>Categoria: {{ utente.categoria }}</div>
+        <div>Username: {{ utente.username }}</div>
+        <div>Valido: {{ utente.valido ? 'Sì' : 'No' }}</div>
+      </template>
+    </UCard>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+
+interface Utente {
+  username: string
+  nome: string
+  cognome: string
+  email: string
+  categoria: string
+  valido: boolean
+}
+
+const utenti = ref<Utente[]>([])
+const loading = ref(false)
+
+const search = ref({
+  nome: '',
+  cognome: '',
+  email: '',
+  categoria: ''
+})
+
+const categorieDisponibili = ref(["Utente", "Amministratore", "SuperAmministratore"])
+
+onMounted(async () => {
+  loading.value = true
+  try {
+    const data = await $fetch<Utente[]>('/api/utenti')
+    if (data) {
+      utenti.value = data
+    }
+  } catch (error) {
+    console.error('Error fetching utenti:', error)
+  }
+  loading.value = false
+})
+
+const utentiFiltrati = computed(() => {
+  return utenti.value.filter(u => {
+    return (
+      (!search.value.nome || u.nome.toLowerCase().includes(search.value.nome.toLowerCase())) &&
+      (!search.value.cognome || u.cognome.toLowerCase().includes(search.value.cognome.toLowerCase())) &&
+      (!search.value.email || u.email.toLowerCase().includes(search.value.email.toLowerCase())) &&
+      (!search.value.categoria || u.categoria === search.value.categoria)
+    )
+  })
+})
+</script>
+
+<style scoped lang="postcss">
+.input {
+  @apply border p-2 rounded w-full;
+}
+</style>

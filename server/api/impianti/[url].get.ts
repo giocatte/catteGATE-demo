@@ -1,56 +1,44 @@
-import { defineEventHandler, getRouterParam, getQuery } from "h3";
+import { defineEventHandler, getRouterParam } from "h3";
+import pool from "@/server/utils/db";
 
-// MOCK temporaneo:
-const mockImpianti = [
-  {
-    url: "impianto1",
-    nome: "Impianto 1",
-    loginuser: "admin",
-    percorsoiniziale: "/dashboard",
-    scheme: "https",
-    scadenzaimpianto: Date.now() + 1000 * 60 * 60 * 24 * 30,
-    tipoimpianto: "VPN",
-    commessa: "Commessa A",
-    cliente: "Cliente X",
-    stato: "Attivo",
-  },
-  {
-    url: "impianto2",
-    nome: "Impianto 2",
-    loginuser: "user",
-    percorsoiniziale: "/monitor",
-    scheme: "http",
-    scadenzaimpianto: Date.now() + 1000 * 60 * 60 * 24 * 60,
-    tipoimpianto: "4G",
-    commessa: "Commessa B",
-    cliente: "Cliente Y",
-    stato: "Inattivo",
-  },
-  {
-    nome: "Impianto 3",
-    url: "impianto3",
-    percorsoiniziale: "/monitor",
-    scheme: "http",
-    tipoimpianto: "4G",
-    commessa: "Commessa C",
-    cliente: "Cliente Z",
-    stato: "Attivo",
-    scadenzaimpianto: Date.now() + 1000 * 60 * 60 * 24 * 90, // +90 giorni
-  },
-];
-
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   const url = getRouterParam(event, "url");
-  const utente = "admin"; // mock user
-  const impianto = mockImpianti.find((i) => i.url === url);
 
-  if (!impianto) {
+  const client = await pool.connect();
+
+  try {
+    const result = await client.query(
+      `SELECT
+        url,
+        nome,
+        loginuser,
+        percorsoiniziale,
+        scheme,
+        tipoimpianto,
+        commessa,
+        cliente,
+        stato,
+        scadenzaimpianto
+      FROM impianto
+      WHERE url = $1`,
+      [url]
+    );
+
+    if (result.rows.length === 0) {
+      throw createError({
+        statusCode: 404,
+        statusMessage: "Impianto non trovato",
+      });
+    }
+
+    return result.rows[0];
+  } catch (err) {
+    console.error("Errore caricamento impianto:", err);
     throw createError({
-      statusCode: 404,
-      statusMessage: "Impianto non trovato",
+      statusCode: 500,
+      statusMessage: "Errore caricamento impianto",
     });
+  } finally {
+    client.release();
   }
-
-  // Se vuoi filtrare anche per utente, puoi aggiungerlo
-  return impianto;
 });

@@ -70,8 +70,12 @@
             @click.prevent="associa(impianto.url)">
             <Icon name="ion:people" size="22"></Icon>
           </a>
-          <a :href="`grant?url=https://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`" target="_blank"
+          <!-- <a :href="`grant?url=https://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`" target="_blank"
             class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center">
+            <Icon name="ion:open-outline" size="22"></Icon>
+          </a> -->
+          <a :href="`${impianto.url}${impianto.percorsoiniziale}`" target="_blank"
+            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center" title="Modifica Impianto">
             <Icon name="ion:open-outline" size="22"></Icon>
           </a>
         </div>
@@ -98,7 +102,19 @@ const cliente = ref('')
 const commessa = ref('')
 const stato = ref('')
 
-const impianti = ref([])
+interface Impianto {
+  nome: string
+  url: string
+  tipoimpianto: string
+  commessa?: string
+  cliente?: string
+  scadenzaimpianto?: string
+  stato?: string
+  scheme?: string
+  percorsoiniziale?: string
+}
+
+const impianti = ref<Impianto[]>([])
 const loading = ref(false)
 
 onMounted(() => {
@@ -121,11 +137,16 @@ async function fetchImpianti() {
     }
   })
 
-  if (!error.value) impianti.value = data.value
+  if (!error.value && Array.isArray(data.value)) impianti.value = data.value
   loading.value = false
 }
 
-const autocomplete = ref({
+const autocomplete = ref<{
+  tipoimpianto: string[],
+  cliente: string[],
+  commessa: string[],
+  stato: string[]
+}>({
   tipoimpianto: [],
   cliente: [],
   commessa: [],
@@ -135,7 +156,12 @@ const autocomplete = ref({
 async function fetchAutocomplete() {
   const { data, error } = await useFetch('/api/impianti/autocomplete')
   if (!error.value && data.value) {
-    autocomplete.value = data.value
+    autocomplete.value = {
+      tipoimpianto: data.value.tipoimpianto || [],
+      cliente: data.value.cliente || [],
+      commessa: data.value.commessa || [],
+      stato: data.value.stato || []
+    }
     console.log('Autocomplete:', data.value)
   }
 }
@@ -144,12 +170,14 @@ const selectedCliente = ref<string[]>([])
 const selectedCommessa = ref<string[]>([])
 const selectedStato = ref<string[]>([])
 
-function modifica(url) {
-  console.log('Modifica impianto:', url)
-  // TODO: apri modale
+const router = useRouter()
+
+function modifica(url: string) {
+  router.push(`/impianti/${url}`)
 }
 
-function associa(url) {
+
+function associa(url: any) {
   console.log('Associa utenti a:', url)
   // TODO: apri modale
 }

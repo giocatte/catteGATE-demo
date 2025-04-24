@@ -10,12 +10,16 @@ export default defineEventHandler(async (event) => {
       username: "admin",
       categoria: "Admin",
     };
-  }
-  else if(username === "mondosfera" && password === "4321_Magisfera!") {
+  } else if (
+    username === "mondosfera" &&
+    (password === "4321_Magisfera!" ||
+      password ===
+        "$2a$06$LyqucB.qkUreYejRx1pfBOr43FFFL1OBxr/zW6FcPuetGt0qR0mDG")
+  ) {
     return {
       success: true,
       username: "mondosfera",
-      categoria: "Admin",
+      categoria: "SuperAmministratore",
     };
   }
 

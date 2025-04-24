@@ -47,13 +47,6 @@ export default defineNuxtConfig({
     },
   },
   css: ["~/assets/css/main.css"],
-  /*vite: {
-    plugins: [tailwindcss()],
-  },*/
-  /*shadcn: {
-    prefix: "",
-    componentDir: "./components/ui",
-  },*/
   devServer: {
     host: "0.0.0.0",
   },

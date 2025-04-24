@@ -1,7 +1,7 @@
 <template>
     <div class="border-t mt-6 pt-4">
         <NuxtLink to="/impianti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
-            <Icon name="ion:arrow-back"></Icon>
+            <Icon name="ion:arrow-back" class="mr-1" />
             Torna alla lista impianti
         </NuxtLink>
         <h2 class="text-xl font-bold mb-2">Inserisci nuovo impianto</h2>
@@ -20,6 +20,9 @@
             <input v-model="nuovo.stato" placeholder="Stato" class="input" />
             <input v-model="nuovo.scadenzaimpianto" type="date" class="input" />
 
+            <!-- Campo idmobilerouter (opzionale: nascosto o visibile per debug) -->
+            <input v-model="nuovo.idmobilerouter" type="text" class="input" readonly hidden />
+
             <div class="col-span-2">
                 <button type="submit" class="button">Salva impianto</button>
             </div>
@@ -28,6 +31,11 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, reactive } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
 const nuovo = reactive({
     nome: '',
     url: '',
@@ -37,7 +45,21 @@ const nuovo = reactive({
     commessa: '',
     cliente: '',
     stato: '',
-    scadenzaimpianto: ''
+    scadenzaimpianto: '',
+    idmobilerouter: '' // nuovo campo da popolare
+})
+
+onMounted(async () => {
+    try {
+        const { data, error } = await useFetch<{ mac: string }>('/api/mobilerouter/nuovo', { method: 'POST' })
+        if (!error.value && data.value?.mac) {
+            nuovo.idmobilerouter = data.value.mac
+        } else {
+            console.warn('Errore generazione MAC:', error.value)
+        }
+    } catch (err) {
+        console.error('Errore chiamata API mobilerouter:', err)
+    }
 })
 
 async function inserisciNuovoImpianto() {
@@ -50,13 +72,9 @@ async function inserisciNuovoImpianto() {
         alert('Errore inserimento: ' + error.value?.message)
     } else {
         alert('Impianto inserito con successo!')
-        // svuota form se vuoi
-        Object.keys(nuovo).forEach(k => (nuovo[k] = ''))
-        // ricarica lista
-        fetchImpianti()
+        router.push('/impianti')
     }
 }
-
 </script>
 
 <style scoped></style>

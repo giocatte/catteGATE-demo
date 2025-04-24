@@ -62,7 +62,7 @@ onMounted(() => {
 const login = async () => {
   if (tentativiEsauriti.value) return
 
-  const { data } = await useFetch('/api/auth/login', {
+  const { data } = await $fetch('/api/auth/login', {
     method: 'POST',
     body: { username: username.value, password: password.value }
   })
