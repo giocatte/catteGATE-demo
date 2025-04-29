@@ -44,7 +44,7 @@ export default defineEventHandler(async (event) => {
     console.error("Errore aggiornamento impianto:", err.message);
     throw createError({
       statusCode: 500,
-      statusMessage: "Errore durante l’aggiornamento nel database.",
+      statusMessage: "Errore durante l'aggiornamento nel database.",
       message: err.message,
     });
   }

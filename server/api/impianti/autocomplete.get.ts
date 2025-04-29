@@ -38,3 +38,39 @@ export default defineEventHandler(async (event) => {
     client.release();
   }
 });
+
+// JSON utilizzato da tomcat originarialmente
+// {
+//   "tipoimpianto": [
+//       "plantMANAGER LT",
+//       "KIS",
+//       "plantMANAGER LD",
+//       "plantMANAGER",
+//       "pCO WEB",
+//       "plantMANAGER XS"
+//   ],
+//   "commessa": [
+//       "0287-18",
+//       "0172-21",
+//       "0833_21 (0323-16)",
+//       "0320-22",
+//       "0383-21",
+//       "0611_23",
+//       "0321-22",
+//       "0446_23",
+//       "0233-18",
+//       "0378_24"
+//   ],
+//   "cliente": [
+//       "TMI",
+//       "MONASTERO S. MARIA DELLA NEVE",
+//       "UNIVERSITA' DI PADOVA",
+//       "MIRAMARE VILLAGE SRL",
+//       "ZAMA SPORT",
+//       "WINDTECH"
+//   ],
+//   "stato": [
+//       "ATTIVO",
+//       "EXPIRED"
+//   ]
+// }

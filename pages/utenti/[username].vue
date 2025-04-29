@@ -15,11 +15,21 @@
                 <option v-for="cat in categorieDisponibili" :key="cat" :value="cat">{{ cat }}</option>
             </select>
             <input v-model="form.societa" placeholder="Società" class="input" />
+            <UInput v-model="form.nuovaPassword" placeholder="Password" variant="ghost" size="lg"
+                class="flex justify-between items-center border border-gray-300 rounded w-full text-base" :type="showPassword ? 'text' : 'password'"
+                :ui="{ trailing: 'relative end-auto', base: 'rounded-none h-full px-2 py-1', root: 'bg-black text-white' }">
+                <template #trailing>
+                    <UButton color="neutral" :icon="showPassword ? 'ion:eye-disabled' : 'ion:eye'" class="p-1.5"
+                        :size="showPassword ? 'xl' : 'lg'" :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                        :aria-pressed="showPassword" aria-controls="password" @click="showPassword = !showPassword">
+                    </UButton>
+                </template>
+            </UInput>
+            <input v-model="form.usernameresponsabile" placeholder="Responsabile" class="input cursor-not-allowed"
+                disabled />
             <label class="flex items-center gap-2">
                 <input type="checkbox" v-model="form.valido" /> Valido
             </label>
-            <input v-model="form.usernameresponsabile" placeholder="Responsabile" class="input cursor-not-allowed" disabled />
-
             <div class="col-span-2">
                 <button type="submit" class="button">Salva modifiche</button>
             </div>
@@ -34,6 +44,7 @@ import { ref, reactive, onMounted } from 'vue'
 const route = useRoute()
 const router = useRouter()
 const username = route.params.username as string
+const showPassword = ref(false)
 
 const categorieDisponibili = ref(["Utente", "Amministratore", "SuperAmministratore"])
 
@@ -45,7 +56,8 @@ const form = reactive({
     categoria: '',
     societa: '',
     valido: true,
-    usernameresponsabile: ''
+    usernameresponsabile: '',
+    nuovaPassword: ''
 })
 
 onMounted(async () => {

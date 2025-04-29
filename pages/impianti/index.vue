@@ -64,22 +64,21 @@
           <span v-if="user.categoria !== 'Utente'" class="tag stato">{{ impianto.stato }}</span>
         </div>
         <div class="max-w-full flex flex-row self-end gap-x-2">
-          <a v-if="user.categoria !== 'Utente'"
-            class="bg-green-700 rounded-md px-2 py-1 flex items-center justify-center cursor-pointer"
-            @click.prevent="modifica(impianto.url)">
+          <NuxtLink v-if="user.categoria !== 'Utente'" :to="`/impianti/${impianto.url}`"
+            class="bg-green-700 rounded-md px-2 py-1 flex items-center justify-center cursor-pointer">
             <Icon name="ion:edit" size="22"></Icon>
-          </a>
-          <a v-if="user.categoria !== 'Utente'"
-            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer"
-            @click.prevent="associa(impianto.url)">
+          </NuxtLink>
+          <NuxtLink v-if="user.categoria !== 'Utente'" :to="`impianti/${impianto.url}/utenti`"
+            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer">
             <Icon name="ion:people" size="22"></Icon>
-          </a>
+          </NuxtLink>
           <!-- <a :href="`grant?url=https://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`" target="_blank"
             class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center">
             <Icon name="ion:open-outline" size="22"></Icon>
           </a> -->
           <a :href="`${impianto.url}${impianto.percorsoiniziale}`" target="_blank"
-            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer" title="Modifica Impianto">
+            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer"
+            title="Modifica Impianto">
             <Icon name="ion:open-outline" size="22"></Icon>
           </a>
         </div>
@@ -93,6 +92,7 @@
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
 
@@ -128,21 +128,10 @@ onMounted(() => {
 
 watch([filtro, tipoImpianto, cliente, commessa, stato], fetchImpianti)
 
-async function fetchImpianti() {
-  loading.value = true
-  const { data, error } = await useFetch('/api/impianti', {
-    params: {
-      filtro: filtro.value,
-      tipoimpianto: selectedTipo.value,
-      cliente: selectedCliente.value,
-      commessa: selectedCommessa.value,
-      stato: selectedStato.value
-    }
-  })
-
-  if (!error.value && Array.isArray(data.value)) impianti.value = data.value
-  loading.value = false
-}
+const selectedTipo = ref<string[]>([])
+const selectedCliente = ref<string[]>([])
+const selectedCommessa = ref<string[]>([])
+const selectedStato = ref<string[]>([])
 
 const autocomplete = ref<{
   tipoimpianto: string[],
@@ -156,34 +145,46 @@ const autocomplete = ref<{
   stato: []
 })
 
-async function fetchAutocomplete() {
-  const { data, error } = await useFetch('/api/impianti/autocomplete')
-  if (!error.value && data.value) {
-    autocomplete.value = {
-      tipoimpianto: data.value.tipoimpianto || [],
-      cliente: data.value.cliente || [],
-      commessa: data.value.commessa || [],
-      stato: data.value.stato || []
+async function fetchImpianti() {
+  loading.value = true;
+  try {
+    const data = await $fetch('/api/impianti', {
+      params: {
+        filtro: filtro.value,
+        tipoimpianto: selectedTipo.value,
+        cliente: selectedCliente.value,
+        commessa: selectedCommessa.value,
+        stato: selectedStato.value,
+      },
+    });
+
+    if (Array.isArray(data)) {
+      impianti.value = data;
     }
+  } catch (error) {
+    console.error('Error fetching impianti:', error);
+  } finally {
+    loading.value = false;
   }
 }
-const selectedTipo = ref<string[]>([])
-const selectedCliente = ref<string[]>([])
-const selectedCommessa = ref<string[]>([])
-const selectedStato = ref<string[]>([])
 
-const router = useRouter()
 
-function modifica(url: string) {
-  router.push(`/impianti/${url}`)
+async function fetchAutocomplete() {
+  try {
+    const data = await $fetch('/api/impianti/autocomplete');
+
+    if (data) {
+      autocomplete.value = {
+        tipoimpianto: data.tipoimpianto || [],
+        cliente: data.cliente || [],
+        commessa: data.commessa || [],
+        stato: data.stato || [],
+      };
+    }
+  } catch (error) {
+    console.error('Error fetching autocomplete data:', error);
+  }
 }
-
-
-function associa(url: any) {
-  console.log('Associa utenti a:', url)
-  // TODO: apri modale
-}
-
 </script>
 
 <style scoped></style>

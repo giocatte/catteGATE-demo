@@ -31,6 +31,8 @@
 </template>
 
 <script setup lang="ts">
+import { useRoute, useRouter } from 'vue-router'
+import { reactive } from 'vue'
 const route = useRoute()
 const router = useRouter()
 const url = route.params.url as string
@@ -67,7 +69,7 @@ const form = reactive({
 
 async function salvaModifiche() {
     const { error } = await useAsyncData(() =>
-        $fetch(`/api/impianti/${url}`, {
+        useFetch(`/api/impianti/${url}`, {
             method: 'PUT' as any,
             body: form
         })
@@ -80,6 +82,7 @@ async function salvaModifiche() {
         router.push('/impianti')
     }
 }
+
 </script>
 
 <style scoped></style>

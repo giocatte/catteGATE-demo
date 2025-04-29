@@ -22,6 +22,10 @@
   @apply border border-gray-300 rounded px-2 py-1 w-full;
 }
 
+.input option{
+  @apply text-white bg-black text-base;
+}
+
 .select {
   @apply border border-gray-300 bg-black rounded px-2 py-1 w-full;
 }
