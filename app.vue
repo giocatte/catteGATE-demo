@@ -1,7 +1,7 @@
 <template>
   <UApp>
-    <div class="w-full flex justify-end">
-      <p v-if="user" class="mr-2 mt-2 font-mono">user: {{ user.username }}</p>
+    <div class="w-full p-2.5 flex justify-end">
+      <p v-if="user?.username" class="font-mono">user: {{ user.username }}</p>
     </div>
     <NuxtPage />
   </UApp>

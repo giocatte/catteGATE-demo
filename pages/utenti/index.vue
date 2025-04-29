@@ -28,17 +28,24 @@
       <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{
         root: 'rounded-md border border-gray-300 shadow-sm',
         header: 'p-2 sm:px-4 flex items-center justify-between bg-gray-300 text-gray-800 rounded-t-sm',
-        body: 'p-2 sm:px-4 flex flex-col gap-y-3',
+        body: 'p-2 sm:px-4 flex flex-row items-end justify-between',
         footer: 'p-2 sm:px-4'
       }">
         <template #header>
           <div class="font-semibold">{{ utente.nome }} {{ utente.cognome }}</div>
         </template>
         <template #default>
-          <div>Email: {{ utente.email }}</div>
-          <div>Categoria: {{ utente.categoria }}</div>
-          <div>Username: {{ utente.username }}</div>
-          <div>Valido: {{ utente.valido ? 'Sì' : 'No' }}</div>
+          <div>
+            <div>Email: {{ utente.email }}</div>
+            <div>Categoria: {{ utente.categoria }}</div>
+            <div>Username: {{ utente.username }}</div>
+            <div>Valido: {{ utente.valido ? 'Sì' : 'No' }}</div>
+          </div>
+          <div>
+            <NuxtLink :to="`/utenti/${utente.username}`">
+              <Icon name="ion:edit" size="20" class="text-green-400"></Icon>
+            </NuxtLink>
+          </div>
         </template>
       </UCard>
     </div>
