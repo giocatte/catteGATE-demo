@@ -1,6 +1,10 @@
 <template>
   <div class="contenitore_main p-4 flex flex-col gap-y-4">
     <div class="flex justify-between mb-6">
+      <NuxtLink to="/" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
+        <Icon name="ion:arrow-back" />
+        Torna alla Home
+      </NuxtLink>
       <h1 class="text-xl font-bold">Gestione Impianti</h1>
       <NuxtLink v-if="user?.categoria !== 'Utente'" to="/impianti/nuovo" class="button flex items-center w-fit">
         <Icon name="ion:add-circle-outline" size="24"></Icon>Nuovo Impianto
@@ -61,12 +65,12 @@
         </div>
         <div class="max-w-full flex flex-row self-end gap-x-2">
           <a v-if="user.categoria !== 'Utente'"
-            class="bg-green-700 rounded-md px-2 py-1 flex items-center justify-center"
+            class="bg-green-700 rounded-md px-2 py-1 flex items-center justify-center cursor-pointer"
             @click.prevent="modifica(impianto.url)">
             <Icon name="ion:edit" size="22"></Icon>
           </a>
           <a v-if="user.categoria !== 'Utente'"
-            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center"
+            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer"
             @click.prevent="associa(impianto.url)">
             <Icon name="ion:people" size="22"></Icon>
           </a>
@@ -75,7 +79,7 @@
             <Icon name="ion:open-outline" size="22"></Icon>
           </a> -->
           <a :href="`${impianto.url}${impianto.percorsoiniziale}`" target="_blank"
-            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center" title="Modifica Impianto">
+            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer" title="Modifica Impianto">
             <Icon name="ion:open-outline" size="22"></Icon>
           </a>
         </div>
@@ -94,7 +98,6 @@ import { ref, watch, onMounted } from 'vue'
 
 const user = useUserStore()
 user.loadFromStorage()
-const isAdmin = computed(() => user.categoria && user.categoria !== 'Utente')
 
 const filtro = ref('')
 const tipoImpianto = ref('')
@@ -162,7 +165,6 @@ async function fetchAutocomplete() {
       commessa: data.value.commessa || [],
       stato: data.value.stato || []
     }
-    console.log('Autocomplete:', data.value)
   }
 }
 const selectedTipo = ref<string[]>([])

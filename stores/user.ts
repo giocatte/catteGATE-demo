@@ -1,33 +1,59 @@
+import { defineStore } from "pinia";
+
 export const useUserStore = defineStore("user", {
   state: () => ({
-    username: null as string | null,
-    categoria: null as string | null,
+    username: "" as string,
+    categoria: "" as string,
+    token: "" as string, // se in futuro vorrai gestire sessione più sicura
   }),
-  getters: {
-    isLoggedIn: (state) => !!state.username,
-  },
+
   actions: {
-    loadFromStorage() {
-      if (import.meta.client) {
-        this.username = localStorage.getItem("username");
-        this.categoria = localStorage.getItem("categoria");
-      }
-    },
-    login({ username, categoria }: { username: string; categoria: string }) {
+    setUser(username: string, categoria: string) {
       this.username = username;
       this.categoria = categoria;
-      if (import.meta.client) {
-        localStorage.setItem("username", username);
-        localStorage.setItem("categoria", categoria);
+      this.saveToStorage();
+    },
+
+    clearUser() {
+      this.username = "";
+      this.categoria = "";
+      this.token = "";
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("user");
       }
     },
-    logout() {
-      this.username = null;
-      this.categoria = null;
-      if (import.meta.client) {
-        localStorage.removeItem("username");
-        localStorage.removeItem("categoria");
+
+    saveToStorage() {
+      if (typeof window !== "undefined") {
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            username: this.username,
+            categoria: this.categoria,
+            token: this.token,
+          })
+        );
       }
     },
+
+    loadFromStorage() {
+      if (typeof window !== "undefined") {
+        const data = localStorage.getItem("user");
+        if (data) {
+          const obj = JSON.parse(data);
+          this.username = obj.username || "";
+          this.categoria = obj.categoria || "";
+          this.token = obj.token || "";
+        }
+      }
+    },
+  },
+
+  getters: {
+    isAuthenticated: (state) => !!state.username,
+    isAdmin: (state) =>
+      state.categoria === "Amministratore" ||
+      state.categoria === "SuperAmministratore",
+    isSuperAdmin: (state) => state.categoria === "SuperAmministratore",
   },
 });

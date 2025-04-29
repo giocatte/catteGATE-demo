@@ -8,14 +8,14 @@
       </span>
     </div>
 
-    <div id="contenitore" class="contenitore_main">
+    <div id="contenitore" class="flex flex-col items-center justify-center gap-y-5">
       <h1>I tuoi impianti remoti, <b>sempre con te</b></h1>
-      <img class="logo_login_remotegate" src="/images/logo.png" />
+      <img class="size-48" src="/images/logo.png" />
 
-      <form @submit.prevent="login" class="formstyle">
+      <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4">
         <input v-model="username" type="text" placeholder="username" />
         <input v-model="password" type="password" placeholder="password" />
-        <button class="round-button">LOGIN</button>
+        <button class="button w-[80%]">LOGIN</button>
         <br />
         <NuxtLink to="/passwordReset">Recupero password</NuxtLink>
       </form>
@@ -30,10 +30,6 @@
 </template>
 
 <script setup>
-definePageMeta({
-  middleware: 'guest'
-})
-
 import { ref, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
@@ -44,14 +40,13 @@ const error = ref('')
 const tentativiEsauriti = ref(false)
 const router = useRouter()
 const user = useUserStore()
-const isAdmin = computed(() => user.categoria && user.categoria !== 'Utente')
 
 const maxTentativi = 3
 
 onMounted(() => {
   user.loadFromStorage()
 
-  if (user.isLoggedIn) {
+  if (user.isAuthenticated) {
     router.push('/')
   }
 
@@ -59,20 +54,17 @@ onMounted(() => {
   tentativiEsauriti.value = tentativi >= maxTentativi
 })
 
-const login = async () => {
+async function login() {
   if (tentativiEsauriti.value) return
 
-  const { data } = await $fetch('/api/auth/login', {
+  const result = await $fetch('/api/auth/login', {
     method: 'POST',
     body: { username: username.value, password: password.value }
   })
 
-  if (data.value?.success) {
+  if (result?.success) {
     localStorage.setItem('tentativiLogin', '0')
-    user.login({
-      username: data.value.username,
-      categoria: data.value.categoria
-    })
+    user.setUser(result.username, result.categoria);
     router.push('/')
   } else {
     let tentativi = Number(localStorage.getItem('tentativiLogin')) || 0
@@ -86,6 +78,7 @@ const login = async () => {
   }
 }
 
+
 </script>
 
 <style scoped>
@@ -94,10 +87,5 @@ const login = async () => {
   top: 10px;
   right: 25px;
   text-align: right;
-}
-
-.logo_login_remotegate {
-  margin-top: 20px;
-  width: 200px;
 }
 </style>

@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "tailwindcss/preflight";
 @tailwind utilities;
 
 
@@ -8,7 +7,7 @@
 
 /* assets/css/main.css */
 .button {
-  @apply bg-green-700 text-white p-2 rounded-md;
+  @apply bg-green-700 text-white p-2 rounded-md cursor-pointer;
 }
 
 .tag {
@@ -21,6 +20,10 @@
 
 .input {
   @apply border border-gray-300 rounded px-2 py-1 w-full;
+}
+
+.select {
+  @apply border border-gray-300 bg-black rounded px-2 py-1 w-full;
 }
 
 @theme inline {

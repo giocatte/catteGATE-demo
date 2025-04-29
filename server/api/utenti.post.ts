@@ -12,11 +12,11 @@ export default defineEventHandler(async (event) => {
     categoria = "Utente",
     societa = "",
     valido = true,
+    usernameresponsabile,
   } = body;
 
   // Mock temporaneo del responsabile
-  const usernameresponsabile =
-    categoria !== "SuperAmministratore" ? "admin" : null;
+  // const usernameresponsabile = categoria !== "SuperAmministratore" ? "admin" : null;
 
   try {
     const client = await pool.connect();

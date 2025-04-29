@@ -11,6 +11,9 @@
                 <button class="button">Utenti</button>
             </NuxtLink>
         </div>
+        <div class="flex justify-center p-10">
+            <button class="button" @click="logOut()">LogOut</button>
+        </div>
     </div>
 </template>
 
@@ -29,10 +32,15 @@ const router = useRouter()
 onMounted(() => {
     user.loadFromStorage()
 
-    if (!user.isLoggedIn) {
+    if (!user.isAuthenticated) {
         router.push('/login')
     }
 })
+
+function logOut() {
+    user.clearUser()
+    router.push('/login')
+}
 </script>
 
 <style scoped></style>

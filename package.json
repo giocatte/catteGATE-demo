@@ -16,6 +16,7 @@
     "@tailwindcss/vite": "^4.1.4",
     "@vite-pwa/nuxt": "^1.0.0",
     "@vueuse/core": "^13.1.0",
+    "bcryptjs": "^3.0.2",
     "lucide-vue-next": "^0.503.0",
     "nuxt": "^3.16.2",
     "pg": "^8.15.1",
