@@ -41,9 +41,12 @@
             <div>Username: {{ utente.username }}</div>
             <div>Valido: {{ utente.valido ? 'Sì' : 'No' }}</div>
           </div>
-          <div>
+          <div class="flex gap-x-2">
+            <NuxtLink :to="`/utenti/${utente.username}/impianti`">
+              <Icon name="ion:network" size="22" class="text-blue-400"></Icon>
+            </NuxtLink>
             <NuxtLink :to="`/utenti/${utente.username}`">
-              <Icon name="ion:edit" size="20" class="text-green-400"></Icon>
+              <Icon name="ion:edit" size="22" class="text-green-400"></Icon>
             </NuxtLink>
           </div>
         </template>

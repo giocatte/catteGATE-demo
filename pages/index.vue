@@ -24,18 +24,10 @@ definePageMeta({
 
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
-import { onMounted } from 'vue'
 
 const user = useUserStore()
+user.loadFromStorage()
 const router = useRouter()
-
-onMounted(() => {
-    user.loadFromStorage()
-
-    if (!user.isAuthenticated) {
-        router.push('/login')
-    }
-})
 
 function logOut() {
     user.clearUser()

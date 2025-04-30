@@ -6,16 +6,18 @@ export default defineNuxtRouteMiddleware(() => {
   // Carica solo se siamo nel client (evita il problema SSR)
   if (import.meta.client) {
     user.loadFromStorage();
+    console.log("Middleware auth", user.username, user.isAuthenticated);
 
     // Controlla l'autenticazione solo dopo aver caricato i dati
     if (!user.isAuthenticated) {
-      return navigateTo('/login');
-    }
-  }
-
-  if (import.meta.server) {
+      console.log("Utente non autenticato, reindirizzando a /login");
+      return navigateTo("/login");
+    }/* else {
+      console.log("Utente autenticato, reindirizzando a /");
+      return navigateTo("/");
+    }*/
+  } else if (import.meta.server) {
     const event = useRequestEvent();
-    console.log("Auth middleware - set event.context.auth:", user.username);
     // Setta l'utente nella sessione lato server
     if (event) {
       event.context.auth = {
@@ -23,10 +25,8 @@ export default defineNuxtRouteMiddleware(() => {
         categoria: user.categoria,
       };
     }
-  }
-
-  if (!user.username) {
-    console.log("Auth middleware - redirect to login");
-    return navigateTo("/login");
+    if (!user.username) {
+      return navigateTo("/login");
+    }
   }
 });

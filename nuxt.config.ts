@@ -21,6 +21,10 @@ export default defineNuxtConfig({
     "@vite-pwa/nuxt", // ✅ questo va bene
     // "shadcn-nuxt",
   ],
+  ui: {
+    colorMode: true,
+    fonts: false,
+  },
   pwa: {
     registerType: "autoUpdate",
     devOptions: {

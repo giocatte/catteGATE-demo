@@ -68,7 +68,7 @@
             class="bg-green-700 rounded-md px-2 py-1 flex items-center justify-center cursor-pointer">
             <Icon name="ion:edit" size="22"></Icon>
           </NuxtLink>
-          <NuxtLink v-if="user.categoria !== 'Utente'" :to="`impianti/${impianto.url}/utenti`"
+          <NuxtLink v-if="user.categoria !== 'Utente'" :to="`/impianti/${impianto.url}/utenti`"
             class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer">
             <Icon name="ion:people" size="22"></Icon>
           </NuxtLink>

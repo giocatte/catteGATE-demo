@@ -31,7 +31,8 @@
             </div>
             <div>
               <button @click="aggiornaAssociazioni(utente.id, false)">
-                <Icon name="ion:person-remove-outline" class="text-red-600 hover:text-red-800" />
+                <Icon name="ion:person-remove-outline" class="cursor-pointer text-red-600 hover:text-red-800"
+                  size="20" />
               </button>
             </div>
           </template>
@@ -58,7 +59,8 @@
             </div>
             <div>
               <button @click="aggiornaAssociazioni(utente.id, true)">
-                <Icon name="ion:person-add-outline" class="text-green-600 hover:text-green-800" />
+                <Icon name="ion:person-add-outline" class="cursor-pointer text-green-600 hover:text-green-800"
+                  size="20" />
               </button>
             </div>
           </template>
