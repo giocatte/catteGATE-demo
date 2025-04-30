@@ -1,92 +1,75 @@
-import { defineEventHandler, getRouterParam, getQuery } from "h3";
+import { defineEventHandler, getRouterParam, getQuery, getCookie } from "h3";
 import pool from "@/server/utils/db";
-import { useUserStore } from '@/stores/user'
-const sessionUser = useUserStore()
 
 export default defineEventHandler(async (event) => {
-  const url = getRouterParam(event, "url");
-  const query = getQuery(event);
-  const associati = query.associati === "true";
-
-  if (!sessionUser) {
+  const cookie = getCookie(event, "user");
+  if (!cookie) {
     return createError({ statusCode: 401, statusMessage: "Non autorizzato" });
   }
 
+  const user = JSON.parse(cookie);
+  const responsabile = user.username;
+  const categoria = user.categoria;
+
+  const url = getRouterParam(event, "url");
+  const query = getQuery(event);
+  const mostraAssociati = query.associati === "true";
+
   try {
-    if (associati) {
-      // Utenti attualmente associati a questo impianto
-      const { rows } = await pool.query(
-        `
-        SELECT u.username, u.nome, u.cognome, u.categoria, u.valido, u.usernameresponsabile
-        FROM utente u
-        JOIN tbr_utente_impianto t ON u.username = t.username
-        WHERE t.urlimpianto = $1
-      `,
+    let result;
+
+    if (mostraAssociati) {
+      result = await pool.query(
+        `SELECT u.username AS id, u.nome, u.cognome, u.categoria, u.valido
+         FROM tbr_utente_impianto t
+         JOIN utente u ON t.username = u.username
+         WHERE t.urlimpianto = $1
+         ORDER BY u.cognome, u.nome`,
         [url]
       );
-
-      return rows.map((row) => ({
-        id: row.username,
-        parent: row.usernameresponsabile || "#",
-        text: row.username,
-        type: row.valido ? "active" : "blocked",
-        children: false,
-        data: {
-          nome: row.nome,
-          cognome: row.cognome,
-          categoria: row.categoria,
-          valido: row.valido,
-        },
-        state: {
-          selected: true,
-          disabled: row.usernameresponsabile === null,
-          opened: true,
-        },
-        li_attr: {
-          title: `${row.username} (${row.nome} ${row.cognome})`,
-        },
-      }));
     } else {
-      // Utenti associabili: figli dell’utente loggato NON già associati all’impianto
-      const { rows } = await pool.query(
-        `
-        SELECT u.username, u.nome, u.cognome, u.categoria, u.valido, u.usernameresponsabile
-        FROM utente u
-        WHERE u.usernameresponsabile = $1
-        AND u.username NOT IN (
-          SELECT username FROM tbr_utente_impianto WHERE urlimpianto = $2
-        )
-      `,
-        [sessionUser.username, url]
+      result = await pool.query(
+        `SELECT u.username AS id, u.nome, u.cognome, u.categoria, u.valido
+         FROM utente u
+         WHERE u.valido = true
+         AND NOT EXISTS (
+           SELECT 1 FROM tbr_utente_impianto t WHERE t.urlimpianto = $1 AND t.username = u.username
+         )
+         ${
+           categoria !== "SuperAmministratore"
+             ? "AND u.usernameresponsabile = $2"
+             : ""
+         }
+         ORDER BY u.cognome, u.nome`,
+        categoria !== "SuperAmministratore" ? [url, responsabile] : [url]
       );
-
-      return rows.map((row) => ({
-        id: row.username,
-        parent: row.usernameresponsabile || "#",
-        text: row.username,
-        type: row.valido ? "active" : "blocked",
-        children: false,
-        state: {
-          selected: false,
-          disabled: false,
-          opened: true,
-        },
-        li_attr: {
-          title: `${row.username} (${row.nome} ${row.cognome})`,
-        },
-        data: {
-          nome: row.nome,
-          cognome: row.cognome,
-          categoria: row.categoria,
-          valido: row.valido,
-        },
-      }));
     }
-  } catch (err) {
-    console.error("Errore query utenti associati/associabili:", err);
+
+    return result.rows.map((u) => ({
+      id: u.id,
+      parent: responsabile || "#",
+      text: u.id,
+      children: false,
+      data: {
+        nome: u.nome,
+        cognome: u.cognome,
+        categoria: u.categoria,
+        valido: u.valido,
+      },
+      state: {
+        selected: mostraAssociati,
+        disabled: mostraAssociati && categoria !== "SuperAmministratore",
+        opened: true,
+      },
+      li_attr: {
+        title: `${u.id} (${u.nome || ""} ${u.cognome || ""})`,
+      },
+    }));
+  } catch (e) {
+    console.error("Errore query utenti:", e);
     return createError({
       statusCode: 500,
-      statusMessage: "Errore query utenti",
+      statusMessage: "Errore durante il recupero utenti",
     });
   }
 });

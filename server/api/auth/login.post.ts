@@ -1,4 +1,4 @@
-import { defineEventHandler, readBody } from "h3";
+import { defineEventHandler, readBody, setCookie } from "h3";
 import pool from "@/server/utils/db";
 import bcrypt from "bcryptjs";
 
@@ -6,46 +6,56 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const { username, password } = body;
 
-  try {
-    const client = await pool.connect();
+  if (!username || !password) {
+    return createError({
+      statusCode: 400,
+      statusMessage: "Username e password richiesti",
+    });
+  }
 
-    const result = await client.query(
-      `SELECT username, password, categoria FROM utente WHERE username = $1 AND valido = true`,
+  try {
+    const result = await pool.query(
+      "SELECT username, password, categoria FROM utente WHERE username = $1 AND valido = true",
       [username]
     );
 
-    client.release();
-
-    if (result.rowCount === 0) {
-      return {
-        success: false,
-        message: "Utente non trovato o non valido",
-      };
+    if (result.rows.length === 0) {
+      return { success: false, message: "Credenziali non valide" };
     }
 
     const utente = result.rows[0];
+    const match = await bcrypt.compare(password, utente.password);
 
-    // Verifica la password hashata
-    const passwordCorretta = await bcrypt.compare(password, utente.password);
+    if (!match) {
+      return { success: false, message: "Credenziali non valide" };
+    }
 
-    if (passwordCorretta) {
-      return {
-        success: true,
+    // Salva utente nel cookie (HTTP only, accessibile solo da backend)
+    setCookie(
+      event,
+      "user",
+      JSON.stringify({
         username: utente.username,
         categoria: utente.categoria,
-      };
-    } else {
-      return {
-        success: false,
-        message: "Password errata",
-      };
-    }
+      }),
+      {
+        httpOnly: true,
+        path: "/",
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      }
+    );
+
+    return {
+      success: true,
+      username: utente.username,
+      categoria: utente.categoria,
+    };
   } catch (err) {
     console.error("Errore login:", err);
-    throw createError({
+    return createError({
       statusCode: 500,
-      statusMessage: "Errore login",
-      message: err instanceof Error ? err.message : "Errore sconosciuto",
+      statusMessage: "Errore server login",
     });
   }
 });
