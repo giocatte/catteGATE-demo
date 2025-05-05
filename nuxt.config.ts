@@ -55,4 +55,9 @@ export default defineNuxtConfig({
   devServer: {
     host: "0.0.0.0",
   },
+  runtimeConfig: {
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
+    public: {}
+  },
 });

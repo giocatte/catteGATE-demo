@@ -6,7 +6,7 @@ export default defineNuxtRouteMiddleware(() => {
   // Carica solo se siamo nel client (evita il problema SSR)
   if (import.meta.client) {
     user.loadFromStorage();
-    console.log("Middleware auth", user.username, user.isAuthenticated);
+    // console.log("Middleware auth", user.username, user.isAuthenticated);
 
     // Controlla l'autenticazione solo dopo aver caricato i dati
     if (!user.isAuthenticated) {

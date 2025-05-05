@@ -59,7 +59,7 @@ const router = useRouter()
 const user = useUserStore()
 const showPassword = ref(false)
 
-const maxTentativi = 3
+const maxTentativi = 5
 
 onMounted(() => {
   user.loadFromStorage()

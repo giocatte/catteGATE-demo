@@ -40,6 +40,7 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { ref, reactive, onMounted } from 'vue'
+import bcrypt from 'bcryptjs'
 
 const route = useRoute()
 const router = useRouter()
@@ -68,6 +69,7 @@ onMounted(async () => {
 })
 
 async function salvaModifiche() {
+    form.nuovaPassword!=null? form.nuovaPassword = bcrypt.hashSync(form.nuovaPassword, 10) : null
     const { error } = await useFetch(`/api/utenti/${username}`, {
         method: 'PUT',
         body: form
