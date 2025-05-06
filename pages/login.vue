@@ -1,13 +1,5 @@
 <template>
   <div id="contenuto">
-    <div id="menu">
-      <a href="https://www.criotherm.com"><img width="60" src="/images/czlogo.png" /></a>
-      <span class="menu-right">
-        scopri<br />
-        <a href="https://www.criotherm.com/remotegate/">remoteGATE</a>
-      </span>
-    </div>
-
     <div id="contenitore" class="flex flex-col items-center justify-center gap-y-5">
       <h1>I tuoi impianti remoti, <b>sempre con te</b></h1>
       <img class="size-48" src="/images/logo.png" />

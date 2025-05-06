@@ -1,18 +1,20 @@
 <template>
-    <div class="contenitore_main" id="contenitore">
-        <div class="grid grid-cols-2 gap-8 justify-center mt-20 text-center">
+    <div id="container" class="p-8">
+        <div class="flex flex-col gap-y-8 items-center text-center">
             <NuxtLink to="/impianti">
-                <img src="/images/area_impianti.png" alt="Impianti" class="mx-auto mb-2" />
-                <button class="button">Impianti</button>
+                <div class="flex flex-col flex-nowrap w-fit p-4 border-green-500 border-2 rounded-xl">
+                    <!-- <p class="font-bold text-xl p-1">Impianti</p> -->
+                    <img src="/images/area_impianti.png" alt="Impianti" class="h-40 w-auto mx-auto" />
+                    <button class="button">Impianti</button>
+                </div>
             </NuxtLink>
+
             <NuxtLink to="/utenti" v-if="user.categoria !== 'Utente'">
-                <img src="/images/area_utenti.png" alt="Utenti" class="mx-auto mb-2" />
-                <button class="button">Utenti</button>
+                <div class="flex flex-col flex-nowrap w-fit p-4 border-green-500 border-2 rounded-xl">
+                    <img src="/images/area_utenti.png" alt="Utenti" class="h-40 mx-auto" />
+                    <button class="button">Utenti</button>
+                </div>
             </NuxtLink>
-        </div>
-        <div class="flex justify-center p-10 gap-5">
-            <button class="button" @click="logOut()">LogOut</button>
-            <button class="button" @click="navigateTo('/passwordReset')">Reset PWD</button>
         </div>
     </div>
 </template>
@@ -30,10 +32,7 @@ const user = useUserStore()
 user.loadFromStorage()
 const router = useRouter()
 
-function logOut() {
-    user.clearUser()
-    router.push('/login')
-}
+localStorage.setItem('pageTitle', 'Remotegate')
 </script>
 
 <style scoped></style>

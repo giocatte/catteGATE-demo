@@ -13,6 +13,7 @@ export default defineNuxtConfig({
       },
       link: [{ rel: "icon", type: "image/x-icon", href: "/logo.ico" }],
     },
+    pageTransition: { name: 'page', mode: 'out-in' }
   },
   modules: [
     "@nuxt/icon",
@@ -24,6 +25,11 @@ export default defineNuxtConfig({
   ui: {
     colorMode: true,
     fonts: false,
+  },
+  icon: {
+    serverBundle: {
+      collections: ['ion',]
+    }
   },
   pwa: {
     registerType: "autoUpdate",
@@ -51,7 +57,7 @@ export default defineNuxtConfig({
       ],
     },
   },
-  css: ["~/assets/css/main.css"],
+  css: ["~/assets/css/tailwind.css"],
   devServer: {
     host: "0.0.0.0",
   },

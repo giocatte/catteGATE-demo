@@ -1,12 +1,12 @@
 <template>
     <div class="contenitore_main p-4">
-        <NuxtLink to="/utenti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
+        <!-- <NuxtLink to="/utenti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
             <Icon name="ion:arrow-back" /> Torna alla lista utenti
-        </NuxtLink>
+        </NuxtLink> -->
 
-        <h2 class="text-xl font-bold mb-4">Modifica Utente</h2>
+        <h2 class="text-xl text-center font-bold mb-4">Modifica Utente</h2>
 
-        <form @submit.prevent="salvaModifiche" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form @submit.prevent="salvaModifiche" class="flex flex-col md:grid md:grid-cols-2 gap-4">
             <input v-model="form.username" placeholder="Username" class="input cursor-not-allowed" disabled />
             <input v-model="form.nome" placeholder="Nome" class="input" required />
             <input v-model="form.cognome" placeholder="Cognome" class="input" required />
