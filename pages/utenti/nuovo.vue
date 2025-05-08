@@ -1,5 +1,5 @@
 <template>
-  <div class="contenitore_main p-4">
+  <div class="contenitore_main">
     <NuxtLink to="/utenti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
       <Icon name="ion:arrow-back"></Icon>
       Torna alla lista utenti

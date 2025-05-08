@@ -1,10 +1,10 @@
 <template>
-    <div class="contenitore_main p-4">
+    <div class="contenitore_main">
         <NuxtLink to="/utenti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
             <Icon name="ion:arrow-back" class="mr-1" /> Torna agli utenti
         </NuxtLink>
 
-        <h2 class="text-xl font-bold mb-4">Impianti associati all’utente {{ username }}</h2>
+        <h2 class="text-xl font-bold mb-4">Impianti associati all'utente {{ username }}</h2>
 
         <div v-if="loading" class="text-center py-4">
             <img src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." />

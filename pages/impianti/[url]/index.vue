@@ -1,11 +1,14 @@
 <template>
-    <div class="p-4">
-        <NuxtLink to="/impianti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
+    <div class="contenitore_main">
+        <NuxtLink to="/impianti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center">
             <Icon name="ion:arrow-back" />
             Torna alla lista impianti
         </NuxtLink>
-
-        <h1 class="text-xl font-bold mb-4">Modifica Impianto</h1>
+        <div class="flex flex-row justify-between">
+            <h1 class="text-xl font-bold">Modifica Impianto</h1>
+            <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error"
+                variant="outline" class="p-2" @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
+        </div>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
             <form @submit.prevent="salvaModifiche" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -83,6 +86,24 @@ async function salvaModifiche() {
     }
 }
 
+async function eliminaImpianto(nome: string, url: string) {
+    if (confirm(`Sei sicuro di voler eliminare ${nome}?`)) {
+        try {
+            const res = await $fetch(`/api/impianti/${url}`, {
+                method: 'DELETE'
+            } as any); // workaround per evitare errore TS su metodo DELETE
+
+            if (res?.success) {
+                console.log(`Impianto "${nome}" eliminato logicamente.`);
+                await navigateTo('/impianti');
+            } else {
+                alert(`Impossibile eliminare l'impianto. Riprovare.`);
+            }
+        } catch (error: any) {
+            alert(`Errore durante l'eliminazione: ${error?.data?.message || error.message}`);
+        }
+    }
+}
 </script>
 
 <style scoped></style>

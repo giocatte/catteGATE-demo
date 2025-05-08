@@ -38,7 +38,6 @@ import { ref } from 'vue'
 const route = useRoute()
 const router = useRouter()
 const token = route.query.token
-console.log('Token:', token)
 
 const email = ref('')
 const message = ref('')

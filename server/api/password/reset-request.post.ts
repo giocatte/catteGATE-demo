@@ -34,7 +34,6 @@ export default defineEventHandler(async (event) => {
     // 2. Genera il token
     const token = randomUUID()
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60); // Oggetto Date JS
-    console.log('Data di scadenza del token:', expiresAt)
 
     // 3. Inserisce il token
     await pool.query(

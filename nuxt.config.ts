@@ -4,6 +4,9 @@
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
+  devServer: {
+    host: "0.0.0.0",
+  },
   app: {
     baseURL: "/",
     head: {
@@ -16,12 +19,15 @@ export default defineNuxtConfig({
     pageTransition: { name: 'page', mode: 'out-in' }
   },
   modules: [
-    "@nuxt/icon",
     "@nuxt/ui",
+    "@nuxt/icon",
     "@pinia/nuxt",
     "@vite-pwa/nuxt", // ✅ questo va bene
     // "shadcn-nuxt",
   ],
+  css: [
+    "~/assets/css/main.css", 
+    "~/assets/css/tailwind.css"],
   ui: {
     colorMode: true,
     fonts: false,
@@ -56,10 +62,6 @@ export default defineNuxtConfig({
         },
       ],
     },
-  },
-  css: ["~/assets/css/tailwind.css"],
-  devServer: {
-    host: "0.0.0.0",
   },
   runtimeConfig: {
     SMTP_USER: process.env.SMTP_USER,

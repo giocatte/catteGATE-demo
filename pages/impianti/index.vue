@@ -1,40 +1,29 @@
 <template>
-  <div class="contenitore_main pt-1.5 p-4 flex flex-col gap-y-4">
+  <div class="contenitore_main">
     <div class="flex flex-row justify-between items-center">
+      <!-- <UButton label="toastME" @click="showToast" color="primary" variant="outline" size="xl" /> -->
       <div class="flex flex-col w-fit">
         <NuxtLink to="/" class="text-lg text-gray-200 hover:text-gray-400 flex items-center justify-start">
           <Icon name="ion:arrow-back" />
-          <p class="w-fit text-base">Torna alla Home</p>
+          <p class="w-fit text-sm">Torna alla Home</p>
         </NuxtLink>
         <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Gestione Impianti</h1>
       </div>
-      <NuxtLink v-if="user?.categoria !== 'Utente'" to="/impianti/nuovo"
-        class="button flex items-center justify-center gap-x-0.5 w-fit">
-        <Icon name="ion:add-circle-outline" size="20"></Icon>
-        <p class="text-md">Nuovo</p>
-      </NuxtLink>
+      <UButton v-if="user?.categoria !== 'Utente'" to="/impianti/nuovo" label="Nuovo" color="primary" variant="outline"
+        icon="ion:add-circle-outline" />
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">
-      <input v-model="filtro" class="filterBox" placeholder="Nome o URL" />
-      <!-- Tipo Impianto -->
-      <select multiple v-model="selectedTipo" class="filterBox">
-        <option v-for="tipo in autocomplete.tipoimpianto" :key="tipo" :value="tipo">
-          {{ tipo }}
-        </option>
-      </select>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <UInput v-model="filtro" placeholder="Nome o URL" highlight autofocus />
+      <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
+        placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
       <template v-if="user.categoria !== 'Utente'">
-        <select multiple v-model="selectedCliente" class="filterBox">
-          <option v-for="c in autocomplete.cliente" :key="c" :value="c">{{ c }}</option>
-        </select>
-
-        <select multiple v-model="selectedCommessa" class="filterBox">
-          <option v-for="c in autocomplete.commessa" :key="c" :value="c">{{ c }}</option>
-        </select>
-
-        <select multiple v-model="selectedStato" class="filterBox">
-          <option v-for="s in autocomplete.stato" :key="s" :value="s">{{ s }}</option>
-        </select>
+        <USelectMenu v-model="selectedCliente" :items="autocomplete.cliente" multiple placeholder="Seleziona cliente"
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
+        <USelectMenu v-model="selectedCommessa" :items="autocomplete.commessa" multiple placeholder="Seleziona commessa"
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
+        <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
       </template>
     </div>
 
@@ -42,57 +31,69 @@
       <img src="/images/spinningball.gif" class="worker mx-auto" />
     </div>
 
-
-    <UCard v-if="impianti && impianti.length" v-for="impianto in impianti" :key="impianto.url" variant="soft" :ui="{
-      root: 'rounded-md bg-blue-800',
-      header: 'p-2 sm:px-4 flex items-center justify-between',
-      body: 'p-2 sm:px-4 flex flex-col gap-y-3',
-      footer: 'p-2 sm:px-4'
-    }">
-      <template #header>
-        <b class="text-lg">{{ impianto.nome }}</b>
-        <span class="text-sm">
-          <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
-          {{ impianto.url }}.remotegate.it
-        </span>
-      </template>
-
-      <template #default>
-        <div class="max-w-full flex flex-row flex-nowrap justify-between">
-          <span class="tag tipoimpianto">{{ impianto.tipoimpianto }}</span>
-          <span v-if="user.categoria !== 'Utente'" class="tag commessa">{{ impianto.commessa }}</span>
-          <span v-if="user.categoria !== 'Utente'" class="tag cliente">{{ impianto.cliente }}</span>
-          <span v-if="impianto.scadenzaimpianto" class="tag scadenzaimpianto">
-            Scadenza: {{ new Date(impianto.scadenzaimpianto).toLocaleDateString() }}
+    <USeparator v-if="!loading" :label="`Impianti trovati: ${impianti.length}`" color="info" />
+    <div v-if="impianti && impianti.length" class="flex flex-col gap-y-3">
+      <UCard v-for="impianto in impianti" :key="impianto.url" variant="soft" :ui="{
+        root: 'rounded-md border border-info shadow-sm',
+        header: 'p-2 sm:px-4 flex items-center justify-between bg-primary text-info-600 rounded-t-sm',
+        body: 'p-2 sm:px-4 flex flex-col gap-y-3',
+        footer: 'p-2 sm:px-4'
+      }">
+        <template #header>
+          <b class="text-lg">{{ impianto.nome }}</b>
+          <span class="text-sm">
+            <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
+            {{ impianto.url }}.remotegate.it
           </span>
-          <span v-if="user.categoria !== 'Utente'" class="tag stato">{{ impianto.stato }}</span>
-        </div>
-        <div class="max-w-full flex flex-row self-end gap-x-2">
-          <NuxtLink v-if="user.categoria !== 'Utente'" :to="`/impianti/${impianto.url}`"
-            class="bg-green-700 rounded-md px-2 py-1 flex items-center justify-center cursor-pointer">
-            <Icon name="ion:edit" size="22"></Icon>
-          </NuxtLink>
-          <NuxtLink v-if="user.categoria !== 'Utente'" :to="`/impianti/${impianto.url}/utenti`"
-            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer">
-            <Icon name="ion:people" size="22"></Icon>
-          </NuxtLink>
-          <a :href="`${impianto.url}${impianto.percorsoiniziale}`" target="_blank"
-            class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer"
-            title="Modifica Impianto">
-            <Icon name="ion:open-outline" size="22"></Icon>
-          </a>
-        </div>
-      </template>
+        </template>
 
-      <template #footer>
-        mobilerouter section: TODO
-      </template>
-    </UCard>
+        <template #default>
+          <div class="max-w-full flex flex-row flex-nowrap justify-between">
+            <span class="tag tipoimpianto">{{ impianto.tipoimpianto }}</span>
+            <span v-if="user.categoria !== 'Utente'" class="tag commessa">{{ impianto.commessa }}</span>
+            <span v-if="user.categoria !== 'Utente'" class="tag cliente">{{ impianto.cliente }}</span>
+            <span v-if="impianto.scadenzaimpianto" class="tag scadenzaimpianto">
+              Scadenza: {{ new Date(impianto.scadenzaimpianto).toLocaleDateString() }}
+            </span>
+            <span v-if="user.categoria !== 'Utente'" class="tag stato">{{ impianto.stato }}</span>
+          </div>
+          <div class="max-w-full flex flex-row self-end gap-x-2">
+            <NuxtLink v-if="user.categoria !== 'Utente'" :to="`/impianti/${impianto.url}`"
+              class="bg-green-700 rounded-md px-2 py-1 flex items-center justify-center cursor-pointer">
+              <Icon name="ion:edit" size="22"></Icon>
+            </NuxtLink>
+            <NuxtLink v-if="user.categoria !== 'Utente'" :to="`/impianti/${impianto.url}/utenti`"
+              class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer">
+              <Icon name="ion:people" size="22"></Icon>
+            </NuxtLink>
+            <NuxtLink :to="`${impianto.url}${impianto.percorsoiniziale}`" target="_blank"
+              class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer"
+              title="Modifica Impianto">
+              <Icon name="ion:open-outline" size="22"></Icon>
+            </NuxtLink>
+          </div>
+        </template>
+
+        <template #footer>
+          mobilerouter section: TODO
+        </template>
+      </UCard>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { NuxtLink, USelectMenu } from '#components'
+const toast = useToast()
+
+function showToast() {
+  toast.add({
+    title: 'Success',
+    description: 'Your action was completed successfully.',
+    color: 'success'
+  })
+}
+
+import { NuxtLink, UInput, USelectMenu } from '#components'
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
 
@@ -170,6 +171,7 @@ async function fetchAutocomplete() {
 
     if (data) {
       autocomplete.value = {
+        // nome: data.nome || [],
         tipoimpianto: data.tipoimpianto || [],
         cliente: data.cliente || [],
         commessa: data.commessa || [],
@@ -181,5 +183,3 @@ async function fetchAutocomplete() {
   }
 }
 </script>
-
-<style scoped></style>

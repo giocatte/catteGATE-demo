@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   const fields =
     categoria === "Utente"
       ? ["tipoimpianto"]
-      : ["tipoimpianto", "commessa", "cliente", "stato"];
+      : ["nome", "tipoimpianto", "commessa", "cliente", "stato"];
 
   const result: Record<string, string[]> = {};
 
