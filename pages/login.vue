@@ -5,21 +5,18 @@
       <img class="size-48" src="/images/logo.png" />
 
       <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
-        <UInput v-model="username" placeholder="username" variant="ghost" size="lg"
-          class="flex justify-between items-center border border-gray-300 rounded-lg w-full text-base h-fit" type="text"
-          required :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
-        </UInput>
-        <UInput v-model="password" placeholder="Password" variant="ghost" size="lg" required
-          class="flex justify-between items-center border border-gray-300 rounded-lg w-full text-base h-fit"
-          :type="showPassword ? 'text' : 'password'"
+        <UInput v-model="username" placeholder="Username" size="lg" required class="w-full" type="text"
           :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
+        </UInput>
+        <UInput v-model="password" placeholder="Password" size="lg" required :type="showPassword ? 'text' : 'password'"
+          class="w-full" :ui="{ trailing: 'pe-1' }">
           <template #trailing>
-            <UButton variant="ghost" :icon="showPassword ? 'ion:eye-disabled' : 'ion:eye'" class="p-1.5" size="2xl"
+            <UButton color="neutral" variant="link" size="sm" :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
               :aria-label="showPassword ? 'Hide password' : 'Show password'" :aria-pressed="showPassword"
-              aria-controls="password" @click="showPassword = !showPassword">
-            </UButton>
+              aria-controls="password" @click="showPassword = !showPassword" />
           </template>
         </UInput>
+
         <button class="button w-40 rounded-lg">LOGIN</button>
         <NuxtLink to="/passwordReset">Recupero password</NuxtLink>
       </form>

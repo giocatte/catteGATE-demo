@@ -1,30 +1,34 @@
 <template>
   <div class="contenitore_main">
-    <NuxtLink to="/utenti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
-      <Icon name="ion:arrow-back"></Icon>
-      Torna alla lista utenti
-    </NuxtLink>
+    <div class="flex flex-col w-fit">
+      <NuxtLink to="/utenti" class="backLink">
+        <Icon name="ion:arrow-back" />
+        <p class="w-fit text-sm">Torna alla lista utenti</p>
+      </NuxtLink>
+      <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Nuovo Utente</h1>
+    </div>
+    <form @submit.prevent="creaUtente" class="flex flex-col gap-y-3 justify-center">
+      <UInput required v-model="form.username" placeholder="Username" autofocus />
+      <UInput v-model="form.password" placeholder="Password" :type="showPwd ? 'text' : 'password'"
+        :ui="{ trailing: 'pe-1' }">
+        <template #trailing>
+          <UButton color="neutral" variant="link" size="sm" :icon="showPwd ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+            :aria-label="showPwd ? 'Hide password' : 'Show password'" :aria-pressed="showPwd" aria-controls="password"
+            @click="showPwd = !showPwd" />
+        </template>
+      </UInput>
+      <UInput required v-model="form.nome" placeholder="Nome" />
+      <UInput required v-model="form.cognome" placeholder="Cognome" />
+      <UInput required v-model="form.email" placeholder="Email" />
+      <USelect v-model="form.categoria" :items="categorieDisponibili" placeholder="Categoria" />
+      <UInput required v-model="form.societa" placeholder="Società" />
+      <UCheckbox required v-model="form.valido" label="Valido" color="success" />
+      <UTooltip text="Il campo username Responsabile è precompilato con il tuo username" :content="{ side: 'top' }">
+        <UInput required v-model="form.usernameresponsabile" placeholder="username Responsabile" disabled />
+      </UTooltip>
 
-    <h2 class="text-xl font-bold mb-4">Nuovo Utente</h2>
-
-    <form @submit.prevent="creaUtente" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <input v-model="form.username" placeholder="Username" class="input" required />
-      <input v-model="form.password" type="password" placeholder="Password" class="input" required />
-      <input v-model="form.nome" placeholder="Nome" class="input" required />
-      <input v-model="form.cognome" placeholder="Cognome" class="input" required />
-      <input v-model="form.email" type="email" placeholder="Email" class="input" required />
-      <select v-model="form.categoria" class="input">
-        <option v-for="cat in categorieDisponibili" :key="cat" :value="cat">{{ cat }}</option>
-      </select>
-      <input v-model="form.societa" placeholder="Società" class="input" />
-      <label class="flex items-center gap-2">
-        <input type="checkbox" v-model="form.valido" />
-        Valido
-      </label>
-      <input v-model="form.usernameresponsabile" type="text" placeholder="username Responsabile" class="input" disabled/>
-      <div class="col-span-2">
-        <button type="submit" class="button">Crea utente</button>
-      </div>
+      <UButton type="submit" label="Crea Utente" color="success" variant="subtle" size="xl"
+        class="justify-center font-semibold" trailing-icon="ion:checkmark-circle-outline" />
     </form>
   </div>
 </template>
@@ -33,6 +37,7 @@
 const router = useRouter()
 const categorieDisponibili = ["Utente", "Amministratore", "SuperAmministratore"]
 const user = useUserStore()
+const showPwd = ref(false)
 
 const form = reactive({
   username: '',
@@ -40,7 +45,7 @@ const form = reactive({
   nome: '',
   cognome: '',
   email: '',
-  categoria: 'Utente',
+  categoria: categorieDisponibili[0],
   societa: '',
   valido: true,
   usernameresponsabile: user.username

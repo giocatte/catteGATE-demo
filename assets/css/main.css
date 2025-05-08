@@ -6,6 +6,10 @@
   @apply overflow-y-auto pt-1.5 flex flex-col gap-y-4;
 }
 
+.backLink {
+  @apply text-lg text-gray-200 hover:text-gray-400 flex items-center justify-start;
+}
+
 .button {
   @apply bg-green-700 text-white p-2 rounded-md cursor-pointer;
 }

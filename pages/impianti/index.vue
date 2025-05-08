@@ -3,7 +3,7 @@
     <div class="flex flex-row justify-between items-center">
       <!-- <UButton label="toastME" @click="showToast" color="primary" variant="outline" size="xl" /> -->
       <div class="flex flex-col w-fit">
-        <NuxtLink to="/" class="text-lg text-gray-200 hover:text-gray-400 flex items-center justify-start">
+        <NuxtLink to="/" class="backLink">
           <Icon name="ion:arrow-back" />
           <p class="w-fit text-sm">Torna alla Home</p>
         </NuxtLink>

@@ -2,7 +2,7 @@
   <div class="contenitore_main">
     <div class="flex flex-row justify-between items-center">
       <div class="flex flex-col w-fit">
-        <NuxtLink to="/" class="text-lg text-gray-200 hover:text-gray-400 flex items-center justify-start">
+        <NuxtLink to="/" class="backLink">
           <Icon name="ion:arrow-back" />
           <p class="w-fit text-sm">Torna alla Home</p>
         </NuxtLink>
@@ -24,7 +24,7 @@
       <img src="/images/spinningball.gif" class="worker mx-auto" />
     </div>
 
-    <USeparator v-if="!loading" :label="`Impianti trovati: ${utentiFiltrati.length}`" color="info" />
+    <USeparator v-if="!loading" :label="`Utenti trovati: ${utentiFiltrati.length}`" color="info" />
     <div v-if="utentiFiltrati && utentiFiltrati.length" class="flex flex-col gap-y-3">
       <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{
         root: 'rounded-md border border-info shadow-sm',

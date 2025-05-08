@@ -1,52 +1,71 @@
 <template>
-    <div class="border-t mt-6 pt-4">
-        <NuxtLink to="/impianti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
-            <Icon name="ion:arrow-back" class="mr-1" />
-            Torna alla lista impianti
-        </NuxtLink>
-        <h2 class="text-xl font-bold mb-2">Inserisci nuovo impianto</h2>
+    <div class="contenitore_main">
+        <div class="flex flex-col w-fit">
+            <NuxtLink to="/impianti" class="backLink">
+                <Icon name="ion:arrow-back" />
+                <p class="w-fit text-sm">Torna alla lista impianti</p>
+            </NuxtLink>
+            <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Inserisci nuovo impianto</h1>
+        </div>
+        <form @submit.prevent="inserisciNuovoImpianto" class="flex flex-col gap-y-3 justify-center">
+            <UInput required v-model="nuovo.nome" placeholder="Nome" autofocus />
+            <UInput required v-model="nuovo.url" placeholder="URL" />
+            <UInput required v-model="nuovo.percorsoiniziale" placeholder="Percorso iniziale" />
+            <USelect required v-model="nuovo.scheme" :items="['http', 'https']" placeholder="Schema" />
+            <UInput required v-model="nuovo.tipoimpianto" placeholder="Tipo" />
+            <UInput required v-model="nuovo.commessa" placeholder="Commessa" />
+            <UInput required v-model="nuovo.cliente" placeholder="Cliente" />
+            <USelect required v-model="nuovo.stato" :items="['DA AVVIARE', 'ATTIVO', 'EXPIRED']" placeholder="Stato" />
+            <UPopover>
+                <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
+                    {{ modelValue ? df.format(modelValue.toDate()) : 'Scadenza' }}
+                </UButton>
 
-        <form @submit.prevent="inserisciNuovoImpianto" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input v-model="nuovo.nome" placeholder="Nome impianto" class="input" />
-            <input v-model="nuovo.url" placeholder="URL impianto" class="input" />
-            <input v-model="nuovo.percorsoiniziale" placeholder="Percorso iniziale" class="input" />
-            <select v-model="nuovo.scheme" class="input">
-                <option value="http">http</option>
-                <option value="https">https</option>
-            </select>
-            <input v-model="nuovo.tipoimpianto" placeholder="Tipo impianto" class="input" />
-            <input v-model="nuovo.commessa" placeholder="Commessa" class="input" />
-            <input v-model="nuovo.cliente" placeholder="Cliente" class="input" />
-            <input v-model="nuovo.stato" placeholder="Stato" class="input" />
-            <input v-model="nuovo.scadenzaimpianto" type="date" class="input" />
+                <template #content>
+                    <UCalendar v-model="modelValue" class="p-2" />
+                </template>
+            </UPopover>
 
             <!-- Campo idmobilerouter (opzionale: nascosto o visibile per debug) -->
             <input v-model="nuovo.idmobilerouter" type="text" class="input" readonly hidden />
 
-            <div class="col-span-2">
-                <button type="submit" class="button">Salva impianto</button>
-            </div>
+            <UButton type="submit" label="Crea impianto" color="success" variant="subtle" size="xl"
+                class="justify-center font-semibold" trailing-icon="ion:checkmark-circle-outline" />
         </form>
     </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue'
+
+import { onMounted, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { DateFormatter, getLocalTimeZone, now } from '@internationalized/date'
+
+const df = new DateFormatter('it-IT', {
+    dateStyle: 'medium'
+})
+// Inizializza la data con quella odierna
+const modelValue = shallowRef(now(getLocalTimeZone()))
 
 const router = useRouter()
+const toast = useToast()
 
 const nuovo = reactive({
     nome: '',
     url: '',
     percorsoiniziale: '',
-    scheme: 'https',
+    scheme: '',
     tipoimpianto: '',
     commessa: '',
     cliente: '',
     stato: '',
-    scadenzaimpianto: '',
+    scadenzaimpianto: '', // Associa qui la data selezionata
     idmobilerouter: '' // nuovo campo da popolare
+})
+
+// Associa la data selezionata a nuovo.scadenzaimpianto
+watch(modelValue, (newDate) => {
+    nuovo.scadenzaimpianto = newDate.toString()
 })
 
 onMounted(async () => {
@@ -56,9 +75,21 @@ onMounted(async () => {
             nuovo.idmobilerouter = data.value.mac
         } else {
             console.warn('Errore generazione MAC:', error.value)
+            toast.add({
+                title: 'Attenzione',
+                description: `Generazione MAC fallita: ${error.value?.message}`,
+                color: 'warning',
+                icon: 'ion:warning-outline'
+            })
         }
     } catch (err) {
         console.error('Errore chiamata API mobilerouter:', err)
+        toast.add({
+            title: 'Errore',
+            description: `Chiamata API fallita: ${err}`,
+            color: 'error',
+            icon: 'ion:warning-outline'
+        })
     }
 })
 
@@ -69,9 +100,19 @@ async function inserisciNuovoImpianto() {
     })
 
     if (error.value) {
-        alert('Errore inserimento: ' + error.value?.message)
+        toast.add({
+            title: 'Errore',
+            description: `Inserimento fallito: ${error.value?.message}`,
+            color: 'error',
+            icon: 'ion:warning-outline'
+        })
     } else {
-        alert('Impianto inserito con successo!')
+        toast.add({
+            title: 'Inserimento',
+            description: 'Impianto inserito con successo!',
+            color: 'success',
+            icon: 'ion:checkmark-circle-outline'
+        })
         router.push('/impianti')
     }
 }

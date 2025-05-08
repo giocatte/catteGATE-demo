@@ -1,13 +1,11 @@
 <template>
   <div class="contenitore_main">
-    <div class="flex flex-row justify-between items-center">
-      <div class="flex flex-col w-fit">
-        <NuxtLink :to="`/impianti/`" class="text-lg text-gray-200 hover:text-gray-400 flex items-center justify-start">
-          <Icon name="ion:arrow-back" class="mr-1" />
-          <p class="w-fit text-sm">Torna agli impianti</p>
-        </NuxtLink>
-        <h1 v-if="!loading" class="w-fit text-2xl font-bold text-green-600">{{ nomeImpianto }}</h1>
-      </div>
+    <div class="flex flex-col w-fit">
+      <NuxtLink :to="`/impianti/`" class="backLink">
+        <Icon name="ion:arrow-back" />
+        <p class="w-fit text-sm">Torna agli impianti</p>
+      </NuxtLink>
+      <h1 v-if="!loading" class="w-fit text-2xl font-bold text-green-600">Impianto {{ nomeImpianto }}</h1>
     </div>
     <div v-if="loading" class="text-center py-4">
       <img src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." />

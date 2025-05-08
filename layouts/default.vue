@@ -1,8 +1,7 @@
 <template>
     <UContainer class="pb-4">
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full py-1.5 z-20">
-            <div v-if="user && user.username && user.username.length > 0" class="w-full grid grid-cols-3 items-center">
-                <!-- <Icon name="ion:menu" size="28" /> -->
+            <div v-if="user?.username?.length > 0" class="w-full grid grid-cols-3 items-center">
                 <NuxtLink to="/">
                     <img src="/images/logo.png" alt="Logo Remotegate" class="size-11 justify-self-start">
                 </NuxtLink>
@@ -18,7 +17,7 @@
                 </UDropdownMenu>
             </div>
             <div v-else class="w-full flex justify-between items-center">
-                <NuxtLink href="https://www.criotherm.com">
+                <NuxtLink href="https://www.criotherm.com" target="_blank">
                     <img src="/images/czlogo.png" class="size-10" alt="Criotherm Logo" />
                 </NuxtLink>
                 <NuxtLink href="https://www.criotherm.com/remotegate/" target="_blank" class="text-green-800 hover:text-green-600 visited:text-purple-400">

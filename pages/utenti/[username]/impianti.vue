@@ -1,45 +1,67 @@
 <template>
     <div class="contenitore_main">
-        <NuxtLink to="/utenti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center mb-4">
-            <Icon name="ion:arrow-back" class="mr-1" /> Torna agli utenti
-        </NuxtLink>
-
-        <h2 class="text-xl font-bold mb-4">Impianti associati all'utente {{ username }}</h2>
-
+        <div class="flex flex-col w-fit">
+            <NuxtLink to="/utenti" class="backLink">
+                <Icon name="ion:arrow-back" />
+                <p class="w-fit text-sm">Torna agli utenti</p>
+            </NuxtLink>
+            <h1 v-if="!loading" class="w-fit text-2xl font-bold text-green-600">
+                Utente {{ username }}
+            </h1>
+        </div>
         <div v-if="loading" class="text-center py-4">
             <img src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." />
         </div>
 
-        <div v-else>
-            <h3 class="text-lg font-semibold mb-2 mt-6">Impianti già associati</h3>
-            <div class="grid grid-cols-3 gap-4 mb-6">
-                <UCard v-for="impianto in impiantiAssociati" :key="impianto.id"
-                    :ui="{ root: 'border border-green-400 shadow-sm' }">
-                    <template #header>
-                        <div class="font-semibold">{{ impianto.text }}</div>
+        <div v-else class="flex flex-col gap-y-4">
+            <UAccordion v-model="openPanels" :items="utentiAccordion" :unmount="false" type="multiple" >
+                <template #body="{ item }">
+                    <!-- Codice per sezione associati -->
+                    <template v-if="item.key === 'associati'">
+                        <UInput v-model="filtroAssociati" placeholder="Cerca impianto associato..."
+                            icon="i-lucide-search" class="mb-2 w-full" />
+                        <div class="flex flex-col gap-y-1.5">
+                            <UCard
+                                v-for="impianto in impiantiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? impiantiAssociatiFiltrati.length : 10)"
+                                :key="impianto.id"
+                                :ui="{ root: 'border border-green-400 shadow-sm', body: 'p-1 flex items-center justify-between' }">
+                                <template #default>
+                                    <p class="w-fit font-semibold">{{ impianto.text }}</p>
+                                    <UButton icon="ion:close-circle-outline" color="error" class="p-0"
+                                        @click="aggiornaAssociazioni(impianto.id, false)" />
+                                </template>
+                            </UCard>
+                            <UButton v-if="impiantiAssociatiFiltrati.length > 10" variant="ghost" size="sm"
+                                class="mt-2 self-center" @click="mostraTuttiAssociati = !mostraTuttiAssociati">
+                                {{ mostraTuttiAssociati ? 'Mostra meno' : 'Mostra tutti' }}
+                            </UButton>
+                        </div>
                     </template>
-                    <template #default>
-                        <button @click="aggiornaAssociazioni(impianto.id, false)">
-                            <Icon name="ion:close-circle-outline" class="text-red-600 hover:text-red-800" size="20" />
-                        </button>
-                    </template>
-                </UCard>
-            </div>
 
-            <h3 class="text-lg font-semibold mb-2">Impianti associabili</h3>
-            <div class="grid grid-cols-3 gap-4">
-                <UCard v-for="impianto in impiantiAssociabili" :key="impianto.id"
-                    :ui="{ root: 'border border-blue-400 shadow-sm' }">
-                    <template #header>
-                        <div class="font-semibold">{{ impianto.text }}</div>
+                    <!-- Codice per sezione associabili -->
+                    <template v-else-if="item.key === 'associabili'">
+                        <UInput v-model="filtroAssociabili" placeholder="Cerca impianto associabile..."
+                            icon="i-lucide-search" class="mb-2 w-full" />
+                        <div class="flex flex-col gap-y-1.5">
+                            <UCard
+                                v-for="impianto in impiantiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? impiantiAssociabiliFiltrati.length : 12)"
+                                :key="impianto.id"
+                                :ui="{ root: 'border border-blue-400 shadow-sm', body: 'p-1 flex items-center justify-between' }">
+                                <template #default>
+                                    <p class="w-fit font-semibold">{{ impianto.text }}</p>
+                                    <UButton icon="ion:add-circle-outline" color="primary" class="p-0"
+                                        @click="aggiornaAssociazioni(impianto.id, true)" />
+                                </template>
+                            </UCard>
+                            <UButton v-if="impiantiAssociabiliFiltrati.length > 12" variant="ghost" size="sm"
+                                class="mt-2 self-center" @click="mostraTuttiAssociabili = !mostraTuttiAssociabili">
+                                {{ mostraTuttiAssociabili ? 'Mostra meno' : 'Mostra tutti' }}
+                            </UButton>
+                        </div>
                     </template>
-                    <template #default>
-                        <button @click="aggiornaAssociazioni(impianto.id, true)">
-                            <Icon name="ion:add-circle-outline" class="text-green-600 hover:text-green-800" size="20" />
-                        </button>
-                    </template>
-                </UCard>
-            </div>
+                </template>
+            </UAccordion>
+
         </div>
     </div>
 </template>
@@ -52,6 +74,27 @@ const loading = ref(true)
 const impiantiAssociati = ref<any[]>([])
 const impiantiAssociabili = ref<any[]>([])
 const toast = useToast()
+
+const mostraTuttiAssociati = ref(false)
+const mostraTuttiAssociabili = ref(false)
+
+const filtroAssociati = ref('')
+const filtroAssociabili = ref('')
+
+const utentiAccordion = ref([
+    { key: 'associati', label: 'Impianti associati', icon: 'ion:ios-link' },
+    { key: 'associabili', label: 'Impianti associabili', icon: 'ion:color-wand-outline' }
+])
+const openPanels = ref(['associati'])
+const impiantiAssociatiFiltrati = computed(() =>
+    impiantiAssociati.value.filter(i => i.text.toLowerCase().includes(filtroAssociati.value.toLowerCase()))
+)
+
+const impiantiAssociabiliFiltrati = computed(() =>
+    impiantiAssociabili.value.filter(i => i.text.toLowerCase().includes(filtroAssociabili.value.toLowerCase()))
+)
+
+
 
 onMounted(async () => {
     try {
