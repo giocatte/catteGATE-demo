@@ -8,17 +8,17 @@
             <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Inserisci nuovo impianto</h1>
         </div>
         <form @submit.prevent="inserisciNuovoImpianto" class="flex flex-col gap-y-3 justify-center">
-            <UInput required v-model="nuovo.nome" placeholder="Nome" autofocus />
-            <UInput required v-model="nuovo.url" placeholder="URL" />
+            <UInput required v-model="nuovo.nome" placeholder="Nome impianto" autofocus color="neutral" />
+            <UInput required v-model="nuovo.url" placeholder="URL impianto" />
             <UInput required v-model="nuovo.percorsoiniziale" placeholder="Percorso iniziale" />
             <USelect required v-model="nuovo.scheme" :items="['http', 'https']" placeholder="Schema" />
-            <UInput required v-model="nuovo.tipoimpianto" placeholder="Tipo" />
+            <UInput required v-model="nuovo.tipoimpianto" placeholder="Tipo impianto" />
             <UInput required v-model="nuovo.commessa" placeholder="Commessa" />
             <UInput required v-model="nuovo.cliente" placeholder="Cliente" />
             <USelect required v-model="nuovo.stato" :items="['DA AVVIARE', 'ATTIVO', 'EXPIRED']" placeholder="Stato" />
             <UPopover>
                 <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
-                    {{ modelValue ? df.format(modelValue.toDate()) : 'Scadenza' }}
+                    {{ modelValue ? df.format(modelValue.toDate()) : 'Scadenza impianto' }}
                 </UButton>
 
                 <template #content>

@@ -13,7 +13,7 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-      <UInput v-model="search.nome" placeholder="Nome" highlight autofocus />
+      <UInput v-model="search.nome" placeholder="Nome" highlight color="neutral" autofocus />
       <UInput v-model="search.cognome" placeholder="Cognome" />
       <UInput v-model="search.email" placeholder="Email" />
       <USelect v-if="categorieDisponibili" v-model="search.categoria" :items="categorieDisponibili" multiple
@@ -37,7 +37,7 @@
           <div class="flex gap-x-2">
             <USeparator orientation="vertical" size="md" class="h-6" />
             <NuxtLink :to="`/utenti/${utente.username}/impianti`" class="flex items-center">
-              <Icon name="ion:network" size="22" class="text-blue-400"></Icon>
+              <Icon name="lucide:network" size="22" class="text-blue-400"></Icon>
             </NuxtLink>
             <NuxtLink :to="`/utenti/${utente.username}`" class="flex items-center">
               <Icon name="ion:edit" size="22" class="text-green-400"></Icon>

@@ -7,7 +7,7 @@
 }
 
 .backLink {
-  @apply text-lg text-gray-200 hover:text-gray-400 flex items-center justify-start;
+  @apply text-lg text-highlighted hover:text-secondary-800 hover:dark:text-primary-600 flex items-center justify-start;
 }
 
 .button {

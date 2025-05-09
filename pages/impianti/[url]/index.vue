@@ -5,29 +5,38 @@
             Torna alla lista impianti
         </NuxtLink>
         <div class="flex flex-row justify-between">
-            <h1 class="text-xl font-bold">Modifica Impianto</h1>
+            <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Modifica Impianto</h1>
             <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error"
                 variant="outline" class="p-2" @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
         </div>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
-            <form @submit.prevent="salvaModifiche" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input v-model="form.nome" placeholder="Nome impianto" class="input" />
-                <input v-model="form.url" placeholder="URL impianto" class="input" disabled />
-                <input v-model="form.idmobilerouter" placeholder="MAC MobileRouter" class="input" />
-                <input v-model="form.loginuser" placeholder="Login user" class="input" />
-                <input v-model="form.percorsoiniziale" placeholder="Percorso iniziale" class="input" />
-                <select v-model="form.scheme" class="input">
-                    <option value="http">http</option>
-                    <option value="https">https</option>
-                </select>
-                <input v-model="form.tipoimpianto" placeholder="Tipo impianto" class="input" />
-                <input v-model="form.commessa" placeholder="Commessa" class="input" />
-                <input v-model="form.cliente" placeholder="Cliente" class="input" />
-                <input v-model="form.stato" placeholder="Stato" class="input" />
-                <input v-model="form.scadenzaimpianto" type="date" class="input" />
+            <form @submit.prevent="salvaModifiche" class="flex flex-col gap-y-3 justify-center">
+                <UInput required v-model="form.nome" placeholder="Nome impianto" autofocus color="neutral" />
+                <UInput required v-model="form.url" placeholder="URL impianto" disabled />
+                <UInput required v-model="form.idmobilerouter" placeholder="MAC MobileRouter" />
+                <UInput required v-model="form.loginuser" placeholder="Login user" />
+                <UInput required v-model="form.percorsoiniziale" placeholder="Percorso iniziale" />
+                <USelect required v-model="form.scheme" :items="['http', 'https']" placeholder="Schema" />
+                <UInput required v-model="form.tipoimpianto" placeholder="Tipo impianto" />
+                <UInput required v-model="form.commessa" placeholder="Commessa" />
+                <UInput required v-model="form.cliente" placeholder="Cliente" />
+                <USelect required v-model="form.stato" :items="['DA AVVIARE', 'ATTIVO', 'EXPIRED']"
+                    placeholder="Stato" />
+                <UPopover>
+                    <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
+                        {{ modelValue ? df.format(modelValue.toDate()) : 'Scadenza impianto' }}
+                    </UButton>
 
-                <button type="submit" class="button col-span-2">Salva modifiche</button>
+                    <template #content>
+                        <UCalendar v-model="modelValue" class="p-2" />
+                    </template>
+                </UPopover>
+                <!-- Campo idmobilerouter (opzionale: nascosto o visibile per debug) -->
+                <input v-model="form.idmobilerouter" type="text" class="input" readonly hidden />
+
+                <UButton type="submit" label="Salva modifiche" color="success" variant="subtle" size="xl"
+                    class="justify-center font-semibold" trailing-icon="ion:checkmark-circle-outline" />
             </form>
         </div>
     </div>
@@ -36,6 +45,20 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { reactive } from 'vue'
+import { DateFormatter, getLocalTimeZone, now } from '@internationalized/date'
+
+const df = new DateFormatter('it-IT', {
+    dateStyle: 'medium'
+})
+// Inizializza la data con quella odierna
+const modelValue = shallowRef(now(getLocalTimeZone()))
+
+// Associa la data selezionata a nuovo.scadenzaimpianto
+watch(modelValue, (newDate) => {
+    form.scadenzaimpianto = newDate.toString()
+})
+
+
 const route = useRoute()
 const router = useRouter()
 const url = route.params.url as string

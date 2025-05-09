@@ -1,6 +1,6 @@
 <template>
     <div id="container" class="p-8">
-        <div class="flex flex-col gap-y-8 items-center text-center">
+        <div class="flex flex-col lg:flex-row lg:justify-evenly gap-y-8 items-center text-center">
             <NuxtLink to="/impianti">
                 <div class="flex flex-col flex-nowrap w-fit p-4 border-green-500 border-2 rounded-xl">
                     <!-- <p class="font-bold text-xl p-1">Impianti</p> -->

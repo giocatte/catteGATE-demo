@@ -14,7 +14,7 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-      <UInput v-model="filtro" placeholder="Nome o URL" highlight autofocus />
+      <UInput v-model="filtro" placeholder="Nome o URL" highlight color="neutral" autofocus />
       <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
         placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
       <template v-if="user.categoria !== 'Utente'">

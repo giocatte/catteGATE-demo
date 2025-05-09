@@ -21,12 +21,12 @@ export default defineNuxtConfig({
   modules: [
     "@nuxt/ui",
     "@nuxt/icon",
-    "@pinia/nuxt",
-    "@vite-pwa/nuxt", // ✅ questo va bene
+    "@pinia/nuxt", // ✅ questo va bene
     // "shadcn-nuxt",
-  ],
+    "@vite-pwa/nuxt",
+    "@nuxtjs/device"],
   css: [
-    "~/assets/css/main.css", 
+    "~/assets/css/main.css",
     "~/assets/css/tailwind.css"],
   ui: {
     colorMode: true,

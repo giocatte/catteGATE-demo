@@ -1,4 +1,4 @@
-// server/api/impianti/[url].delete.ts
+// server/api/impianti/[url]/index.delete.ts
 import { defineEventHandler, getRouterParam } from 'h3';
 import { getUserFromPiniaSession } from '@/server/utils/auth';
 import pool from '@/server/utils/db';
