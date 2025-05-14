@@ -1,13 +1,7 @@
 <template>
   <div class="contenitore_main">
-    <div class="flex flex-row justify-between items-center">
-      <div class="flex flex-col w-fit">
-        <NuxtLink to="/" class="backLink">
-          <Icon name="ion:arrow-back" />
-          <p class="w-fit text-sm">Torna alla Home</p>
-        </NuxtLink>
-        <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Gestione Utenti</h1>
-      </div>
+    <div class="flex flex-row items-center justify-evenly lg:justify-between">
+      <h1 class="text-2xl text-green-600 font-bold text-center">Gestione Utenti</h1>
       <UButton v-if="user?.categoria !== 'Utente'" to="/utenti/nuovo" label="Nuovo" color="primary" variant="outline"
         icon="ion:add-circle-outline" />
     </div>
@@ -34,7 +28,7 @@
       }">
         <template #header>
           <p class="font-semibold">{{ utente.nome }} {{ utente.cognome }}</p>
-          <div class="flex gap-x-2">
+          <div class="flex gap-x-5">
             <USeparator orientation="vertical" size="md" class="h-6" />
             <NuxtLink :to="`/utenti/${utente.username}/impianti`" class="flex items-center">
               <Icon name="lucide:network" size="22" class="text-blue-400"></Icon>

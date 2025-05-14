@@ -62,6 +62,7 @@ watch(modelValue, (newDate) => {
 const route = useRoute()
 const router = useRouter()
 const url = route.params.url as string
+const toast = useToast()
 
 const { data: impianto, pending, error } = await useAsyncData(() =>
     $fetch<{
@@ -119,11 +120,28 @@ async function eliminaImpianto(nome: string, url: string) {
             if (res?.success) {
                 console.log(`Impianto "${nome}" eliminato logicamente.`);
                 await navigateTo('/impianti');
+                toast.add({
+                    title: 'Impianto eliminato',
+                    description: `Impianto "${nome}" eliminato con successo.`,
+                    color: 'success',
+                    icon: 'ion:checkmark-circle-outline'
+                });
             } else {
-                alert(`Impossibile eliminare l'impianto. Riprovare.`);
+                toast.add({
+                    title: 'Errore',
+                    description: `Impossibile eliminare l'impianto "${nome}".`,
+                    color: 'error',
+                    icon: 'ion:warning-outline'
+                });
             }
         } catch (error: any) {
-            alert(`Errore durante l'eliminazione: ${error?.data?.message || error.message}`);
+            console.error(`Errore durante l'eliminazione dell'impianto "${nome}":`, error);
+            toast.add({
+                title: 'Errore',
+                description: `Errore durante l'eliminazione: ${error?.data?.message || error.message}`,
+                color: 'error',
+                icon: 'ion:warning-outline'
+            });
         }
     }
 }

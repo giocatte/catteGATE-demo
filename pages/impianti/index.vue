@@ -1,14 +1,7 @@
 <template>
   <div class="contenitore_main">
-    <div class="flex flex-row justify-between items-center">
-      <!-- <UButton label="toastME" @click="showToast" color="primary" variant="outline" size="xl" /> -->
-      <div class="flex flex-col w-fit">
-        <NuxtLink to="/" class="backLink">
-          <Icon name="ion:arrow-back" />
-          <p class="w-fit text-sm">Torna alla Home</p>
-        </NuxtLink>
-        <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Gestione Impianti</h1>
-      </div>
+    <div class="flex flex-row items-center justify-evenly lg:justify-between">
+      <h1 class="text-2xl text-green-600 font-bold text-center">Gestione Impianti</h1>
       <UButton v-if="user?.categoria !== 'Utente'" to="/impianti/nuovo" label="Nuovo" color="primary" variant="outline"
         icon="ion:add-circle-outline" />
     </div>
@@ -17,7 +10,7 @@
       <UInput v-model="filtro" placeholder="Nome o URL" highlight color="neutral" autofocus />
       <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
         placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
-      <template v-if="user.categoria !== 'Utente'">
+      <template v-if="user.isAdmin">
         <USelectMenu v-model="selectedCliente" :items="autocomplete.cliente" multiple placeholder="Seleziona cliente"
           :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
         <USelectMenu v-model="selectedCommessa" :items="autocomplete.commessa" multiple placeholder="Seleziona commessa"
@@ -41,28 +34,28 @@
       }">
         <template #header>
           <b class="text-lg">{{ impianto.nome }}</b>
-          <span class="text-sm">
+          <p class="text-sm">
             <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
             {{ impianto.url }}.remotegate.it
-          </span>
+          </p>
         </template>
 
         <template #default>
           <div class="max-w-full flex flex-row flex-nowrap justify-between">
-            <span class="tag tipoimpianto">{{ impianto.tipoimpianto }}</span>
-            <span v-if="user.categoria !== 'Utente'" class="tag commessa">{{ impianto.commessa }}</span>
-            <span v-if="user.categoria !== 'Utente'" class="tag cliente">{{ impianto.cliente }}</span>
-            <span v-if="impianto.scadenzaimpianto" class="tag scadenzaimpianto">
+            <p class="tag tipoimpianto">{{ impianto.tipoimpianto }}</p>
+            <p v-if="user.isAdmin" class="tag commessa">{{ impianto.commessa }}</p>
+            <p v-if="user.isAdmin" class="tag cliente">{{ impianto.cliente }}</p>
+            <p v-if="impianto.scadenzaimpianto" class="tag scadenzaimpianto">
               Scadenza: {{ new Date(impianto.scadenzaimpianto).toLocaleDateString() }}
-            </span>
-            <span v-if="user.categoria !== 'Utente'" class="tag stato">{{ impianto.stato }}</span>
+            </p>
+            <p v-if="user.isAdmin" class="tag stato">{{ impianto.stato }}</p>
           </div>
           <div class="max-w-full flex flex-row self-end gap-x-2">
-            <NuxtLink v-if="user.categoria !== 'Utente'" :to="`/impianti/${impianto.url}`"
+            <NuxtLink v-if="user.isAdmin" :to="`/impianti/${impianto.url}`"
               class="bg-green-700 rounded-md px-2 py-1 flex items-center justify-center cursor-pointer">
               <Icon name="ion:edit" size="22"></Icon>
             </NuxtLink>
-            <NuxtLink v-if="user.categoria !== 'Utente'" :to="`/impianti/${impianto.url}/utenti`"
+            <NuxtLink v-if="user.isAdmin" :to="`/impianti/${impianto.url}/utenti`"
               class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer">
               <Icon name="ion:people" size="22"></Icon>
             </NuxtLink>
@@ -83,19 +76,29 @@
 </template>
 
 <script setup lang="ts">
-const toast = useToast()
-
-function showToast() {
-  toast.add({
-    title: 'Success',
-    description: 'Your action was completed successfully.',
-    color: 'success'
-  })
-}
+definePageMeta({
+  middleware: 'auth',
+  layout: 'default',
+})
 
 import { NuxtLink, UInput, USelectMenu } from '#components'
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
+
+const testEmail = async () => {
+  try {
+    const response = await fetch('/api/test-email')
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok')
+    }
+
+    const data = await response.json()
+    console.log('Email sent successfully:', data)
+  } catch (error) {
+    console.error('Error sending email:', error)
+  }
+}
 
 const user = useUserStore()
 user.loadFromStorage()

@@ -9,9 +9,9 @@ export default defineEventHandler(async (event) => {
     nome,
     cognome,
     email,
-    categoria = "Utente",
-    societa = "",
-    valido = true,
+    categoria,
+    societa,
+    valido,
     usernameresponsabile,
   } = body;
 

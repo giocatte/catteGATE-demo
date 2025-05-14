@@ -1,9 +1,9 @@
 <template>
-  <UApp>
-      <NuxtLayout>
-        <NuxtPage />
-      </NuxtLayout>
-  </UApp>
+  <NuxtLayout>
+    <UApp>
+      <NuxtPage />
+    </UApp>
+  </NuxtLayout>
 </template>
 
 <style>

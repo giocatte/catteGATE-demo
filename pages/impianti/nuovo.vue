@@ -10,7 +10,7 @@
         <form @submit.prevent="inserisciNuovoImpianto" class="flex flex-col gap-y-3 justify-center">
             <UInput required v-model="nuovo.nome" placeholder="Nome impianto" autofocus color="neutral" />
             <UInput required v-model="nuovo.url" placeholder="URL impianto" />
-            <UInput required v-model="nuovo.percorsoiniziale" placeholder="Percorso iniziale" />
+            <UInput v-model="nuovo.percorsoiniziale" placeholder="Percorso iniziale" />
             <USelect required v-model="nuovo.scheme" :items="['http', 'https']" placeholder="Schema" />
             <UInput required v-model="nuovo.tipoimpianto" placeholder="Tipo impianto" />
             <UInput required v-model="nuovo.commessa" placeholder="Commessa" />
@@ -65,8 +65,10 @@ const nuovo = reactive({
 
 // Associa la data selezionata a nuovo.scadenzaimpianto
 watch(modelValue, (newDate) => {
-    nuovo.scadenzaimpianto = newDate.toString()
+    const jsDate = newDate.toDate()
+    nuovo.scadenzaimpianto = jsDate.toISOString().split('T')[0] // YYYY-MM-DD
 })
+
 
 onMounted(async () => {
     try {

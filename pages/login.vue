@@ -18,13 +18,15 @@
         </UInput>
 
         <button class="button w-40 rounded-lg">LOGIN</button>
-        <NuxtLink to="/passwordReset">Recupero password</NuxtLink>
+        <NuxtLink to="/passwordReset" class="underline font-semibold">Recupero password</NuxtLink>
       </form>
 
-      <div v-if="error" class="error">{{ error }}</div>
+      <p v-if="error" class="font-semibold text-center px-5 text-error">{{ error }}</p>
       <div id="tentativiEsauriti" v-if="tentativiEsauriti">
-        Superato il numero di tentativi di login. Aggiorna la pagina o
-        <NuxtLink to="/passwordReset">clicca qui</NuxtLink>.
+        <p class="font-semibold text-error text-center">
+          Superato il numero di tentativi di login.<br />Riprova tra <b>{{ tempoRimanente }}</b> oppure
+          <NuxtLink to="/passwordReset">clicca qui</NuxtLink>.
+        </p>
       </div>
     </div>
   </div>
@@ -44,17 +46,40 @@ const router = useRouter()
 const user = useUserStore()
 const showPassword = ref(false)
 
-const maxTentativi = 5
+const maxTentativi = 3
+const minutiBlocco = 1
+const tempoRimanente = ref('')
+let countdownInterval = null
+
 
 onMounted(() => {
   user.loadFromStorage()
 
   if (user.isAuthenticated) {
-    router.push('/')
+    router.push('/impianti')
+    return
   }
 
+  if (countdownInterval) clearInterval(countdownInterval)
+
   const tentativi = Number(localStorage.getItem('tentativiLogin')) || 0
-  tentativiEsauriti.value = tentativi >= maxTentativi
+  const bloccoFino = localStorage.getItem('loginBlockUntil')
+
+  if (tentativi >= maxTentativi && bloccoFino) {
+    const now = new Date()
+    const unlockTime = new Date(bloccoFino)
+
+    if (now < unlockTime) {
+      tentativiEsauriti.value = true
+      aggiornaCountdown()
+      countdownInterval = setInterval(aggiornaCountdown, 1000)
+    } else {
+      localStorage.setItem('tentativiLogin', '0')
+      localStorage.removeItem('loginBlockUntil')
+      tentativiEsauriti.value = false
+      tempoRimanente.value = ''
+    }
+  }
 })
 
 async function login() {
@@ -67,28 +92,48 @@ async function login() {
 
   if (result?.success) {
     localStorage.setItem('tentativiLogin', '0')
-    user.setUser(result.username, result.categoria);
-    router.push('/')
+    localStorage.removeItem('loginBlockUntil')
+    user.setUser(result.username, result.categoria)
+    router.push('/impianti')
   } else {
     let tentativi = Number(localStorage.getItem('tentativiLogin')) || 0
     tentativi++
     localStorage.setItem('tentativiLogin', tentativi)
-    error.value = 'Credenziali non valide'
+    error.value = result.message
 
-    if (tentativi >= maxTentativi) {
+    if (tentativi >= maxTentativi && !result.tentativiSuperati) {
+      // Blocca login per minutiBlocco
+      const blockUntil = new Date(Date.now() + minutiBlocco * 60 * 1000) // ora + minutiBlocco
+      localStorage.setItem('loginBlockUntil', blockUntil.toISOString())
       tentativiEsauriti.value = true
+
+      // ✅ Inizia subito il countdown
+      aggiornaCountdown()
+      countdownInterval = setInterval(aggiornaCountdown, 1000)
     }
   }
 }
 
+function aggiornaCountdown() {
+  const bloccoFino = localStorage.getItem('loginBlockUntil')
+  if (!bloccoFino) return
+
+  const now = new Date()
+  const unlockTime = new Date(bloccoFino)
+  const diffMs = unlockTime - now
+
+  if (diffMs <= 0) {
+    clearInterval(countdownInterval)
+    tentativiEsauriti.value = false
+    localStorage.setItem('tentativiLogin', '0')
+    localStorage.removeItem('loginBlockUntil')
+    tempoRimanente.value = ''
+    return
+  }
+
+  const minuti = Math.floor(diffMs / 60000)
+  const secondi = Math.floor((diffMs % 60000) / 1000)
+  tempoRimanente.value = `${minuti.toString().padStart(2, '0')}:${secondi.toString().padStart(2, '0')}`
+}
 
 </script>
-
-<style scoped>
-.menu-right {
-  position: absolute;
-  top: 10px;
-  right: 25px;
-  text-align: right;
-}
-</style>

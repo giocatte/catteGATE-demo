@@ -1,4 +1,4 @@
-import { defineEventHandler, getQuery } from "h3";
+import { defineEventHandler, getQuery, getCookie } from "h3";
 import pool from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
@@ -10,43 +10,60 @@ export default defineEventHandler(async (event) => {
   const selectedCommessa = query.commessa ? (Array.isArray(query.commessa) ? query.commessa : [query.commessa]) : [];
   const selectedStato = query.stato ? (Array.isArray(query.stato) ? query.stato : [query.stato]) : [];
 
+  const userCookie = getCookie(event, 'user')
+  const { username, categoria } = userCookie ? JSON.parse(userCookie) : {}
+
   let conditions: string[] = [];
   let values: any[] = [];
   let idx = 1;
 
   // Filtro su nome/url
   if (filtro) {
-    conditions.push(`(LOWER(nome) LIKE $${idx} OR LOWER(url) LIKE $${idx})`);
+    conditions.push(`(LOWER(impianto.nome) LIKE $${idx} OR LOWER(impianto.url) LIKE $${idx})`);
     values.push(`%${filtro}%`);
     idx++;
   }
 
-  // Filtro su tipoimpianto
   if (selectedTipo.length > 0) {
-    conditions.push(`tipoimpianto = ANY($${idx}::text[])`);
+    conditions.push(`impianto.tipoimpianto = ANY($${idx}::text[])`);
     values.push(selectedTipo);
     idx++;
   }
 
-  // Filtro su cliente
   if (selectedCliente.length > 0) {
-    conditions.push(`cliente = ANY($${idx}::text[])`);
+    conditions.push(`impianto.cliente = ANY($${idx}::text[])`);
     values.push(selectedCliente);
     idx++;
   }
 
-  // Filtro su commessa
   if (selectedCommessa.length > 0) {
-    conditions.push(`commessa = ANY($${idx}::text[])`);
+    conditions.push(`impianto.commessa = ANY($${idx}::text[])`);
     values.push(selectedCommessa);
     idx++;
   }
 
-  // Filtro su stato
   if (selectedStato.length > 0) {
-    conditions.push(`stato = ANY($${idx}::text[])`);
+    conditions.push(`impianto.stato = ANY($${idx}::text[])`);
     values.push(selectedStato);
     idx++;
+  }
+
+  // Aggiungiamo condizione per utenti normali
+  let fromClause = "FROM impianto";
+  if (categoria === "Utente") {
+    if (!username) {
+      throw createError({ statusCode: 401, message: "Utente non autenticato" });
+    }
+
+    fromClause += `
+      INNER JOIN tbr_utente_impianto 
+      ON impianto.url = tbr_utente_impianto.urlimpianto
+      AND tbr_utente_impianto.username = $${idx}`;
+    values.push(username);
+    idx++;
+
+    //Esclusione vista Impianti scaduti per gli Utenti non Amministratori
+    conditions.push(`(impianto.scadenzaimpianto IS NULL OR impianto.scadenzaimpianto > CURRENT_DATE)`);
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -55,10 +72,12 @@ export default defineEventHandler(async (event) => {
   try {
     client = await pool.connect();
     const result = await client.query(
-      `SELECT url, nome, percorsoiniziale, scheme, tipoimpianto, commessa, cliente, stato, scadenzaimpianto
-       FROM impianto
+      `SELECT impianto.url, impianto.nome, impianto.percorsoiniziale, impianto.scheme,
+              impianto.tipoimpianto, impianto.commessa, impianto.cliente,
+              impianto.stato, impianto.scadenzaimpianto
+       ${fromClause}
        ${whereClause}
-       ORDER BY nome ASC`,
+       ORDER BY impianto.nome ASC`,
       values
     );
 

@@ -55,5 +55,6 @@ export const useUserStore = defineStore("user", {
       state.categoria === "Amministratore" ||
       state.categoria === "SuperAmministratore",
     isSuperAdmin: (state) => state.categoria === "SuperAmministratore",
+    isUtente: (state) => state.categoria === "Utente"
   },
 });

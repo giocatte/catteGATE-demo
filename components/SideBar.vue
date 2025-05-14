@@ -1,24 +1,22 @@
 <template>
     <div class="flex flex-row items-start justify-start">
-        <div id="SideBar" class="relative w-full h-full bg-accented animate__animated pt-14 pr-2.5"
+        <div id="SideBar" class="relative w-full h-full bg-accented animate__animated pt-14 px-2.5"
             :class="sideBarOpen ? 'animate__slideInLeft' : 'animate__slideOutLeft'">
 
             <ClientOnly v-if="!colorMode?.forced">
-                <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral" variant="link"
+                <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral" variant="ghost"
                     class="absolute left-2.5 top-3" @click="isDark = !isDark" />
 
                 <template #fallback>
                     <div class="size-8" />
                 </template>
             </ClientOnly>
-            <UNavigationMenu :items="items" orientation="vertical" highlight highlight-color="neutral" />
+            <USeparator color="primary" />
+            <UNavigationMenu :items="items" orientation="vertical" highlight highlight-color="primary" />
         </div>
-        <div>
-            <UButton color="neutral" variant="ghost"
-                :icon="sideBarOpen ? 'lucide:panel-left-close' : 'lucide:panel-left-open'"
-                class="mt-3 cursor-pointer sideBarController" :class="sideBarOpen ? 'absolute left-0 right' : 'left'"
-                @click="sideBarOpen = !sideBarOpen" />
-        </div>
+        <UButton variant="ghost" :icon="sideBarOpen ? 'lucide:panel-left-close' : 'lucide:panel-left-open'" size="xl"
+            :color="sideBarOpen ? 'neutral' : 'success'" class="mt-3 cursor-pointer sideBarController"
+            :class="sideBarOpen ? 'absolute left-0 right' : 'left'" @click="sideBarOpen = !sideBarOpen" />
     </div>
 </template>
 
@@ -38,18 +36,11 @@ const isDark = computed({
     }
 })
 
-const props = defineProps({
-    username: {
-        type: String,
-        required: true
-    }
-});
-
 const sideBarOpen = ref(true);
 
 // Ottieni dinamicamente le route visibili nel menu
 const items = computed(() => {
-    return getNavigationItems_Manual(props.username);
+    return getNavigationItems_Manual();
     // console.log('items', navigationItems);
 });
 </script>
@@ -86,8 +77,8 @@ const items = computed(() => {
     }
 
     100% {
-        -webkit-transform: translateX(-13vw);
-        transform: translateX(-13vw);
+        -webkit-transform: translateX(-18vw);
+        transform: translateX(-18vw);
     }
 }
 
@@ -98,8 +89,8 @@ const items = computed(() => {
     }
 
     100% {
-        -webkit-transform: translateX(13vw);
-        transform: translateX(13vw);
+        -webkit-transform: translateX(17.5vw);
+        transform: translateX(17.5vw);
     }
 }
 
@@ -110,8 +101,8 @@ const items = computed(() => {
     }
 
     100% {
-        -webkit-transform: translateX(13vw);
-        transform: translateX(13vw);
+        -webkit-transform: translateX(17.5vw);
+        transform: translateX(17.5vw);
     }
 }
 </style>

@@ -1,21 +1,36 @@
 <template>
-    <UContainer>
+    <UContainer class="w-full"
+        :class="useRoute().path != '/login' ? 'xl:max-w-[80vw] xl:fixed xl:top-0 xl:right-0' : ''">
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full py-1.5 z-20">
-            <div v-if="user?.username?.length > 0">
-                <SideBar v-show="$device.isDesktop && dWidth >= 1200" :username="user.username"
-                    class="fixed top-0 left-0 w-[15vw] h-lvh z-30" />
-                <div class="w-full grid grid-cols-3 items-center">
-                    <NuxtLink to="/">
-                        <img src="/images/logo.png" alt="Logo Remotegate" class="size-11 justify-self-start">
+            <div v-if="user.isAuthenticated">
+                <SideBar class="hidden xl:inline-flex fixed top-0 left-0 h-lvh z-30 w-[20vw]" />
+                <nav class="w-full flex flex-row justify-between items-center">
+                    <p class="text-lg font-bold text-center">Remotegate</p>
+                    <NuxtLink to="/impianti" class="flex items-center justify-center">
+                        <img src="/images/logo.png" alt="Logo Remotegate" class="size-10">
                     </NuxtLink>
-                    <p class="text-xl font-bold text-center justify-self-center">Remotegate</p>
-                    <UDropdownMenu size="lg" :items="userOptions"
-                        :content="{ align: 'center', side: 'bottom', sideOffset: 1 }"
-                        :ui="{ content: 'w-fit bg-background border-[1px] z-50', label: 'cursor-pointer' }">
-                        <UButton icon="lucide:user" variant="subtle" color="neutral" size="md"
-                            class="justify-self-end cursor-pointer" :label="user.username" />
-                    </UDropdownMenu>
-                </div>
+                    <!-- <UBadge :label="user.username" icon="lucide:user" color="neutral" size="md" variant="outline" /> -->
+                    <USlideover class="xl:hidden" v-model:open="openMobileSideBar" @close="openMobileSideBar = false"
+                        title="Menu" description="Testo menu">
+                        <UButton icon="lucide:menu" color="primary" variant="ghost" size="xl" />
+
+                        <template #body>
+                            <ClientOnly v-if="!colorMode?.forced">
+                                <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral"
+                                    variant="ghost" class="absolute right-16 top-4" @click="isDark = !isDark" />
+
+                                <template #fallback>
+                                    <div class="size-8" />
+                                </template>
+                            </ClientOnly>
+                            <UNavigationMenu :items="itemsMobile" orientation="vertical" highlight
+                                highlight-color="neutral" />
+                        </template>
+                        <template #footer>
+                            Remotegate v2.0.0
+                        </template>
+                    </USlideover>
+                </nav>
             </div>
             <div v-else class="w-full flex justify-between items-center">
                 <NuxtLink href="https://www.criotherm.com" target="_blank">
@@ -33,13 +48,26 @@
 </template>
 
 <script setup lang="ts">
-import type { DropdownMenuItem } from '@nuxt/ui'
 import { useUserStore } from '@/stores/user'
 import { USeparator } from '#components'
-// import SideBar from '~/components/SideBar.vue'
+
+import { computed } from 'vue'
+import type { NavigationMenuItem } from '@nuxt/ui'
+
 const user = useUserStore()
 user.loadFromStorage()
+
+const openMobileSideBar = ref(false)
+
 const colorMode = useColorMode()
+const isDark = computed({
+    get() {
+        return colorMode.value === 'dark'
+    },
+    set(_isDark) {
+        colorMode.preference = _isDark ? 'dark' : 'light'
+    }
+})
 
 onMounted(() => {
     if (colorMode.value !== colorMode.preference) {
@@ -47,54 +75,149 @@ onMounted(() => {
     }
 })
 
-function useWindowWidth() {
-    const width = ref(window.innerWidth)
+const itemsMobile = computed(getItems)
 
-    const updateWidth = () => {
-        width.value = window.innerWidth
+function getItems(): NavigationMenuItem[] {
+    if (user.isAdmin) {
+        return [
+            {
+                label: "Impianti",
+                icon: 'lucide:network',
+                defaultOpen: true,
+                children: [
+                    {
+                        label: 'Lista impianti',
+                        to: "/impianti",
+                        description: 'Visualizza la lista degli impianti',
+                        icon: 'lucide:list',
+                        onSelect() {
+                            openMobileSideBar.value = false
+                        }
+                    },
+                    {
+                        label: 'Nuovo impianto',
+                        to: "/impianti/nuovo",
+                        description: 'Crea un nuovo impianto',
+                        icon: 'lucide:plus',
+                        onSelect() {
+                            openMobileSideBar.value = false
+                        }
+                    }
+                ]
+            },
+            {
+                label: "Utenti",
+                icon: 'lucide:users',
+                defaultOpen: true,
+                children: [
+                    {
+                        label: 'Lista utenti',
+                        to: "/utenti",
+                        description: 'Visualizza la lista degli utenti',
+                        icon: 'lucide:list',
+                        onSelect() {
+                            openMobileSideBar.value = false
+                        }
+                    },
+                    {
+                        label: 'Nuovo utente',
+                        to: "/utenti/nuovo",
+                        description: 'Crea un nuovo utente',
+                        icon: 'lucide:plus',
+                        onSelect() {
+                            openMobileSideBar.value = false
+                        }
+                    }
+                ]
+            },
+            {
+                label: "Account - " + user.username,
+                icon: 'lucide:user',
+                children: [
+                    {
+                        label: "Profilo",
+                        to: "/utenti/" + user.username,
+                        icon: 'lucide:user-cog',
+                        onSelect() {
+                            openMobileSideBar.value = false
+                        }
+                    },
+                    {
+                        label: "Password Reset",
+                        to: "/passwordReset",
+                        icon: 'lucide:refresh-cw',
+                        onSelect() {
+                            openMobileSideBar.value = false
+                        }
+                    },
+                    {
+                        label: "Logout",
+                        to: "/login",
+                        icon: 'lucide:log-out',
+                        class: 'text-error',
+                        async onSelect() {
+                            user.clearUser()
+                            await navigateTo('/login')
+                            openMobileSideBar.value = false
+                        }
+                    }
+                ]
+            },
+        ] satisfies NavigationMenuItem[]
+    } else {
+        return [
+            {
+                label: "Impianti",
+                icon: 'lucide:network',
+                defaultOpen: true,
+                children: [
+                    {
+                        label: 'Lista impianti',
+                        to: "/impianti",
+                        description: 'Visualizza la lista degli impianti',
+                        icon: 'lucide:list',
+                        onSelect() {
+                            openMobileSideBar.value = false
+                        }
+                    },
+                ]
+            },
+            {
+                label: "Account - " + user.username,
+                icon: 'lucide:user',
+                children: [
+                    {
+                        label: "Profilo",
+                        to: "/utenti/" + user.username,
+                        icon: 'lucide:user-cog',
+                        onSelect() {
+                            openMobileSideBar.value = false
+                        }
+                    },
+                    {
+                        label: "Password Reset",
+                        to: "/passwordReset",
+                        icon: 'lucide:refresh-cw',
+                        onSelect() {
+                            openMobileSideBar.value = false
+                        }
+                    },
+                    {
+                        label: "Logout",
+                        to: "/login",
+                        icon: 'lucide:log-out',
+                        class: 'text-error',
+                        async onSelect() {
+                            user.clearUser()
+                            await navigateTo('/login')
+                            openMobileSideBar.value = false
+                        }
+                    }
+                ]
+            },
+        ] satisfies NavigationMenuItem[]
     }
-
-    onMounted(() => {
-        window.addEventListener('resize', updateWidth)
-    })
-
-    onUnmounted(() => {
-        window.removeEventListener('resize', updateWidth)
-    })
-
-    return width
-}
-var dWidth = ref(useWindowWidth())
-
-const userOptions = computed<DropdownMenuItem[]>(() => [
-    {
-        label: colorMode.preference === 'dark' ? 'Modalità Dark' : 'Modalità Light',
-        icon: colorMode.preference === 'dark' ? 'ion:moon' : 'ion:sunny',
-        onSelect: () => {
-            colorMode.preference = colorMode.preference === 'dark' ? 'light' : 'dark'
-        },
-        class: 'cursor-pointer'
-    },
-    {
-        label: 'Account',
-        icon: 'lucide:user-cog',
-        to: `/utenti/${user.username}`
-    },
-    {
-        label: 'Reset Password',
-        icon: 'lucide:refresh-cw',
-        to: '/passwordReset'
-    },
-    {
-        label: 'Logout',
-        icon: 'lucide:log-out',
-        onSelect: () => {
-            user.clearUser()
-            navigateTo('/login')
-        },
-        class: 'cursor-pointer text-red-400'
-    },
-])
+};
 </script>
 
 <style scoped></style>

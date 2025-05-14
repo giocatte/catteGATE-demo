@@ -11,13 +11,29 @@ export default defineEventHandler(async (event) => {
     return sendError(event, createError({ statusCode: 401, message: 'Unauthorized' }));
   }
 
-  if (user.ruolo !== 'SuperAdmin') {
+  if (user.categoria !== 'SuperAmministratore') {
     return sendError(event, createError({ statusCode: 403, message: 'Forbidden: insufficient permissions' }));
   }
 
+  const client = await pool.connect();
+
   try {
-    const result = await pool.query(
-      `UPDATE impianto SET deleted = 1 WHERE url = $1`,
+    // 1. Verifica se ci sono utenti associati all'impianto
+    const check = await client.query(
+      `SELECT COUNT(*)::int AS total FROM tbr_utente_impianto WHERE urlimpianto = $1`,
+      [url]
+    );
+
+    if (check.rows[0].total > 0) {
+      return sendError(event, createError({
+        statusCode: 409,
+        message: 'Impossibile eliminare: ci sono utenti associati a questo impianto.'
+      }));
+    }
+
+    // 2. Elimina l’impianto
+    const result = await client.query(
+      `DELETE FROM impianto WHERE url = $1`,
       [url]
     );
 
@@ -25,8 +41,11 @@ export default defineEventHandler(async (event) => {
       return sendError(event, createError({ statusCode: 404, message: 'Impianto non trovato' }));
     }
 
-    return { success: true, message: 'Impianto eliminato logicamente' };
-  } catch (err) {
-    return sendError(event, createError({ statusCode: 500, message: 'Errore del server', cause: err }));
+    return { success: true, message: 'Impianto eliminato' };
+  } catch (err: any) {
+    console.error('Errore durante eliminazione impianto:', err);
+    return sendError(event, createError({ statusCode: 500, message: err.message }));
+  } finally {
+    client.release();
   }
 });

@@ -3,7 +3,13 @@
 
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
-  devtools: { enabled: true },
+  devtools: {
+    enabled: true,
+
+    timeline: {
+      enabled: true,
+    },
+  },
   devServer: {
     host: "0.0.0.0",
   },
@@ -20,11 +26,10 @@ export default defineNuxtConfig({
   },
   modules: [
     "@nuxt/ui",
-    "@nuxt/icon",
     "@pinia/nuxt", // ✅ questo va bene
-    // "shadcn-nuxt",
     "@vite-pwa/nuxt",
-    "@nuxtjs/device"],
+    "@nuxtjs/device"
+  ],
   css: [
     "~/assets/css/main.css",
     "~/assets/css/tailwind.css"],
@@ -34,13 +39,13 @@ export default defineNuxtConfig({
   },
   icon: {
     serverBundle: {
-      collections: ['ion',]
+      collections: ['ion', 'lucide']
     }
   },
   pwa: {
     registerType: "autoUpdate",
     devOptions: {
-      enabled: true,
+      enabled: false,
     },
     manifest: {
       name: "RemoteGATE",
@@ -64,8 +69,9 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
-    SMTP_USER: process.env.SMTP_USER,
-    SMTP_PASS: process.env.SMTP_PASS,
+    SMTP_Host: process.env.SMTP_HOST,
+    SMTP_Port: process.env.SMTP_PORT,
+    SMTP_User: process.env.SMTP_USER,
     public: {}
   },
 });

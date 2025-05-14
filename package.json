@@ -30,7 +30,8 @@
   },
   "devDependencies": {
     "@iconify-json/ion": "^1.2.3",
-    "@iconify-json/lucide": "^1.2.41",
+    "@iconify-json/lucide": "^1.2.42",
+    "@nuxt/devtools": "^2.4.0",
     "@pinia/nuxt": "^0.11.0",
     "@types/nodemailer": "^6.4.17",
     "@types/pg": "^8.15.0",

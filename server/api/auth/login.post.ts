@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
     );
 
     if (result.rows.length === 0) {
-      return { success: false, message: "Credenziali non valide" };
+      return { success: false, message: "Utente non trovato a DB" };
     }
 
     const utente = result.rows[0];
@@ -33,15 +33,8 @@ export default defineEventHandler(async (event) => {
     }
 
     // Se troppi tentativi falliti
-    if (utente.passworderrate >= 5) {
-      return { success: false, message: "Troppi tentativi falliti. Contatta l'amministratore." };
-    }
-
     if (utente.passworderrate >= MAX_TENTATIVI) {
-      return {
-        success: false,
-        message: "Utente temporaneamente bloccato per troppi tentativi falliti.",
-      };
+      return { success: false, message: "Troppi tentativi falliti. E' necessario procedere con il reset della password.", tentativiSuperati: true };
     }
 
     const match = await bcrypt.compare(password, utente.password);

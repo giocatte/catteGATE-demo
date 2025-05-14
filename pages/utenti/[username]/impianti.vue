@@ -14,21 +14,27 @@
         </div>
 
         <div v-else class="flex flex-col gap-y-4">
-            <UAccordion v-model="openPanels" :items="utentiAccordion" :unmount="false" type="multiple" >
+            <UAccordion v-model="openPanels" :items="utentiAccordion" :unmount-on-hide="false" type="multiple">
                 <template #body="{ item }">
                     <!-- Codice per sezione associati -->
                     <template v-if="item.key === 'associati'">
                         <UInput v-model="filtroAssociati" placeholder="Cerca impianto associato..."
-                            icon="i-lucide-search" class="mb-2 w-full" />
+                            class="mb-2 w-full lg:w-2/5" leading-icon="i-lucide-search"
+                            :ui="{ trailing: 'pe-2', base: 'pl-10' }">
+                            <template v-if="filtroAssociati" #trailing>
+                                <UButton color="neutral" variant="ghost" class="p-0" icon="lucide:circle-x"
+                                    @click="filtroAssociati = ''" />
+                            </template>
+                        </UInput>
                         <div class="flex flex-col gap-y-1.5">
                             <UCard
                                 v-for="impianto in impiantiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? impiantiAssociatiFiltrati.length : 10)"
                                 :key="impianto.id"
-                                :ui="{ root: 'border border-green-400 shadow-sm', body: 'p-1 flex items-center justify-between' }">
+                                :ui="{ root: 'border border-green-400 shadow-sm lg:min-w-3/5 lg:ml-8', body: 'p-1 lg:py-1.5 lg:px-2.5 flex items-center justify-between' }">
                                 <template #default>
-                                    <p class="w-fit font-semibold">{{ impianto.text }}</p>
-                                    <UButton icon="ion:close-circle-outline" color="error" class="p-0"
-                                        @click="aggiornaAssociazioni(impianto.id, false)" />
+                                    <p class="w-fit font-semibold lg:text-lg">{{ impianto.text }}</p>
+                                    <UButton icon="ion:close-circle-outline" color="error" variant="ghost"
+                                        class="cursor-pointer" @click="aggiornaAssociazioni(impianto.id, false)" />
                                 </template>
                             </UCard>
                             <UButton v-if="impiantiAssociatiFiltrati.length > 10" variant="ghost" size="sm"
@@ -41,16 +47,22 @@
                     <!-- Codice per sezione associabili -->
                     <template v-else-if="item.key === 'associabili'">
                         <UInput v-model="filtroAssociabili" placeholder="Cerca impianto associabile..."
-                            icon="i-lucide-search" class="mb-2 w-full" />
+                            class="mb-2 w-full lg:w-2/5" leading-icon="i-lucide-search"
+                            :ui="{ trailing: 'pe-2', base: 'pl-10' }">
+                            <template v-if="filtroAssociabili" #trailing>
+                                <UButton color="neutral" variant="ghost" class="p-0" icon="lucide:circle-x"
+                                    @click="filtroAssociabili = ''" />
+                            </template>
+                        </UInput>
                         <div class="flex flex-col gap-y-1.5">
                             <UCard
                                 v-for="impianto in impiantiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? impiantiAssociabiliFiltrati.length : 12)"
                                 :key="impianto.id"
-                                :ui="{ root: 'border border-blue-400 shadow-sm', body: 'p-1 flex items-center justify-between' }">
+                                :ui="{ root: 'border border-blue-400 shadow-sm lg:min-w-3/5 lg:ml-8', body: 'p-1 lg:py-1.5 lg:px-2.5 flex items-center justify-between' }">
                                 <template #default>
-                                    <p class="w-fit font-semibold">{{ impianto.text }}</p>
-                                    <UButton icon="ion:add-circle-outline" color="primary" class="p-0"
-                                        @click="aggiornaAssociazioni(impianto.id, true)" />
+                                    <p class="w-fit font-semibold lg:text-lg">{{ impianto.text }}</p>
+                                    <UButton icon="ion:add-circle-outline" color="success" variant="ghost"
+                                        class="cursor-pointer" @click="aggiornaAssociazioni(impianto.id, true)" />
                                 </template>
                             </UCard>
                             <UButton v-if="impiantiAssociabiliFiltrati.length > 12" variant="ghost" size="sm"
@@ -67,6 +79,7 @@
 </template>
 
 <script setup lang="ts">
+import type { AccordionItem } from '@nuxt/ui'
 
 const route = useRoute()
 const username = route.params.username as string
@@ -81,11 +94,11 @@ const mostraTuttiAssociabili = ref(false)
 const filtroAssociati = ref('')
 const filtroAssociabili = ref('')
 
-const utentiAccordion = ref([
+const utentiAccordion: AccordionItem[] = [
     { key: 'associati', label: 'Impianti associati', icon: 'ion:ios-link' },
     { key: 'associabili', label: 'Impianti associabili', icon: 'ion:color-wand-outline' }
-])
-const openPanels = ref(['associati'])
+]
+const openPanels = ref('0')
 const impiantiAssociatiFiltrati = computed(() =>
     impiantiAssociati.value.filter(i => i.text.toLowerCase().includes(filtroAssociati.value.toLowerCase()))
 )
@@ -122,18 +135,18 @@ async function aggiornaAssociazioni(id: string, associare: boolean) {
             if (impianto) {
                 impiantiAssociati.value.push(impianto)
                 impiantiAssociabili.value = impiantiAssociabili.value.filter(i => i.id !== id)
-                toast.add({ title: 'Associazione riuscita', description: `Impianto associato a ${username}`, color: 'primary' })
+                toast.add({ title: 'Associazione riuscita', description: `Impianto associato a '${username}'`, color: 'success' })
             }
         } else {
             const impianto = impiantiAssociati.value.find(i => i.id === id)
             if (impianto) {
                 impiantiAssociabili.value.push(impianto)
                 impiantiAssociati.value = impiantiAssociati.value.filter(i => i.id !== id)
-                toast.add({ title: 'Rimozione riuscita', description: `Impianto dissociato da ${username}`, color: 'secondary' })
+                toast.add({ title: 'Dissociazione riuscita', description: `Impianto dissociato da '${username}'`, color: 'success' })
             }
         }
     } else {
-        toast.add({ title: 'Errore', description: 'Errore nella modifica associazioni', color: 'error' })
+        toast.add({ title: 'Operazione fallita', description: `Errore nell'operazione di ${associare ? 'associazione' : 'dissociazione'}: impianto: ${error.value?.message}`, color: 'error' })
     }
 }
 </script>

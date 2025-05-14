@@ -8,25 +8,26 @@ export default defineEventHandler(async (event) => {
   const url = getRouterParam(event, 'url');
 
   if (!user) {
-    return sendError(event, createError({ statusCode: 401, message: 'Unauthorized' }));
+    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' });
   }
 
-  if (user.ruolo !== 'SuperAdmin') {
-    return sendError(event, createError({ statusCode: 403, message: 'Forbidden: insufficient permissions' }));
+  if (user.categoria !== 'SuperAmministratore') {
+    throw createError({ statusCode: 403, statusMessage: 'Forbidden: insufficient permissions' });
   }
 
   try {
     const result = await pool.query(
-      `UPDATE utente SET deleted = 1 WHERE username = $1`,
+      `DELETE FROM utente WHERE username = $1`,
       [url]
     );
 
     if (result.rowCount === 0) {
-      return sendError(event, createError({ statusCode: 404, message: 'Utente non trovato' }));
+      throw createError({ statusCode: 404, statusMessage: 'Utente non trovato' });
     }
 
     return { success: true, message: 'Utente eliminato logicamente' };
   } catch (err) {
-    return sendError(event, createError({ statusCode: 500, message: 'Errore del server', cause: err }));
+    const errorMessage = err instanceof Error ? err.toString() : 'Errore in eliminazione a DB';
+    throw createError({ statusCode: 500, message: 'Errore del server', statusMessage: errorMessage });
   }
 });
