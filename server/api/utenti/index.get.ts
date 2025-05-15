@@ -5,7 +5,7 @@ export default defineEventHandler(async () => {
   try {
     const client = await pool.connect();
     const result = await client.query(
-      `SELECT username, cognome, nome, email, categoria, ultimoaccesso, passworderrate, valido, societa FROM remotegate_it.utente ORDER BY username`
+      `SELECT username, usernameresponsabile, cognome, nome, email, categoria, ultimoaccesso, passworderrate, valido, societa FROM remotegate_it.utente ORDER BY username`
     );
     client.release();
 

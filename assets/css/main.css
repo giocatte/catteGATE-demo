@@ -3,7 +3,7 @@
 
 /* assets/css/main.css */
 .contenitore_main {
-  @apply overflow-y-auto max-h-[100vh] pt-1.5 pb-20 px-5 flex flex-col gap-y-4;
+  @apply pt-1.5 pb-20 flex flex-col gap-y-4 lg:px-5 lg:overflow-y-auto lg:max-h-[100vh];
 }
 
 .backLink {

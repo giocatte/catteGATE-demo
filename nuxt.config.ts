@@ -72,6 +72,7 @@ export default defineNuxtConfig({
     SMTP_Host: process.env.SMTP_HOST,
     SMTP_Port: process.env.SMTP_PORT,
     SMTP_User: process.env.SMTP_USER,
-    public: {}
+    public: {
+    }
   },
 });

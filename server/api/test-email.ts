@@ -12,7 +12,7 @@ export default defineEventHandler(async () => {
         console.error('Errore invio email:', err)
         throw createError({
             statusCode: 500,
-            statusMessage: 'Errore invio email',
+            message: err.message || 'Errore invio email',
         })
     })
 })

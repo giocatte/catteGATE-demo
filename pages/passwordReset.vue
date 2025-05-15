@@ -1,31 +1,54 @@
 <template>
-    <div class="container">
-        <h1>Reset Password</h1>
-
+    <div class="relative contenitore_main">
+        <div class="flex flex-row items-center justify-evenly lg:justify-between">
+            <h1 class="text-2xl text-green-600 font-bold text-center">Reset password</h1>
+        </div>
         <div v-if="!token">
-            <form @submit.prevent="requestReset">
-                <label>Email</label>
-                <input v-model="email" type="email" required />
-                <button type="submit">Richiedi reset</button>
+            <form @submit.prevent="requestReset" class="max-w-3xl grid grid-cols-3 items-end gap-3">
+                <UFormField description="Inserisci l'email associata al tuo utente:" required class="col-span-2">
+                    <UInput v-model="email" placeholder="Email" class="w-full" required />
+                </UFormField>
+                <UButton type="submit" label="Richiedi reset" color="success" variant="subtle" size="xl"
+                    class="max-w-40 flex justify-center" trailing-icon="ion:refresh-circle-sharp" />
             </form>
-            <p v-if="message">{{ message }}</p>
+            <p v-if="message" class="font-semibold text-2xl">{{ message }}</p>
+        </div>
+
+        <div v-else-if="!tokenValid">
+            <p style="color: red">{{ error }}</p>
         </div>
 
         <div v-else>
-            <form @submit.prevent="resetPassword">
-                <div>
-                    <label>Nuova Password</label>
-                    <input v-model="password" type="password" required />
-                </div>
-                <div>
-                    <label>Conferma Password</label>
-                    <input v-model="confirmPassword" type="password" required />
-                </div>
-                <button type="submit" :disabled="isSubmitting">Salva</button>
+            <form @submit.prevent="resetPassword" class="max-w-3xl grid grid-cols-3 items-end gap-3">
+                <UFormField label="Nuova password" required class="col-span-2">
+                    <UInput required v-model="password" placeholder="Nuova password" size="lg"
+                        :type="showPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
+                        <template #trailing>
+                            <UButton color="neutral" variant="link" size="sm"
+                                :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                                :aria-pressed="showPassword" aria-controls="password"
+                                @click="showPassword = !showPassword" />
+                        </template>
+                    </UInput>
+                </UFormField>
+                <UFormField label="Conferma password" required class="col-span-2">
+                    <UInput required v-model="confirmPassword" placeholder="Conferma password" size="lg"
+                        :type="showConfirmPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
+                        <template #trailing>
+                            <UButton color="neutral" variant="link" size="sm"
+                                :icon="showConfirmPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                                :aria-label="showConfirmPassword ? 'Hide password' : 'Show password'"
+                                :aria-pressed="showConfirmPassword" aria-controls="confirmPassword"
+                                @click="showConfirmPassword = !showConfirmPassword" />
+                        </template>
+                    </UInput>
+                </UFormField>
+                <UButton :disabled="isSubmitting" type="submit" label="Salva" color="success" variant="subtle" size="xl"
+                    class="max-w-40 flex justify-center" trailing-icon="lucide:circle-check" />
             </form>
-
-            <p v-if="error" style="color: red">{{ error }}</p>
-            <p v-if="success" style="color: green">Password aggiornata con successo! Verrai reindirizzato al login...
+            <p v-if="error" class="text-error font-semibold text-2xl">{{ error }}</p>
+            <p v-if="success" class="text-success font-semibold text-2xl">Password aggiornata con successo! Verrai reindirizzato al login...
             </p>
         </div>
     </div>
@@ -34,13 +57,31 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { ref } from 'vue'
+import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
 const router = useRouter()
 const token = route.query.token
+const user = useUserStore()
 
 const email = ref('')
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
 const message = ref('')
+
+const tokenValid = ref(true)
+
+onMounted(async () => {
+    if (token) {
+        try {
+            await $fetch('/api/password/reset', { method: 'GET', params: { token } })
+        } catch (e: any) {
+            tokenValid.value = false
+            error.value = e?.data?.statusMessage || 'Token non valido'
+        }
+    }
+})
+
 
 const requestReset = async () => {
     try {
@@ -49,7 +90,7 @@ const requestReset = async () => {
             body: { email: email.value }
         })
         if (res.success) {
-            message.value = 'Se l\'email è corretta riceverai un link per il reset.'
+            message.value = `Se l\'email è corretta riceverai un link per il reset a: ${email}`
         }
     } catch (err) {
         message.value = 'Errore durante la richiesta.'
@@ -92,6 +133,7 @@ const resetPassword = async () => {
         });
 
         success.value = true;
+        user.clearUser()
         setTimeout(() => {
             router.push("/login");
         }, 3000);

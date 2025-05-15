@@ -21,10 +21,6 @@ export default defineEventHandler(async (event) => {
       [url]
     );
 
-    if (result.rowCount === 0) {
-      throw createError({ statusCode: 404, statusMessage: 'Utente non trovato' });
-    }
-
     return { success: true, message: 'Utente eliminato logicamente' };
   } catch (err) {
     const errorMessage = err instanceof Error ? err.toString() : 'Errore in eliminazione a DB';

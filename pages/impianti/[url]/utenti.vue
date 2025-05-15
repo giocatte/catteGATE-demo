@@ -15,7 +15,7 @@
     </div>
 
     <div v-else class="flex flex-col gap-y-4">
-      <UAccordion v-model="openPanels" :items="accordionItems" :unmount-on-hide="false" type="multiple">
+      <UAccordion v-model="openPanels" :items="accordionItems" :unmount-on-hide="false" type="multiple" class="cursor-pointer">
         <template #body="{ item }">
           <!-- Utenti associati -->
           <template v-if="item.key === 'associati'">

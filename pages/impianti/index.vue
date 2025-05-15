@@ -1,5 +1,5 @@
 <template>
-  <div class="contenitore_main">
+  <div class="relative contenitore_main">
     <div class="flex flex-row items-center justify-evenly lg:justify-between">
       <h1 class="text-2xl text-green-600 font-bold text-center">Gestione Impianti</h1>
       <UButton v-if="user?.categoria !== 'Utente'" to="/impianti/nuovo" label="Nuovo" color="primary" variant="outline"
@@ -7,16 +7,17 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-      <UInput v-model="filtro" placeholder="Nome o URL" highlight color="neutral" autofocus />
+      <UInput v-model="filtro" placeholder="Nome o URL" autofocus />
       <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
-        placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
+        placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
+        :ui="{ input: 'pl-7' }" />
       <template v-if="user.isAdmin">
         <USelectMenu v-model="selectedCliente" :items="autocomplete.cliente" multiple placeholder="Seleziona cliente"
-          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
         <USelectMenu v-model="selectedCommessa" :items="autocomplete.commessa" multiple placeholder="Seleziona commessa"
-          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
         <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
-          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
       </template>
     </div>
 
@@ -25,49 +26,49 @@
     </div>
 
     <USeparator v-if="!loading" :label="`Impianti trovati: ${impianti.length}`" color="info" />
-    <div v-if="impianti && impianti.length" class="flex flex-col gap-y-3">
+    <div v-if="impianti && impianti.length" class="flex flex-col gap-y-3 lg:grid grid-cols-3 lg:gap-x-2.5">
       <UCard v-for="impianto in impianti" :key="impianto.url" variant="soft" :ui="{
-        root: 'rounded-md border border-info shadow-sm',
-        header: 'p-2 sm:px-4 flex items-center justify-between bg-primary text-info-600 rounded-t-sm',
-        body: 'p-2 sm:px-4 flex flex-col gap-y-3',
+        root: 'rounded-md',
+        header: 'p-1.5 sm:px-4 flex items-center justify-between bg-accented text-default rounded-t-sm',
+        body: 'p-1.5 sm:px-4 overflow-hidden grid grid-cols-10',
         footer: 'p-2 sm:px-4'
       }">
         <template #header>
-          <b class="text-lg">{{ impianto.nome }}</b>
-          <p class="text-sm">
+          <b class="text-md lg:text-lg">{{ impianto.nome }}</b>
+          <p class="text-xs lg:text-sm">
             <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
             {{ impianto.url }}.remotegate.it
           </p>
         </template>
 
         <template #default>
-          <div class="max-w-full flex flex-row flex-nowrap justify-between">
-            <p class="tag tipoimpianto">{{ impianto.tipoimpianto }}</p>
-            <p v-if="user.isAdmin" class="tag commessa">{{ impianto.commessa }}</p>
-            <p v-if="user.isAdmin" class="tag cliente">{{ impianto.cliente }}</p>
-            <p v-if="impianto.scadenzaimpianto" class="tag scadenzaimpianto">
-              Scadenza: {{ new Date(impianto.scadenzaimpianto).toLocaleDateString() }}
-            </p>
-            <p v-if="user.isAdmin" class="tag stato">{{ impianto.stato }}</p>
+          <div class="col-span-8 flex flex-col gap-y-1">
+            <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
+              Stato: <b v-if="impianto.stato">{{ impianto.stato }}</b></UBadge>
+            <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
+              Cliente: <b v-if="impianto.cliente">{{ impianto.cliente }}</b></UBadge>
+            <UBadge color="neutral" variant="outline">
+              Scadenza: <b v-if="impianto.scadenzaimpianto">{{ new DateFormatter('it-IT').format(new
+                Date(impianto.scadenzaimpianto)) }}</b></UBadge>
+            <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
+              Commessa: <b v-if="impianto.commessa">{{ impianto.commessa }}</b></UBadge>
+            <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
+              Tipo Impianto: <b v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</b></UBadge>
           </div>
-          <div class="max-w-full flex flex-row self-end gap-x-2">
-            <NuxtLink v-if="user.isAdmin" :to="`/impianti/${impianto.url}`"
-              class="bg-green-700 rounded-md px-2 py-1 flex items-center justify-center cursor-pointer">
-              <Icon name="ion:edit" size="22"></Icon>
-            </NuxtLink>
-            <NuxtLink v-if="user.isAdmin" :to="`/impianti/${impianto.url}/utenti`"
-              class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer">
-              <Icon name="ion:people" size="22"></Icon>
-            </NuxtLink>
-            <NuxtLink :to="`${impianto.url}${impianto.percorsoiniziale}`" target="_blank"
-              class="bg-green-700 rounded-md px-2 p-1 flex items-center justify-center cursor-pointer"
-              title="Modifica Impianto">
-              <Icon name="ion:open-outline" size="22"></Icon>
-            </NuxtLink>
+          <div class="col-start-10 flex flex-col justify-evenly">
+            <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
+              <UBadge icon="ion:edit" color="success" variant="soft" size="lg" />
+            </ULink>
+            <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}/utenti`" class="cursor-pointer">
+              <UBadge icon="ion:people" color="info" variant="soft" size="lg" />
+            </ULink>
+            <ULink :to="`${impianto.url}${impianto.percorsoiniziale}`" target="_blank" class="cursor-pointer">
+              <UBadge icon="ion:open-outline" color="success" variant="soft" size="lg" />
+            </ULink>
           </div>
         </template>
 
-        <template #footer>
+        <template #footer v-if="user.isSuperAdmin">
           mobilerouter section: TODO
         </template>
       </UCard>
@@ -81,24 +82,10 @@ definePageMeta({
   layout: 'default',
 })
 
-import { NuxtLink, UInput, USelectMenu } from '#components'
+import { UInput, USelectMenu } from '#components'
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
-
-const testEmail = async () => {
-  try {
-    const response = await fetch('/api/test-email')
-
-    if (!response.ok) {
-      throw new Error('Network response was not ok')
-    }
-
-    const data = await response.json()
-    console.log('Email sent successfully:', data)
-  } catch (error) {
-    console.error('Error sending email:', error)
-  }
-}
+import { DateFormatter } from '@internationalized/date'
 
 const user = useUserStore()
 user.loadFromStorage()

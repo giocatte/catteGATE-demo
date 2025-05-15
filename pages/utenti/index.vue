@@ -7,11 +7,13 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-      <UInput v-model="search.nome" placeholder="Nome" highlight color="neutral" autofocus />
-      <UInput v-model="search.cognome" placeholder="Cognome" />
-      <UInput v-model="search.email" placeholder="Email" />
+      <UInput v-model="search.email" placeholder="Email" autofocus />
+      <UInput v-model="search.username" placeholder="Username" />
       <USelect v-if="categorieDisponibili" v-model="search.categoria" :items="categorieDisponibili" multiple
         placeholder="Seleziona categoria" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
+      <UInput v-model="search.societa" placeholder="Società" />
+      <UInput v-model="search.nome" placeholder="Nome" />
+      <UInput v-model="search.cognome" placeholder="Cognome" />
     </div>
 
     <div v-if="loading" class="text-center">
@@ -19,31 +21,40 @@
     </div>
 
     <USeparator v-if="!loading" :label="`Utenti trovati: ${utentiFiltrati.length}`" color="info" />
-    <div v-if="utentiFiltrati && utentiFiltrati.length" class="flex flex-col gap-y-3">
+    <div v-if="utentiFiltrati && utentiFiltrati.length" class="flex flex-col gap-y-3 lg:grid grid-cols-3 lg:gap-x-2.5">
       <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{
-        root: 'rounded-md border border-info shadow-sm',
-        header: 'p-2 sm:px-4 flex items-center justify-between bg-secondary text-warning-600 rounded-t-sm',
-        body: 'p-2 sm:px-4 flex flex-row items-end justify-between',
+        root: 'rounded-md',
+        header: 'p-1.5 sm:px-4 flex items-center justify-between bg-accented text-default rounded-t-sm',
+        body: 'p-1.5 sm:px-4 overflow-hidden grid grid-cols-10',
         footer: 'p-2 sm:px-4'
       }">
         <template #header>
-          <p class="font-semibold">{{ utente.nome }} {{ utente.cognome }}</p>
-          <div class="flex gap-x-5">
-            <USeparator orientation="vertical" size="md" class="h-6" />
-            <NuxtLink :to="`/utenti/${utente.username}/impianti`" class="flex items-center">
-              <Icon name="lucide:network" size="22" class="text-blue-400"></Icon>
-            </NuxtLink>
-            <NuxtLink :to="`/utenti/${utente.username}`" class="flex items-center">
-              <Icon name="ion:edit" size="22" class="text-green-400"></Icon>
-            </NuxtLink>
-          </div>
+          <b class="text-md lg:text-lg">{{ utente.email }}</b>
         </template>
         <template #default>
-          <div>
-            <p>Email: {{ utente.email }}</p>
-            <p>Categoria: {{ utente.categoria }}</p>
-            <p>Username: {{ utente.username }}</p>
-            <p>Valido: {{ utente.valido ? 'Sì' : 'No' }}</p>
+          <div class="col-span-8 flex flex-col gap-y-1">
+            <UBadge color="neutral" variant="outline">
+              Username: <b>{{ utente.username }}</b></UBadge>
+            <UBadge color="neutral" variant="outline">
+              Username responsabile: <b>{{ utente.usernameresponsabile }}</b></UBadge>
+            <UBadge v-if="utente.nome" color="neutral" variant="outline">
+              Nome: <b>{{ utente.nome }}</b></UBadge>
+            <UBadge v-if="utente.cognome" color="neutral" variant="outline">
+              Cognome: <b>{{ utente.cognome }}</b></UBadge>
+            <UBadge v-if="utente.societa" color="neutral" variant="outline">
+              Società: <b>{{ utente.societa }}</b></UBadge>
+            <UBadge color="neutral" variant="outline">
+              Categoria: <b>{{ utente.categoria }}</b></UBadge>
+            <UBadge color="neutral" variant="outline">
+              Valido: <b>{{ utente.valido ? 'Sì' : 'No' }}</b></UBadge>
+          </div>
+          <div class="col-start-10 flex flex-col justify-evenly">
+            <ULink :to="`/utenti/${utente.username}/impianti`" class="cursor-pointer">
+              <UBadge icon="lucide:network" color="info" variant="soft" size="lg" />
+            </ULink>
+            <ULink :to="`/utenti/${utente.username}`" class="cursor-pointer">
+              <UBadge icon="ion:edit" color="success" variant="soft" size="lg" />
+            </ULink>
           </div>
         </template>
       </UCard>
@@ -58,9 +69,11 @@ user.loadFromStorage()
 
 interface Utente {
   username: string
+  usernameresponsabile: string,
   nome: string
   cognome: string
   email: string
+  societa: string
   categoria: string
   valido: boolean
 }
@@ -69,9 +82,11 @@ const utenti = ref<Utente[]>([])
 const loading = ref(false)
 
 const search = ref({
+  email: '',
+  username: '',
   nome: '',
   cognome: '',
-  email: '',
+  societa: '',
   categoria: [] as string[]
 })
 
@@ -93,9 +108,11 @@ onMounted(async () => {
 const utentiFiltrati = computed(() => {
   return utenti.value.filter(u => {
     return (
+      (!search.value.email || u.email.toLowerCase().includes(search.value.email.toLowerCase())) &&
+      (!search.value.username || u.username.toLowerCase().includes(search.value.username.toLowerCase())) &&
       (!search.value.nome || u.nome.toLowerCase().includes(search.value.nome.toLowerCase())) &&
       (!search.value.cognome || u.cognome.toLowerCase().includes(search.value.cognome.toLowerCase())) &&
-      (!search.value.email || u.email.toLowerCase().includes(search.value.email.toLowerCase())) &&
+      (!search.value.societa || u.societa.toLowerCase().includes(search.value.societa.toLowerCase())) &&
       (!search.value.categoria.length || search.value.categoria.includes(u.categoria))
     )
   })

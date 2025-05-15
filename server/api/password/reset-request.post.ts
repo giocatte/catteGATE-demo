@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import pool from '@/server/utils/db'
 import { randomUUID } from 'crypto'
-// import { sendResetPasswordEmail } from '@/server/utils/email'
+import { sendResetPasswordEmail } from '@/server/utils/email'
 
 const schema = z.object({
     email: z.string().email(),
@@ -31,6 +31,13 @@ export default defineEventHandler(async (event) => {
 
     const username = result.rows[0].username
 
+    // 1.5. Eliminazione di token generati precedentemente per lo stesso utente
+    await pool.query(
+        'DELETE FROM remotegate_it.reset_token WHERE username = $1',
+        [username]
+    )
+
+
     // 2. Genera il token
     const token = randomUUID()
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60); // Oggetto Date JS
@@ -46,7 +53,8 @@ export default defineEventHandler(async (event) => {
     const resetLink = `http://localhost:3000/passwordReset?token=${token}`
     console.log(`Link reset per ${email}: ${resetLink}`)
 
-    // In futuro: await sendResetPasswordEmail(email, resetLink)
+    // Invio effettivo mail per reset password: 
+    await sendResetPasswordEmail(email, resetLink)
 
     return { success: true }
 })

@@ -37,10 +37,6 @@ export default defineEventHandler(async (event) => {
       [url]
     );
 
-    if (result.rowCount === 0) {
-      return sendError(event, createError({ statusCode: 404, message: 'Impianto non trovato' }));
-    }
-
     return { success: true, message: 'Impianto eliminato' };
   } catch (err: any) {
     console.error('Errore durante eliminazione impianto:', err);
