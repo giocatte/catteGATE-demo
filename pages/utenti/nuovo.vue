@@ -58,7 +58,7 @@ const form = reactive({
 async function creaUtente() {
   form.username = form.username === '' ? form.email.split(".")[0].replace('@', '.') : form.username
   form.usernameresponsabile = form.categoria === categorieDisponibili[2] ? '' : user.username
-  const { data, error } = await useFetch('/api/utenti', {
+  const { data, error } = await useFetch('/api/remotegate/utenti', {
     method: 'POST' as any,
     body: form
   })

@@ -120,9 +120,9 @@ const utentiAssociabiliFiltrati = computed(() =>
 onMounted(async () => {
   try {
     const url = route.params.url
-    nomeImpianto.value = await $fetch(`/api/impianti/${url}`).then((data: any) => data.nome)
-    const { data: associati } = await useFetch(`/api/impianti/${url}/utenti`, { params: { associati: true } })
-    const { data: associabili } = await useFetch(`/api/impianti/${url}/utenti`, { params: { associati: false } })
+    nomeImpianto.value = await $fetch(`/api/remotegate/impianti/${url}`).then((data: any) => data.nome)
+    const { data: associati } = await useFetch(`/api/remotegate/impianti/${url}/utenti`, { params: { associati: true } })
+    const { data: associabili } = await useFetch(`/api/remotegate/impianti/${url}/utenti`, { params: { associati: false } })
 
     if (Array.isArray(associati.value)) utentiAssociati.value = associati.value
     if (Array.isArray(associabili.value)) utentiAssociabili.value = associabili.value
@@ -135,7 +135,7 @@ async function aggiornaAssociazioni(username: string, associare: boolean) {
   const url = route.params.url
   const body = associare ? { add: [username] } : { del: [username] }
 
-  const { data, error } = await useFetch(`/api/impianti/${url}/utenti`, {
+  const { data, error } = await useFetch(`/api/remotegate/impianti/${url}/utenti`, {
     method: 'POST',
     body
   })

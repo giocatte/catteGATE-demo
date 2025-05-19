@@ -111,8 +111,8 @@ const impiantiAssociabiliFiltrati = computed(() =>
 
 onMounted(async () => {
     try {
-        const { data: associati } = await useFetch(`/api/utenti/${username}/impianti`, { params: { associati: true } })
-        const { data: associabili } = await useFetch(`/api/utenti/${username}/impianti`, { params: { associati: false } })
+        const { data: associati } = await useFetch(`/api/remotegate/utenti/${username}/impianti`, { params: { associati: true } })
+        const { data: associabili } = await useFetch(`/api/remotegate/utenti/${username}/impianti`, { params: { associati: false } })
 
         if (Array.isArray(associati.value)) impiantiAssociati.value = associati.value
         if (Array.isArray(associabili.value)) impiantiAssociabili.value = associabili.value
@@ -124,7 +124,7 @@ onMounted(async () => {
 async function aggiornaAssociazioni(id: string, associare: boolean) {
     const body = associare ? { add: [id] } : { del: [id] }
 
-    const { data, error } = await useFetch(`/api/utenti/${username}/impianti`, {
+    const { data, error } = await useFetch(`/api/remotegate/utenti/${username}/impianti`, {
         method: 'POST',
         body
     })

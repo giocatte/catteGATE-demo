@@ -77,7 +77,7 @@ const { data: impianto, pending, error } = await useAsyncData(() =>
         commessa: string
         cliente: string
         stato: string
-    }>(`/api/impianti/${url}`)
+    }>(`/api/remotegate/impianti/${url}`)
 )
 
 const form = reactive({
@@ -96,7 +96,7 @@ const form = reactive({
 
 async function salvaModifiche() {
     const { error } = await useAsyncData(() =>
-        useFetch(`/api/impianti/${url}`, {
+        useFetch(`/api/remotegate/impianti/${url}`, {
             method: 'PUT' as any,
             body: form
         })
@@ -113,7 +113,7 @@ async function salvaModifiche() {
 async function eliminaImpianto(nome: string, url: string) {
     if (confirm(`Sei sicuro di voler eliminare ${nome}?`)) {
         try {
-            const res = await $fetch(`/api/impianti/${url}`, {
+            const res = await $fetch(`/api/remotegate/impianti/${url}`, {
                 method: 'DELETE'
             } as any); // workaround per evitare errore TS su metodo DELETE
 

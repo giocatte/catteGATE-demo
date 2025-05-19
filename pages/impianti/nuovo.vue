@@ -72,7 +72,7 @@ watch(modelValue, (newDate) => {
 
 onMounted(async () => {
     try {
-        const { data, error } = await useFetch<{ mac: string }>('/api/mobilerouter/nuovo', { method: 'POST' })
+        const { data, error } = await useFetch<{ mac: string }>('/api/remotegate/mobilerouter/nuovo', { method: 'POST' })
         if (!error.value && data.value?.mac) {
             nuovo.idmobilerouter = data.value.mac
         } else {
@@ -96,7 +96,7 @@ onMounted(async () => {
 })
 
 async function inserisciNuovoImpianto() {
-    const { data, error } = await useFetch('/api/impianti', {
+    const { data, error } = await useFetch('/api/remotegate/impianti', {
         method: 'POST',
         body: nuovo
     })

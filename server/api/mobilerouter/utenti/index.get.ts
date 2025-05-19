@@ -1,0 +1,20 @@
+import { defineEventHandler } from "h3";
+import pool from "@/server/utils/dbMR";
+
+export default defineEventHandler(async () => {
+  try {
+    const client = await pool.connect();
+    const result = await client.query(
+      `SELECT username, nome, cognome, email, ultimoaccesso, passworderrate FROM utenteamministrativo ORDER BY username;`
+    );
+    client.release();
+
+    return result.rows;
+  } catch (err) {
+    console.error("Errore caricamento utenti:", err);
+    throw createError({
+      statusCode: 500,
+      statusMessage: "Errore durante il caricamento degli utenti.",
+    });
+  }
+});

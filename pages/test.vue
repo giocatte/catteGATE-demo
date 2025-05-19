@@ -28,7 +28,7 @@ const esitoTest = ref<string | null>(null)
 
 const testEmail = async () => {
     try {
-        const response = await fetch('/api/test-email')
+        const response = await fetch('/api/remotegate/remotegate/test-email')
 
         const data = await response.json()
         console.log('Email sent successfully:', data)

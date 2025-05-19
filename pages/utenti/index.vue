@@ -95,7 +95,7 @@ const categorieDisponibili = ref(["Utente", "Amministratore", "SuperAmministrato
 onMounted(async () => {
   loading.value = true
   try {
-    const data = await $fetch<Utente[]>('/api/utenti')
+    const data = await $fetch<Utente[]>('/api/remotegate/utenti')
     if (data) {
       utenti.value = data
     }

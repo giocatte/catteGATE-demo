@@ -74,7 +74,7 @@ const tokenValid = ref(true)
 onMounted(async () => {
     if (token) {
         try {
-            await $fetch('/api/password/reset', { method: 'GET', params: { token } })
+            await $fetch('/api/remotegate/password/reset', { method: 'GET', params: { token } })
         } catch (e: any) {
             tokenValid.value = false
             error.value = e?.data?.statusMessage || 'Token non valido'
@@ -85,7 +85,7 @@ onMounted(async () => {
 
 const requestReset = async () => {
     try {
-        const res = await $fetch('/api/password/reset-request', {
+        const res = await $fetch('/api/remotegate/password/reset-request', {
             method: 'POST',
             body: { email: email.value }
         })
@@ -124,7 +124,7 @@ const resetPassword = async () => {
     isSubmitting.value = true;
 
     try {
-        const res = await $fetch("/api/password/reset", {
+        const res = await $fetch("/api/remotegate/password/reset", {
             method: "POST",
             body: {
                 token: token,

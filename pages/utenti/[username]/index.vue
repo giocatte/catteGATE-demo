@@ -85,7 +85,7 @@ const { data: utente, pending, error } = await useAsyncData(() =>
         societa: string
         valido: boolean
         usernameresponsabile: string
-    }>(`/api/utenti/${username}`)
+    }>(`/api/remotegate/utenti/${username}`)
 )
 
 const form = reactive({
@@ -105,7 +105,7 @@ async function salvaModifiche() {
         showPassword.value = false
         form.nuovaPassword = bcrypt.hashSync(form.nuovaPassword, 10)
     }
-    const { error } = await useFetch(`/api/utenti/${username}`, {
+    const { error } = await useFetch(`/api/remotegate/utenti/${username}`, {
         method: 'PUT',
         body: form
     })
@@ -131,7 +131,7 @@ async function salvaModifiche() {
 async function eliminaUtente(username: string) {
     if (confirm(`Sei sicuro di voler eliminare ${username}?`)) {
         try {
-            const { data, error } = await useFetch(`/api/utenti/${username}`, {
+            const { data, error } = await useFetch(`/api/remotegate/utenti/${username}`, {
                 method: 'DELETE'
             });
             if (data.value?.success) {

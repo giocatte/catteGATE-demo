@@ -134,7 +134,7 @@ watch([filtro, tipoImpianto, cliente, commessa, stato, selectedTipo, selectedCli
 async function fetchImpianti() {
   loading.value = true;
   try {
-    const data = await $fetch('/api/impianti', {
+    const data = await $fetch('/api/remotegate/impianti', {
       params: {
         filtro: filtro.value,
         tipoimpianto: selectedTipo.value,
@@ -157,7 +157,7 @@ async function fetchImpianti() {
 
 async function fetchAutocomplete() {
   try {
-    const data = await $fetch('/api/impianti/autocomplete');
+    const data = await $fetch('/api/remotegate/impianti/autocomplete');
 
     if (data) {
       autocomplete.value = {
