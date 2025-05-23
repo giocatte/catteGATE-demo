@@ -42,7 +42,7 @@
         </template>
 
         <template #default>
-          <div class="col-span-8 flex flex-col gap-y-1">
+          <div class="col-span-9 flex flex-col gap-y-1">
             <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
               Stato: <b v-if="impianto.stato">{{ impianto.stato }}</b></UBadge>
             <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
@@ -55,7 +55,7 @@
             <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
               Tipo Impianto: <b v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</b></UBadge>
           </div>
-          <div class="col-start-10 flex flex-col justify-evenly">
+          <div class="col-start-11 flex flex-col justify-evenly">
             <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
               <UBadge icon="ion:edit" color="success" variant="soft" size="lg" />
             </ULink>
@@ -68,8 +68,13 @@
           </div>
         </template>
 
-        <template #footer v-if="user.isSuperAdmin">
-          mobilerouter section: TODO
+        <template #footer v-if="mrUser.isAuthenticated">
+          <div class="flex flex-row items-center justify-evenly gap-x-2">
+            <b class="text-md">{{ impianto.router?.maclaninterna }}</b>
+            <p class="text-sm">{{ impianto.router?.seriale }}</p>
+            <p class="text-sm">{{ impianto.router?.stato }}</p>
+            <p class="text-sm">{{ impianto.router?.modello }}</p>
+          </div>
         </template>
       </UCard>
     </div>
@@ -78,7 +83,6 @@
 
 <script setup lang="ts">
 definePageMeta({
-  middleware: 'auth',
   layout: 'default',
 })
 
@@ -106,6 +110,12 @@ interface Impianto {
   stato?: string
   scheme?: string
   percorsoiniziale?: string
+  router?: {
+    seriale?: string
+    maclaninterna?: string
+    stato?: string
+    modello?: string
+  }
 }
 
 const impianti = ref<Impianto[]>([])
@@ -146,6 +156,7 @@ async function fetchImpianti() {
 
     if (Array.isArray(data)) {
       impianti.value = data;
+      getMobileRouters()
     }
   } catch (error) {
     console.error('Error fetching impianti:', error);
@@ -171,5 +182,28 @@ async function fetchAutocomplete() {
   } catch (error) {
     console.error('Error fetching autocomplete data:', error);
   }
+}
+
+
+async function getMobileRouters() {
+  // return impianti.value.map((impianto: Impianto) => {
+  //   if (!impianto.router) {
+  //     impianto.router = {};
+  //   }
+  //   impianto.router.maclaninterna = 'test'
+  //   impianto.router.seriale = 'seriamente test'
+  // })
+
+  return impianti.value.map(async (impianto: Impianto) => {
+    if (!impianto.router) {
+      impianto.router = {};
+    }
+    const router = await $fetch('/api/mobilerouter/dispositivi', {
+      params: {
+        maclani: impianto.url
+      }
+    })
+    impianto.router = router.data[0] ? router.data[0] : {}
+  })
 }
 </script>

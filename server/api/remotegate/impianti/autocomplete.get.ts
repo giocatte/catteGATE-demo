@@ -2,13 +2,17 @@ import { defineEventHandler, getCookie } from "h3";
 import pool from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
-  const username = getCookie(event, "username") || "mondosfera";
-  const categoria = getCookie(event, "categoria") || "Admin";
+  const res = await getUserFromPiniaSession(event)
 
-  if (!username) {
-    throw createError({ statusCode: 401, message: "Utente non autenticato" });
+  let username, categoria = null
+  if (res) {
+    username = res.username
+    categoria = res.categoria
   }
 
+  if (!username || categoria != 'SuperAmministratore') {
+    return createError({ statusCode: 401, statusMessage: "Non autorizzato" });
+  }
   const fields =
     categoria === "Utente"
       ? ["tipoimpianto"]

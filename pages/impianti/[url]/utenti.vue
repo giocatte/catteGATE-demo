@@ -79,8 +79,6 @@
 import type { AccordionItem } from '@nuxt/ui'
 import { useRoute } from 'vue-router'
 
-definePageMeta({ middleware: 'auth' })
-
 const toast = useToast()
 const route = useRoute()
 const loading = ref(true)

@@ -1,0 +1,108 @@
+import { defineEventHandler, getQuery } from 'h3'
+import dbMR from '@/server/utils/dbMR'
+
+export default defineEventHandler(async (event) => {
+  const query = getQuery(event)
+  const filtro = query.filtro?.toString().toLowerCase() || ''
+
+  const selectedStati = query.stato ? Array.isArray(query.stato) ? query.stato : [query.stato] : [];
+  const selectedSiti = query.sito ? Array.isArray(query.sito) ? query.sito : [query.sito] : [];
+  const selectedMACi = query.maclani ? Array.isArray(query.maclani) ? query.maclani : [query.maclani] : [];
+
+  const page = parseInt(query.page as string) || 1
+  // console.log("pages number:", page)
+  const perPage = parseInt(query.perPage as string) || 20
+  const offset = (page - 1) * perPage
+
+  let conditions: string[] = []
+  let values: any[] = []
+  let idx = 1
+
+  if (filtro) {
+    conditions.push(`(
+      LOWER(seriale) LIKE $${idx} OR
+      LOWER(modello) LIKE $${idx} OR
+      LOWER(maclaninterna) LIKE $${idx}
+    )`)
+    values.push(`%${filtro}%`)
+    idx++
+  }
+
+  if (selectedStati.length > 0) {
+    conditions.push(`stato = ANY($${idx}::statomobilerouter[])`)
+    values.push(selectedStati)
+    idx++
+  }
+  if (selectedSiti.length > 0) {
+    conditions.push(`sito = ANY($${idx}::text[])`)
+    values.push(selectedSiti)
+    idx++
+  }
+  if (selectedMACi.length > 0) {
+    conditions.push(`maclaninterna = ANY($${idx}::text[])`)
+    values.push(selectedMACi)
+    idx++
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+
+  try {
+    const client = await dbMR.connect()
+
+    const [dataResult, countResult] = await Promise.all([
+      client.query(
+        `
+        SELECT
+          maclaninterna,
+          maclanesterna,
+          imeimodem,
+          numerosim,
+          dataspedizione,
+          ddtspedizione,
+          stato,
+          seriale,
+          macwirelesslan,
+          indirizzolan,
+          range_dhcp,
+          url_dyndns,
+          client_vpn,
+          server_vpn,
+          root_password,
+          note,
+          sito,
+          modello
+        FROM public.mobilerouter
+        ${whereClause}
+        ORDER BY seriale ASC
+        LIMIT $${idx} OFFSET $${idx + 1}
+        `,
+        [...values, perPage, offset]
+      ),
+
+      client.query(
+        `SELECT COUNT(*) FROM public.mobilerouter ${whereClause}`,
+        values
+      ),
+    ])
+
+    client.release()
+
+    const total = parseInt(countResult.rows[0].count)
+
+    return {
+      data: dataResult.rows,
+      pagination: {
+        page,
+        perPage,
+        total,
+        totalPages: Math.ceil(total / perPage),
+      },
+    }
+  } catch (err) {
+    console.error('Errore query mobilerouter:', err)
+    throw createError({
+      statusCode: 500,
+      message: 'Errore durante la lettura dei mobile router',
+    })
+  }
+})

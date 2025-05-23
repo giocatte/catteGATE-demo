@@ -1,37 +1,80 @@
 <template>
     <div class="contenitore_main">
-        <div class="flex flex-col w-fit">
+        <div class="flex flex-col w-fit gap-y-2">
             <NuxtLink to="/impianti" class="backLink">
                 <Icon name="ion:arrow-back" />
                 <p class="w-fit text-sm">Torna alla lista impianti</p>
             </NuxtLink>
             <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Inserisci nuovo impianto</h1>
         </div>
-        <form @submit.prevent="inserisciNuovoImpianto" class="flex flex-col gap-y-3 justify-center">
-            <UInput required v-model="nuovo.nome" placeholder="Nome impianto" autofocus color="neutral" />
-            <UInput required v-model="nuovo.url" placeholder="URL impianto" />
-            <UInput v-model="nuovo.percorsoiniziale" placeholder="Percorso iniziale" />
-            <USelect required v-model="nuovo.scheme" :items="['http', 'https']" placeholder="Schema" />
-            <UInput required v-model="nuovo.tipoimpianto" placeholder="Tipo impianto" />
-            <UInput required v-model="nuovo.commessa" placeholder="Commessa" />
-            <UInput required v-model="nuovo.cliente" placeholder="Cliente" />
-            <USelect required v-model="nuovo.stato" :items="['DA AVVIARE', 'ATTIVO', 'EXPIRED']" placeholder="Stato" />
-            <UPopover>
-                <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
-                    {{ modelValue ? df.format(modelValue.toDate()) : 'Scadenza impianto' }}
-                </UButton>
+        <UContainer>
+            <form @submit.prevent="inserisciNuovoImpianto"
+                class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
+                <UFormField required label="Router:">
+                    <USelect :items="availableRouters" v-model="nuovo.idmobilerouter"
+                        @change="nuovo.url = nuovo.idmobilerouter" value-key="maclaninterna" label-key="maclaninterna"
+                        class="w-full">
+                        <template #item="{ item }">
+                            <div class="flex flex-row items-center gap-x-3.5">
+                                <div>Mac interna:
+                                    <UBadge :label="item.maclaninterna" color="info" variant="outline"
+                                        class="min-w-[16ch] justify-center" />
+                                </div>
+                                <div>Seriale:
+                                    <UBadge :label="item.seriale" color="neutral" variant="outline"
+                                        class="min-w-[16ch] justify-center" />
+                                </div>
+                                <div>Sito:
+                                    <UBadge :label="item.sito" color="neutral" variant="outline"
+                                        class="min-w-[16ch] justify-center" />
+                                </div>
+                            </div>
+                        </template>
+                    </USelect>
+                </UFormField>
+                <UFormField required label="Nome impianto">
+                    <UInput required v-model="nuovo.nome" placeholder="Nome impianto" class="w-full" />
+                </UFormField>
+                <UFormField required label="URL impianto">
+                    <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full" />
+                </UFormField>
+                <UFormField label="Dettaglio URL">
+                    <UInput v-model="nuovo.percorsoiniziale" placeholder="Dettaglio URL" class="w-full" />
+                </UFormField>
+                <UFormField label="Dominio">
+                    <USelect required v-model="nuovo.scheme" :items="['http', 'https']" placeholder="Dominio"
+                        class="w-full" />
+                </UFormField>
+                <UFormField label="Tipo impianto">
+                    <UInput v-model="nuovo.tipoimpianto" placeholder="Tipo impianto" class="w-full" />
+                </UFormField>
+                <UFormField label="Commessa">
+                    <UInput v-model="nuovo.commessa" placeholder="Commessa" class="w-full" />
+                </UFormField>
+                <UFormField label="Cliente">
+                    <UInput v-model="nuovo.cliente" placeholder="Cliente" class="w-full" />
+                </UFormField>
+                <UFormField label="Stato">
+                    <USelect v-model="nuovo.stato" :items="['DA AVVIARE', 'ATTIVO', 'EXPIRED']"
+                        placeholder="Stato" class="w-full" />
+                </UFormField>
+                <UFormField label="Scadenza impianto">
+                    <UPopover>
+                        <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
+                            {{ modelValue ? df.format(modelValue.toDate()) : 'Scadenza impianto' }}
+                        </UButton>
 
-                <template #content>
-                    <UCalendar v-model="modelValue" class="p-2" />
-                </template>
-            </UPopover>
+                        <template #content>
+                            <UCalendar v-model="modelValue" class="p-2" />
+                        </template>
+                    </UPopover>
+                </UFormField>
 
-            <!-- Campo idmobilerouter (opzionale: nascosto o visibile per debug) -->
-            <input v-model="nuovo.idmobilerouter" type="text" class="input" readonly hidden />
-
-            <UButton type="submit" label="Crea impianto" color="success" variant="subtle" size="xl"
-                class="justify-center font-semibold" trailing-icon="ion:checkmark-circle-outline" />
-        </form>
+                <UButton type="submit" label="Crea impianto" color="success" variant="subtle" size="xl"
+                    class="justify-center font-semibold lg:col-span-2 lg:mt-5 lg:max-w-40 lg:justify-self-center"
+                    trailing-icon="ion:checkmark-circle-outline" />
+            </form>
+        </UContainer>
     </div>
 </template>
 
@@ -54,7 +97,7 @@ const nuovo = reactive({
     nome: '',
     url: '',
     percorsoiniziale: '',
-    scheme: '',
+    scheme: 'http',
     tipoimpianto: '',
     commessa: '',
     cliente: '',
@@ -62,6 +105,15 @@ const nuovo = reactive({
     scadenzaimpianto: '', // Associa qui la data selezionata
     idmobilerouter: '' // nuovo campo da popolare
 })
+
+interface router {
+    maclaninterna: string
+    sito: string
+    seriale: string
+    maclanesterna: string
+}
+
+const availableRouters = ref(<router[]>[])
 
 // Associa la data selezionata a nuovo.scadenzaimpianto
 watch(modelValue, (newDate) => {
@@ -72,9 +124,10 @@ watch(modelValue, (newDate) => {
 
 onMounted(async () => {
     try {
-        const { data, error } = await useFetch<{ mac: string }>('/api/remotegate/mobilerouter/nuovo', { method: 'POST' })
-        if (!error.value && data.value?.mac) {
-            nuovo.idmobilerouter = data.value.mac
+        const { data, error } = await useFetch<{ routers: router[] }>('/api/remotegate/mobilerouter/nuovo')
+        console.log("data:", data.value?.routers)
+        if (!error.value && data.value?.routers) {
+            availableRouters.value = data.value.routers
         } else {
             console.warn('Errore generazione MAC:', error.value)
             toast.add({

@@ -12,7 +12,11 @@
                 </template>
             </ClientOnly>
             <USeparator color="primary" />
-            <UNavigationMenu :items="items" orientation="vertical" highlight highlight-color="primary" />
+            <UNavigationMenu :items="items" orientation="vertical" highlight highlight-color="primary">
+                <template #separator>
+                    <USeparator color="info" class="m-2.5" />
+                </template>
+            </UNavigationMenu>
         </div>
         <UButton variant="ghost" :icon="sideBarOpen ? 'lucide:panel-left-close' : 'lucide:panel-left-open'" size="xl"
             :color="sideBarOpen ? 'neutral' : 'success'" class="mt-3 cursor-pointer sideBarController"
@@ -22,7 +26,8 @@
 
 <script setup lang="ts">
 import 'animate.css'
-import { getNavigationItems_Manual } from '~/server/utils/navigation'
+// import { getNavigationItems_Manual } from '~/server/utils/navigation'
+import { getNavigationItems } from '~/composables/navigationItems.client'
 import { ref, computed } from 'vue'
 
 const colorMode = useColorMode()
@@ -40,7 +45,7 @@ const sideBarOpen = ref(true);
 
 // Ottieni dinamicamente le route visibili nel menu
 const items = computed(() => {
-    return getNavigationItems_Manual();
+    return getNavigationItems();
     // console.log('items', navigationItems);
 });
 </script>

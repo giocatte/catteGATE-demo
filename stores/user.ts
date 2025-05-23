@@ -25,14 +25,17 @@ export const useUserStore = defineStore("user", {
 
     saveToStorage() {
       if (typeof window !== "undefined") {
-        localStorage.setItem(
-          "user",
-          JSON.stringify({
-            username: this.username,
-            categoria: this.categoria,
-            token: this.token,
-          })
-        );
+        // localStorage.setItem("user", JSON.stringify({ username: this.username, categoria: this.categoria, token: this.token, }));
+
+        const expiresInSec = 60 * 60; // 60*60secondi = 1 ora; 15*60secondi = 15 minuti
+        const expiresAt = Date.now() + expiresInSec * 1000;
+
+        localStorage.setItem("user", JSON.stringify({
+          username: this.username,
+          categoria: this.categoria,
+          token: this.token,
+          expiresAt
+        }));
       }
     },
 
@@ -41,12 +44,19 @@ export const useUserStore = defineStore("user", {
         const data = localStorage.getItem("user");
         if (data) {
           const obj = JSON.parse(data);
+          console.log("obj", obj);
+          const now = Date.now();
+          if (obj.expiresAt && obj.expiresAt < now) {
+            this.clearUser(); // Scaduto
+            return;
+          }
           this.username = obj.username || "";
           this.categoria = obj.categoria || "";
           this.token = obj.token || "";
         }
       }
-    },
+    }
+
   },
 
   getters: {

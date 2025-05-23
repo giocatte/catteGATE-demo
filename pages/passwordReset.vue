@@ -1,5 +1,9 @@
 <template>
     <div class="relative contenitore_main">
+        <NuxtLink to="/login" class="text-lg text-gray-200 hover:text-gray-400 flex items-center">
+            <Icon name="ion:arrow-back" />
+            Torna alla login
+        </NuxtLink>
         <div class="flex flex-row items-center justify-evenly lg:justify-between">
             <h1 class="text-2xl text-green-600 font-bold text-center">Reset password</h1>
         </div>

@@ -1,15 +1,21 @@
-import { defineEventHandler, getRouterParam, getQuery, getCookie } from "h3";
+import { defineEventHandler, getRouterParam, getQuery } from "h3";
 import pool from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
-  const cookie = getCookie(event, "user");
-  if (!cookie) {
+  //getCookie(event, "user");<- ELIMINARE, NON VA
+  const res = await getUserFromPiniaSession(event)
+
+  let username, categoria = null
+  if (res) {
+    username = res.username
+    categoria = res.categoria
+  }
+
+  if (!username || categoria != 'SuperAmministratore') {
     return createError({ statusCode: 401, statusMessage: "Non autorizzato" });
   }
 
-  const user = JSON.parse(cookie);
-  const responsabile = user.username;
-  const categoria = user.categoria;
+  const responsabile = username;
 
   const url = getRouterParam(event, "url");
   const query = getQuery(event);
@@ -35,11 +41,10 @@ export default defineEventHandler(async (event) => {
          AND NOT EXISTS (
            SELECT 1 FROM tbr_utente_impianto t WHERE t.urlimpianto = $1 AND t.username = u.username
          )
-         ${
-           categoria !== "SuperAmministratore"
-             ? "AND u.usernameresponsabile = $2"
-             : ""
-         }
+         ${categoria !== "SuperAmministratore"
+          ? "AND u.usernameresponsabile = $2"
+          : ""
+        }
          ORDER BY u.cognome, u.nome`,
         categoria !== "SuperAmministratore" ? [url, responsabile] : [url]
       );

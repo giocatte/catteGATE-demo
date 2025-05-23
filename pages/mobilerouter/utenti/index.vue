@@ -7,7 +7,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            <UInput v-model="search.email" placeholder="Email" autofocus />
+            <UInput v-model="search.email" placeholder="Email" autofocus color="info" />
             <UInput v-model="search.username" placeholder="Username" />
             <UInput v-model="search.nome" placeholder="Nome" />
             <UInput v-model="search.cognome" placeholder="Cognome" />
@@ -53,6 +53,9 @@
 </template>
 
 <script setup lang="ts">
+// definePageMeta({
+//     middleware: 'mobilerouter-auth'
+// })
 import { ref, computed, onMounted } from 'vue'
 const user = useUserStore()
 user.loadFromStorage()

@@ -23,7 +23,7 @@
     </div>
 </template>
 
-<script setup lang="ts">7
+<script setup lang="ts">
 const esitoTest = ref<string | null>(null)
 
 const testEmail = async () => {

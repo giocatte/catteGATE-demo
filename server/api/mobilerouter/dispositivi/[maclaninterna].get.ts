@@ -1,0 +1,31 @@
+// api/mobilerouter/dispositivi/[maclaninterna].get.ts
+import { defineEventHandler, getRouterParam } from 'h3'
+import dbMR from '@/server/utils/dbMR'
+
+export default defineEventHandler(async (event) => {
+  const mac = getRouterParam(event, 'maclaninterna') as string
+
+  if (!mac) {
+    throw createError({ statusCode: 400, message: 'MAC mancante' })
+  }
+
+  try {
+    const client = await dbMR.connect()
+
+    const result = await client.query(
+      `SELECT * FROM public.mobilerouter WHERE maclaninterna = $1 LIMIT 1`,
+      [mac]
+    )
+
+    client.release()
+
+    if (result.rowCount === 0) {
+      throw createError({ statusCode: 404, message: 'Dispositivo non trovato' })
+    }
+
+    return result.rows[0]
+  } catch (err) {
+    console.error('Errore fetch mobilerouter:', err)
+    throw createError({ statusCode: 500, message: 'Errore durante il caricamento del dispositivo' })
+  }
+})

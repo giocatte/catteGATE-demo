@@ -10,8 +10,15 @@ export default defineEventHandler(async (event) => {
   const selectedCommessa = query.commessa ? (Array.isArray(query.commessa) ? query.commessa : [query.commessa]) : [];
   const selectedStato = query.stato ? (Array.isArray(query.stato) ? query.stato : [query.stato]) : [];
 
-  const userCookie = getCookie(event, 'user')
-  const { username, categoria } = userCookie ? JSON.parse(userCookie) : {}
+  const res = await getUserFromPiniaSession(event)
+  let username, categoria = null
+  if (res) {
+    username = res.username
+    categoria = res.categoria
+  }
+  if (!username) {
+    return createError({ statusCode: 401, statusMessage: "Non autorizzato" });
+  }
 
   let conditions: string[] = [];
   let values: any[] = [];
