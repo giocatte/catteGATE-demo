@@ -21,10 +21,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
           username: cookieUser.username,
           categoria: cookieUser.categoria,
         };
-      } else {
-        user.clearUser()
-        return navigateTo("/login");
-      }
+      } else user.clearUser()
     }
   }
 });

@@ -1,6 +1,11 @@
 import dbMR from '@/server/utils/dbMR'
+import { requireSuperAdmin } from '~/server/utils/auth'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  const user = await requireSuperAdmin(event)
+  const username = user.username
+  const categoria = user.categoria
+
   try {
     const client = await dbMR.connect()
 

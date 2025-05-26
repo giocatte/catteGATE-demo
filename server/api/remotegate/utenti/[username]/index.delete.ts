@@ -1,10 +1,14 @@
 // server/api/utenti/[username]/index.delete.ts
 import { defineEventHandler, getRouterParam } from 'h3';
-import { getUserFromPiniaSession } from '@/server/utils/auth';
+import { requireSuperAdmin } from '@/server/utils/auth';
 import pool from '@/server/utils/db';
 
 export default defineEventHandler(async (event) => {
-  const user = await getUserFromPiniaSession(event);
+  
+  const user = await requireSuperAdmin(event)
+  const username = user.username
+  const categoria = user.categoria
+
   const url = getRouterParam(event, 'url');
 
   if (!user) {

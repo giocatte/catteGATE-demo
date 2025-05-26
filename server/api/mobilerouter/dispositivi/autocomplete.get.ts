@@ -1,18 +1,12 @@
 import { defineEventHandler } from 'h3'
 import pool from '@/server/utils/dbMR'
+import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
-      const res = await getUserFromPiniaSession(event)
-    
-      let username, categoria = null
-      if (res) {
-        username = res.username
-        categoria = res.categoria
-      }
-    
-      if (!username || categoria != 'SuperAmministratore') {
-        return createError({ statusCode: 401, statusMessage: "Non autorizzato" });
-      }
+
+    const user = await requireSuperAdmin(event)
+    const username = user.username
+    const categoria = user.categoria
 
     const fields = ['stato', 'sito', 'modello']
     const result: Record<string, string[]> = {}

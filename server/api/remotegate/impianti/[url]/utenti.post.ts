@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
   } catch (err) {
     await client.query('ROLLBACK')
     console.error('Errore associazione utenti:', err)
-    throw createError({ statusCode: 500, statusMessage: 'Errore durante aggiornamento associazioni' })
+    throw createError({ statusCode: 500, statusMessage: err instanceof Error ? err.message : String(err) })
   } finally {
     client.release()
   }

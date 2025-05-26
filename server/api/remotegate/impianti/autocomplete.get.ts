@@ -2,17 +2,17 @@ import { defineEventHandler, getCookie } from "h3";
 import pool from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
-  const res = await getUserFromPiniaSession(event)
 
-  let username, categoria = null
-  if (res) {
-    username = res.username
-    categoria = res.categoria
+  const cookie = getCookie(event, "user");
+
+  if (!cookie) {
+    throw createError({ statusCode: 401, message: "Non autorizzato" });
   }
 
-  if (!username || categoria != 'SuperAmministratore') {
-    return createError({ statusCode: 401, statusMessage: "Non autorizzato" });
-  }
+  const user = JSON.parse(cookie);
+  const username = user.username
+  const categoria = user.categoria;
+
   const fields =
     categoria === "Utente"
       ? ["tipoimpianto"]
@@ -31,7 +31,10 @@ export default defineEventHandler(async (event) => {
          WHERE username = $1 AND ${field} IS NOT NULL`,
         [username]
       );
-      result[field] = rows.map((r) => r[field]);
+      //devo rimuovere i valori vuoti, causano errore nei filtri lato client
+      result[field] = rows
+        .map((r) => r[field])
+        .filter((v) => typeof v === 'string' && v.trim() !== '');
     }
 
     return result;

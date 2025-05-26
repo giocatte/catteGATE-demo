@@ -52,7 +52,9 @@
                     class="max-w-40 flex justify-center" trailing-icon="lucide:circle-check" />
             </form>
             <p v-if="error" class="text-error font-semibold text-2xl">{{ error }}</p>
-            <p v-if="success" class="text-success font-semibold text-2xl">Password aggiornata con successo! Verrai reindirizzato al login...
+            <p v-if="success" class="text-success font-semibold text-2xl">Password aggiornata con successo! Verrai
+                reindirizzato al
+                login...
             </p>
         </div>
     </div>
@@ -137,9 +139,8 @@ const resetPassword = async () => {
         });
 
         success.value = true;
-        user.clearUser()
         setTimeout(() => {
-            router.push("/login");
+            user.clearUser()
         }, 3000);
     } catch (e: any) {
         error.value = e?.data?.statusMessage || "Errore durante il reset.";

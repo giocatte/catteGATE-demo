@@ -46,18 +46,22 @@
                         class="w-full" />
                 </UFormField>
                 <UFormField label="Tipo impianto">
-                    <UInput v-model="nuovo.tipoimpianto" placeholder="Tipo impianto" class="w-full" />
+                    <UInputMenu v-model="nuovo.tipoimpianto" create-item :items="tipoItems" class="w-full"
+                        @create="createTipo" />
                 </UFormField>
                 <UFormField label="Commessa">
-                    <UInput v-model="nuovo.commessa" placeholder="Commessa" class="w-full" />
+                    <UInputMenu v-model="nuovo.commessa" create-item :items="commessaItems" class="w-full"
+                        @create="createCommessa" />
                 </UFormField>
                 <UFormField label="Cliente">
-                    <UInput v-model="nuovo.cliente" placeholder="Cliente" class="w-full" />
+                    <UInputMenu v-model="nuovo.cliente" create-item :items="clienteItems" class="w-full"
+                        @create="createCliente" />
                 </UFormField>
                 <UFormField label="Stato">
-                    <USelect v-model="nuovo.stato" :items="['DA AVVIARE', 'ATTIVO', 'EXPIRED']"
-                        placeholder="Stato" class="w-full" />
+                    <UInputMenu v-model="nuovo.stato" create-item :items="statoItems" class="w-full"
+                        @create="createStato" />
                 </UFormField>
+
                 <UFormField label="Scadenza impianto">
                     <UPopover>
                         <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
@@ -79,8 +83,7 @@
 </template>
 
 <script setup lang="ts">
-
-import { onMounted, reactive, watch } from 'vue'
+import { onMounted, reactive, watch, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { DateFormatter, getLocalTimeZone, now } from '@internationalized/date'
 
@@ -93,6 +96,31 @@ const modelValue = shallowRef(now(getLocalTimeZone()))
 const router = useRouter()
 const toast = useToast()
 
+const user = useUserStore()
+user.loadFromStorage()
+
+const statoItems = ref<string[]>([])
+const tipoItems = ref<string[]>([])
+const clienteItems = ref<string[]>([])
+const commessaItems = ref<string[]>([])
+function createStato(item: string) {
+    statoItems.value.push(item)
+    nuovo.stato = item
+}
+function createTipo(item: string) {
+    tipoItems.value.push(item)
+    nuovo.tipoimpianto = item
+}
+function createCliente(item: string) {
+    clienteItems.value.push(item)
+    nuovo.cliente = item
+}
+function createCommessa(item: string) {
+    commessaItems.value.push(item)
+    nuovo.commessa = item
+}
+
+
 const nuovo = reactive({
     nome: '',
     url: '',
@@ -103,7 +131,8 @@ const nuovo = reactive({
     cliente: '',
     stato: '',
     scadenzaimpianto: '', // Associa qui la data selezionata
-    idmobilerouter: '' // nuovo campo da popolare
+    idmobilerouter: '', // nuovo campo da popolare
+    username: ''
 })
 
 interface router {
@@ -122,7 +151,12 @@ watch(modelValue, (newDate) => {
 })
 
 
-onMounted(async () => {
+onMounted(() => {
+    getMobileRouter()
+    getAutocompleteFields()
+})
+
+const getMobileRouter = (async () => {
     try {
         const { data, error } = await useFetch<{ routers: router[] }>('/api/remotegate/mobilerouter/nuovo')
         console.log("data:", data.value?.routers)
@@ -147,8 +181,23 @@ onMounted(async () => {
         })
     }
 })
+const getAutocompleteFields = (async () => {
+    try {
+        const data = await $fetch('/api/remotegate/impianti/autocomplete');
+        if (data) {
+            statoItems.value = data.stato || [],
+                tipoItems.value = data.tipoimpianto || [],
+                commessaItems.value = data.commessa || [],
+                clienteItems.value = data.cliente || []
+        }
+
+    } catch (error) {
+        console.error('Error fetching autocomplete data:', error);
+    }
+})
 
 async function inserisciNuovoImpianto() {
+    nuovo.username = user.username
     const { data, error } = await useFetch('/api/remotegate/impianti', {
         method: 'POST',
         body: nuovo

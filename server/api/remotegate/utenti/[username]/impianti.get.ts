@@ -1,16 +1,12 @@
 import { defineEventHandler, getQuery, getRouterParam, H3Event } from "h3";
-import { getUserFromPiniaSession } from "@/server/utils/auth";
 import pool from "@/server/utils/db";
+import { requireSuperAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event: H3Event) => {
-  const usernameParam = getRouterParam(event, "username");
-  const user = await getUserFromPiniaSession(event);
-  if (!user) {
-    return sendError(
-      event,
-      createError({ statusCode: 401, message: "Unauthorized" })
-    );
-  }
+
+  const user = await requireSuperAdmin(event)
+  const username = user.username
+  const categoria = user.categoria
 
   const query = getQuery(event);
   const mostraAssociati = query.associati === "true";
@@ -30,7 +26,7 @@ export default defineEventHandler(async (event: H3Event) => {
       WHERE ui.username = $1
       ORDER BY i.nome ASC
     `,
-      [usernameParam]
+      [username]
     );
   } else {
     // Solo impianti associabili (non ancora associati all'utente)
@@ -47,7 +43,7 @@ export default defineEventHandler(async (event: H3Event) => {
       )
       ORDER BY i.nome ASC
     `,
-      [usernameParam]
+      [username]
     );
   }
 

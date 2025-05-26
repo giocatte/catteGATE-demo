@@ -11,6 +11,7 @@ export default defineEventHandler(async (event) => {
       `SELECT
         url,
         nome,
+        idmobilerouter,
         loginuser,
         percorsoiniziale,
         scheme,

@@ -1,22 +1,42 @@
-// server/utils/auth.ts
-import { H3Event } from "h3";
+import { H3Event, createError } from "h3";
 import { parse } from "cookie";
 
+// Recupera l'utente dalla sessione (cookie)
 export async function getUserFromPiniaSession(event: H3Event) {
+  console.log("Richiesta da:", event.node.req.url);
+  console.log("Cookie:", event.node.req.headers.cookie);
+
   const cookie = event.node.req.headers.cookie;
-  console.log("cookie:", cookie)
-  if (!cookie) {
-    return null;
-  }
+  if (!cookie) return null;
 
   const parsed = parse(cookie);
-  console.log("parsed:", parsed)
   if (!parsed["user"]) return null;
 
   try {
-    console.log(JSON.parse(decodeURIComponent(parsed["user"])))
     return JSON.parse(decodeURIComponent(parsed["user"]));
   } catch (e) {
     return null;
   }
+}
+
+// Richiede che l'utente sia autenticato
+export async function requireUser(event: H3Event) {
+  const cookie = getCookie(event, "user");
+  if (!cookie) {
+    throw createError({ statusCode: 401, message: "Non autorizzato" });
+  }
+  const user = JSON.parse(cookie);
+  if (!user?.username) {
+    throw createError({ statusCode: 401, message: 'Non autorizzato' });
+  }
+  return user;
+}
+
+// Richiede che l'utente sia SuperAmministratore
+export async function requireSuperAdmin(event: H3Event) {
+  const user = await requireUser(event);
+  if (user.categoria !== 'SuperAmministratore') {
+    throw createError({ statusCode: 403, message: 'Accesso riservato ai SuperAmministratori' });
+  }
+  return user;
 }

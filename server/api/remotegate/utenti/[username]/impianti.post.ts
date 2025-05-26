@@ -1,18 +1,14 @@
 // /server/api/utenti/[username]/impianti.post.ts
-import { defineEventHandler, getRouterParam, readBody } from "h3";
-import { getUserFromPiniaSession } from "@/server/utils/auth";
+import { defineEventHandler, readBody } from "h3";
+import { requireSuperAdmin } from "@/server/utils/auth";
 import pool from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
-  const user = await getUserFromPiniaSession(event);
-  if (!user) {
-    return sendError(
-      event,
-      createError({ statusCode: 401, message: "Unauthorized" })
-    );
-  }
 
-  const username = getRouterParam(event, "username");
+  const user = await requireSuperAdmin(event)
+  const username = user.username
+  const categoria = user.categoria
+
   const body = await readBody(event);
 
   let aggiunti = 0;

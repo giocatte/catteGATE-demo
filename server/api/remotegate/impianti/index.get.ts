@@ -1,5 +1,6 @@
-import { defineEventHandler, getQuery, getCookie } from "h3";
+import { defineEventHandler, getQuery, createError } from "h3";
 import pool from "@/server/utils/db";
+import { requireUser } from "@/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
@@ -10,15 +11,9 @@ export default defineEventHandler(async (event) => {
   const selectedCommessa = query.commessa ? (Array.isArray(query.commessa) ? query.commessa : [query.commessa]) : [];
   const selectedStato = query.stato ? (Array.isArray(query.stato) ? query.stato : [query.stato]) : [];
 
-  const res = await getUserFromPiniaSession(event)
-  let username, categoria = null
-  if (res) {
-    username = res.username
-    categoria = res.categoria
-  }
-  if (!username) {
-    return createError({ statusCode: 401, statusMessage: "Non autorizzato" });
-  }
+  // ✅ Ottengo utente autenticato e categoria
+  const user = await requireUser(event);
+  const { username, categoria } = user;
 
   let conditions: string[] = [];
   let values: any[] = [];
@@ -55,13 +50,10 @@ export default defineEventHandler(async (event) => {
     idx++;
   }
 
-  // Aggiungiamo condizione per utenti normali
+  // Condizione per utenti normali
   let fromClause = "FROM impianto";
+  // ✅ Se è Utente normale, filtro per impianti assegnati
   if (categoria === "Utente") {
-    if (!username) {
-      throw createError({ statusCode: 401, message: "Utente non autenticato" });
-    }
-
     fromClause += `
       INNER JOIN tbr_utente_impianto 
       ON impianto.url = tbr_utente_impianto.urlimpianto

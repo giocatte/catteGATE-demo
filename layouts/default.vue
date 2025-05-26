@@ -90,283 +90,56 @@ onMounted(() => {
 const itemsMobile = computed(getItems)
 
 function getItems(): NavigationMenuItem[] {
-    if (user.isSuperAdmin) {
-        return [
-            {
-                label: "Impianti",
-                icon: 'lucide:network',
-                defaultOpen: true,
-                children: [
-                    {
-                        label: 'Lista impianti',
-                        to: "/impianti",
-                        description: 'Visualizza la lista degli impianti',
-                        icon: 'lucide:list',
-                    },
-                    {
-                        label: 'Nuovo impianto',
-                        to: "/impianti/nuovo",
-                        description: 'Crea un nuovo impianto',
-                        icon: 'lucide:plus',
+    return [
+        {
+            label: "Impianti",
+            icon: 'lucide:network',
+            defaultOpen: true,
+            children: [
+                {
+                    label: 'Lista impianti',
+                    to: "/impianti",
+                    description: 'Visualizza la lista degli impianti',
+                    icon: 'lucide:list',
+                    onSelect() {
+                        openMobileSideBar.value = false
                     }
-                ]
-            },
-            {
-                label: "Utenti",
-                icon: 'lucide:users',
-                defaultOpen: true,
-                children: [
-                    {
-                        label: 'Lista utenti',
-                        to: "/utenti",
-                        description: 'Visualizza la lista degli utenti',
-                        icon: 'lucide:list'
-                    },
-                    {
-                        label: 'Nuovo utente',
-                        to: "/utenti/nuovo",
-                        description: 'Crea un nuovo utente',
-                        icon: 'lucide:plus'
+                },
+            ]
+        },
+        {
+            label: "Account - " + user.username,
+            icon: 'lucide:user',
+            children: [
+                {
+                    label: "Profilo",
+                    to: "/utenti/" + user.username,
+                    icon: 'lucide:user-cog',
+                    onSelect() {
+                        openMobileSideBar.value = false
                     }
-                ]
-            },
-            {
-                label: user.username,
-                icon: 'lucide:user',
-                class: 'font-bold',
-                children: [
-                    {
-                        label: "Profilo",
-                        to: "/utenti/" + user.username,
-                        icon: 'lucide:user-cog'
-                    },
-                    {
-                        label: "Password Reset",
-                        to: "/passwordReset",
-                        icon: 'lucide:refresh-cw'
-                    },
-                    {
-                        label: "Logout",
-                        to: "/login",
-                        icon: 'lucide:log-out',
-                        class: 'text-error',
-                        async onSelect() {
-                            if (mrUser.isAuthenticated) mrUser.clearUser()
-                            user.clearUser()
-                        }
+                },
+                {
+                    label: "Password Reset",
+                    to: "/passwordReset",
+                    icon: 'lucide:refresh-cw',
+                    onSelect() {
+                        openMobileSideBar.value = false
                     }
-                ]
-            },
-            { slot: 'separetor' as const },
-            {
-                label: 'Mobile Router Manager',
-                icon: 'ion:arrow-graph-up-right',
-                defaultOpen: true,
-                children: [
-                    {
-                        label: 'Dispositivi',
-                        icon: 'lucide:router',
-                        children: [
-                            {
-                                label: 'Lista Dispositivi',
-                                to: "/mobilerouter/dispositivi",
-                                description: 'Visualizza la lista dei dispositivi',
-                                icon: 'lucide:list'
-                            },
-                            {
-                                label: 'Nuovo',
-                                to: "/mobilerouter/dispositivi/nuovo",
-                                description: 'Crea un nuovo dispositivo',
-                                icon: 'lucide:plus'
-                            }]
-                    },
-                    {
-                        label: 'Utenti',
-                        icon: 'lucide:users',
-                        children: [
-                            {
-                                label: 'Lista Utenti',
-                                to: "/mobilerouter/utenti",
-                                description: 'Visualizza la lista dei dispositivi',
-                                icon: 'lucide:list'
-                            },
-                            {
-                                label: 'Nuovo',
-                                to: "/mobilerouter/utenti/nuovo",
-                                description: 'Crea un nuovo utente',
-                                icon: 'lucide:plus'
-                            }
-                        ]
-                    },
-                    {
-                        label: mrUser.username,
-                        icon: 'lucide:user',
-                        class: 'font-bold',
-                        children: [
-                            {
-                                label: "Profilo",
-                                to: "/mobilerouter/utenti" + mrUser.username,
-                                icon: 'lucide:user-cog'
-                            },
-                            {
-                                label: "Password Reset",
-                                to: "/mobilerouter/passwordReset",
-                                icon: 'lucide:refresh-cw'
-                            },
-                            {
-                                label: "Logout",
-                                to: "/mobilerouter/login",
-                                icon: 'lucide:log-out',
-                                class: 'text-error',
-                                async onSelect() {
-                                    mrUser.clearUser()
-                                }
-                            }
-                        ]
+                },
+                {
+                    label: "Logout",
+                    to: "/login",
+                    icon: 'lucide:log-out',
+                    class: 'text-error',
+                    async onSelect() {
+                        user.clearUser()
+                        openMobileSideBar.value = false
                     }
-                ]
-            }
-        ] satisfies NavigationMenuItem[]
-    }
-    else if (user.isAdmin) {
-        return [
-            {
-                label: "Impianti",
-                icon: 'lucide:network',
-                defaultOpen: true,
-                children: [
-                    {
-                        label: 'Lista impianti',
-                        to: "/impianti",
-                        description: 'Visualizza la lista degli impianti',
-                        icon: 'lucide:list',
-                        onSelect() {
-                            openMobileSideBar.value = false
-                        }
-                    },
-                    {
-                        label: 'Nuovo impianto',
-                        to: "/impianti/nuovo",
-                        description: 'Crea un nuovo impianto',
-                        icon: 'lucide:plus',
-                        onSelect() {
-                            openMobileSideBar.value = false
-                        }
-                    }
-                ]
-            },
-            {
-                label: "Utenti",
-                icon: 'lucide:users',
-                defaultOpen: true,
-                children: [
-                    {
-                        label: 'Lista utenti',
-                        to: "/utenti",
-                        description: 'Visualizza la lista degli utenti',
-                        icon: 'lucide:list',
-                        onSelect() {
-                            openMobileSideBar.value = false
-                        }
-                    },
-                    {
-                        label: 'Nuovo utente',
-                        to: "/utenti/nuovo",
-                        description: 'Crea un nuovo utente',
-                        icon: 'lucide:plus',
-                        onSelect() {
-                            openMobileSideBar.value = false
-                        }
-                    }
-                ]
-            },
-            {
-                label: "Account - " + user.username,
-                icon: 'lucide:user',
-                children: [
-                    {
-                        label: "Profilo",
-                        to: "/utenti/" + user.username,
-                        icon: 'lucide:user-cog',
-                        onSelect() {
-                            openMobileSideBar.value = false
-                        }
-                    },
-                    {
-                        label: "Password Reset",
-                        to: "/passwordReset",
-                        icon: 'lucide:refresh-cw',
-                        onSelect() {
-                            openMobileSideBar.value = false
-                        }
-                    },
-                    {
-                        label: "Logout",
-                        to: "/login",
-                        icon: 'lucide:log-out',
-                        class: 'text-error',
-                        async onSelect() {
-                            user.clearUser()
-                            await navigateTo('/login')
-                            openMobileSideBar.value = false
-                        }
-                    }
-                ]
-            },
-        ] satisfies NavigationMenuItem[]
-    } else {
-        return [
-            {
-                label: "Impianti",
-                icon: 'lucide:network',
-                defaultOpen: true,
-                children: [
-                    {
-                        label: 'Lista impianti',
-                        to: "/impianti",
-                        description: 'Visualizza la lista degli impianti',
-                        icon: 'lucide:list',
-                        onSelect() {
-                            openMobileSideBar.value = false
-                        }
-                    },
-                ]
-            },
-            {
-                label: "Account - " + user.username,
-                icon: 'lucide:user',
-                children: [
-                    {
-                        label: "Profilo",
-                        to: "/utenti/" + user.username,
-                        icon: 'lucide:user-cog',
-                        onSelect() {
-                            openMobileSideBar.value = false
-                        }
-                    },
-                    {
-                        label: "Password Reset",
-                        to: "/passwordReset",
-                        icon: 'lucide:refresh-cw',
-                        onSelect() {
-                            openMobileSideBar.value = false
-                        }
-                    },
-                    {
-                        label: "Logout",
-                        to: "/login",
-                        icon: 'lucide:log-out',
-                        class: 'text-error',
-                        async onSelect() {
-                            user.clearUser()
-                            await navigateTo('/login')
-                            openMobileSideBar.value = false
-                        }
-                    }
-                ]
-            },
-        ] satisfies NavigationMenuItem[]
-    }
+                }
+            ]
+        },
+    ] satisfies NavigationMenuItem[]
 };
 </script>
 

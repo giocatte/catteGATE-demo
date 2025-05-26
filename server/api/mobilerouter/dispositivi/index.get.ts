@@ -1,7 +1,13 @@
 import { defineEventHandler, getQuery } from 'h3'
 import dbMR from '@/server/utils/dbMR'
+import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
+
+  const user = await requireSuperAdmin(event)
+  const username = user.username
+  const categoria = user.categoria
+
   const query = getQuery(event)
   const filtro = query.filtro?.toString().toLowerCase() || ''
 

@@ -16,8 +16,7 @@
           :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
         <USelectMenu v-model="selectedCommessa" :items="autocomplete.commessa" multiple placeholder="Seleziona commessa"
           :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
-        <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
-          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
+        <USelect v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato" />
       </template>
     </div>
 
@@ -68,7 +67,7 @@
           </div>
         </template>
 
-        <template #footer v-if="mrUser.isAuthenticated">
+        <template #footer v-if="user.isSuperAdmin">
           <div class="flex flex-row items-center justify-evenly gap-x-2">
             <b class="text-md">{{ impianto.router?.maclaninterna }}</b>
             <p class="text-sm">{{ impianto.router?.seriale }}</p>
@@ -136,10 +135,15 @@ const autocomplete = ref<{
   tipoimpianto: string[], cliente: string[], commessa: string[], stato: string[]
 }>({
   tipoimpianto: [], cliente: [], commessa: [], stato: []
-}
-)
+})
 
-watch([filtro, tipoImpianto, cliente, commessa, stato, selectedTipo, selectedCliente, selectedCommessa, selectedStato], fetchImpianti)
+watch(
+  [filtro, tipoImpianto, cliente, commessa, stato, selectedTipo, selectedCliente, selectedCommessa, selectedStato],
+  () => {
+    fetchImpianti();
+    fetchAutocomplete();
+  }
+)
 
 async function fetchImpianti() {
   loading.value = true;

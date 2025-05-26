@@ -15,19 +15,23 @@ export default defineEventHandler(async (event) => {
     cliente,
     stato,
     scadenzaimpianto,
+    username,
   } = body;
 
   if (!nome || !url || !idmobilerouter) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Nome, URL e idmobilerouter sono obbligatori.",
+      statusMessage: "Nome, URL, idmobilerouter sono obbligatori.",
     });
   }
 
   const client = await pool.connect();
 
   try {
-    const result = await client.query(
+    await client.query("BEGIN");
+
+    // Inserimento impianto
+    await client.query(
       `INSERT INTO impianto (
           nome, url, idmobilerouter, percorsoiniziale, scheme,
           tipoimpianto, commessa, cliente, stato, scadenzaimpianto
@@ -49,8 +53,17 @@ export default defineEventHandler(async (event) => {
       ]
     );
 
-    return { success: true, messaggio: "Impianto inserito con successo" };
+    // Associazione utente-impianto
+    await client.query(
+      `INSERT INTO tbr_utente_impianto (username, urlimpianto) VALUES ($1, $2)`,
+      [username, url]
+    );
+
+    await client.query("COMMIT");
+
+    return { success: true, messaggio: "Impianto e associazione inseriti con successo" };
   } catch (err: any) {
+    await client.query("ROLLBACK");
     console.error("Errore inserimento impianto:", err.message, err.stack);
     throw createError({
       statusCode: 500,

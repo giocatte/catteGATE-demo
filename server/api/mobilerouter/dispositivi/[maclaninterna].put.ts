@@ -1,8 +1,13 @@
 // api/mobilerouter/dispositivi/[maclaninterna].put.ts
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import dbMR from '@/server/utils/dbMR'
+import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
+  const user = await requireSuperAdmin(event)
+  const username = user.username
+  const categoria = user.categoria
+
   const mac = getRouterParam(event, 'maclaninterna') as string
   const body = await readBody(event)
 
