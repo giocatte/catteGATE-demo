@@ -19,8 +19,9 @@ export default defineEventHandler(async (event) => {
           categoria = $4,
           societa = $5,
           valido = $6,
-          password = COALESCE($7, password)
-      WHERE username = $8
+          password = COALESCE($7, password),
+          username = $8
+      WHERE username = $9
     `;
 
     await pool.query(query, [
@@ -31,7 +32,8 @@ export default defineEventHandler(async (event) => {
       body.societa,
       body.valido,
       body.nuovaPassword || null, // opzionale: viene aggiornata solo se presente
-      username,
+      body.username,
+      username
     ]);
 
     return { success: true, message: "Utente aggiornato" };
@@ -39,7 +41,7 @@ export default defineEventHandler(async (event) => {
     console.error("Errore aggiornamento utente:", err);
     throw createError({
       statusCode: 500,
-      statusMessage: `Errore durante l'aggiornamento nel database`,
+      statusMessage: `Errore durante l'aggiornamento nel database: ${err}`,
     });
   }
 });

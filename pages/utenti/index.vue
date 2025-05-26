@@ -30,13 +30,14 @@
       }">
         <template #header>
           <b class="text-md lg:text-lg">{{ utente.email }}</b>
+          <!-- <UBadge :color="utente.valido ? 'neutral' : 'error'" variant="subtle">
+            <b>{{ utente.valido ? 'Valido' : 'Non Valido' }}</b>
+          </UBadge> -->
         </template>
         <template #default>
           <div class="col-span-8 flex flex-col gap-y-1">
-            <UBadge color="neutral" variant="outline">
-              Username: <b>{{ utente.username }}</b></UBadge>
-            <UBadge color="neutral" variant="outline">
-              Username responsabile: <b>{{ utente.usernameresponsabile }}</b></UBadge>
+            <!-- <UBadge color="neutral" variant="outline">
+              Username: <b>{{ utente.username }}</b></UBadge> -->
             <UBadge v-if="utente.nome" color="neutral" variant="outline">
               Nome: <b>{{ utente.nome }}</b></UBadge>
             <UBadge v-if="utente.cognome" color="neutral" variant="outline">
@@ -46,7 +47,7 @@
             <UBadge color="neutral" variant="outline">
               Categoria: <b>{{ utente.categoria }}</b></UBadge>
             <UBadge color="neutral" variant="outline">
-              Valido: <b>{{ utente.valido ? 'Sì' : 'No' }}</b></UBadge>
+              Responsabile: <b>{{ utente.usernameresponsabile }}</b></UBadge>
           </div>
           <div class="col-start-10 flex flex-col justify-evenly">
             <ULink :to="`/utenti/${utente.username}/impianti`" class="cursor-pointer">

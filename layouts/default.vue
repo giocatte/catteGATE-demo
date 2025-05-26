@@ -120,7 +120,7 @@ function getItems(): NavigationMenuItem[] {
                     }
                 },
                 {
-                    label: "Password Reset",
+                    label: "Cambio password",
                     to: "/passwordReset",
                     icon: 'lucide:refresh-cw',
                     onSelect() {

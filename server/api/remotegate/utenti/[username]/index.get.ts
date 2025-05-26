@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const { rows } = await pool.query(
-      "SELECT username, nome, cognome, email, categoria, societa, valido, usernameresponsabile FROM utente WHERE username = $1",
+      "SELECT username, nome, cognome, email, categoria, societa, valido, usernameresponsabile, password FROM utente WHERE username = $1",
       [username]
     );
     if (rows.length === 0) {

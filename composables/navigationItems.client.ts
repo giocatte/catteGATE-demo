@@ -65,7 +65,7 @@ export function getNavigationItems() {
                         label: "Logout",
                         to: "/login",
                         icon: 'lucide:log-out',
-                        class: 'text-error',
+                        class: 'hover:text-error',
                         async onSelect() {
                             user.clearUser()
                         }
@@ -164,7 +164,7 @@ export function getNavigationItems() {
                         icon: 'lucide:user-cog'
                     },
                     {
-                        label: "Password Reset",
+                        label: "Cambio password",
                         to: "/cambioPassword",
                         icon: 'lucide:refresh-cw'
                     },
@@ -205,7 +205,7 @@ export function getNavigationItems() {
                         icon: 'lucide:user-cog'
                     },
                     {
-                        label: "Password Reset",
+                        label: "Cambio password",
                         to: "/cambioPassword",
                         icon: 'lucide:refresh-cw'
                     },

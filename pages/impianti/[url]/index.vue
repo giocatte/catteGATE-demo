@@ -11,32 +11,6 @@
         </div>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
-            <form @submit.prevent="salvaModifiche" class="flex flex-col gap-y-3 justify-center">
-                <UInput required v-model="form.nome" placeholder="Nome impianto" autofocus color="neutral" />
-                <UInput required v-model="form.url" placeholder="URL impianto" disabled />
-                <UInput required v-model="form.idmobilerouter" placeholder="MAC MobileRouter" />
-                <UInput v-model="form.loginuser" placeholder="Login user" />
-                <UInput v-model="form.percorsoiniziale" placeholder="Percorso iniziale" />
-                <USelect v-model="form.scheme" :items="['http', 'https']" placeholder="Schema" />
-                <UInput v-model="form.tipoimpianto" placeholder="Tipo impianto" />
-                <UInput v-model="form.commessa" placeholder="Commessa" />
-                <UInput v-model="form.cliente" placeholder="Cliente" />
-                <USelect v-model="form.stato" :items="['DA AVVIARE', 'ATTIVO', 'EXPIRED']" placeholder="Stato" />
-                <UPopover>
-                    <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
-                        {{ modelValue ? df.format(modelValue.toDate()) : 'Scadenza impianto' }}
-                    </UButton>
-
-                    <template #content>
-                        <UCalendar v-model="modelValue" class="p-2" />
-                    </template>
-                </UPopover>
-                <!-- Campo idmobilerouter (opzionale: nascosto o visibile per debug) -->
-                <input v-model="form.idmobilerouter" type="text" class="input" readonly hidden />
-
-                <UButton type="submit" label="Salva modifiche" color="success" variant="subtle" size="xl"
-                    class="justify-center font-semibold" trailing-icon="ion:checkmark-circle-outline" />
-            </form>
             <UContainer>
                 <form @submit.prevent="salvaModifiche"
                     class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
@@ -193,8 +167,21 @@ async function salvaModifiche() {
 
     if (error.value) {
         alert('Errore salvataggio: ' + error.value.message)
+        toast.add({
+            title: 'Errore salvataggio',
+            description: `Impianto "${url}" non modificato, errore: ${error.value.message ?? 'errore sconosciuto, riprovare.'}`,
+            color: 'error',
+            icon: 'ion:warning-outline'
+        });
     } else {
         alert('Modifica salvata con successo!')
+        router.push('/impianti')
+        toast.add({
+            title: 'Modifiche salvate',
+            description: `Impianto "${url}" modificato con successo.`,
+            color: 'success',
+            icon: 'ion:checkmark-circle-outline'
+        });
         router.push('/impianti')
     }
 }
@@ -204,7 +191,7 @@ async function eliminaImpianto(nome: string, url: string) {
         try {
             const res = await $fetch(`/api/remotegate/impianti/${url}`, {
                 method: 'DELETE'
-            } as any); // workaround per evitare errore TS su metodo DELETE
+            } as any);
 
             if (res?.success) {
                 console.log(`Impianto "${nome}" eliminato logicamente.`);
