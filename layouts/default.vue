@@ -1,5 +1,5 @@
 <template>
-    <UContainer class="w-full"
+    <UContainer class="w-full overflow-hidden"
         :class="!pathsToExclude.includes(useRoute().path) ? 'xl:max-w-[80vw] xl:fixed xl:top-0 xl:right-0' : ''">
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full py-1.5 z-20">
             <div v-if="user.isAuthenticated">
@@ -121,7 +121,7 @@ function getItems(): NavigationMenuItem[] {
                 },
                 {
                     label: "Cambio password",
-                    to: "/passwordReset",
+                    to: "/cambioPassword",
                     icon: 'lucide:refresh-cw',
                     onSelect() {
                         openMobileSideBar.value = false

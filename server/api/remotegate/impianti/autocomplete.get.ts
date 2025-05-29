@@ -24,13 +24,17 @@ export default defineEventHandler(async (event) => {
 
   try {
     for (const field of fields) {
-      const { rows } = await client.query(
-        `SELECT DISTINCT ${field}
-         FROM impianto
-         INNER JOIN tbr_utente_impianto ON impianto.url = tbr_utente_impianto.urlimpianto
-         WHERE username = $1 AND ${field} IS NOT NULL`,
-        [username]
-      );
+      let query = `SELECT DISTINCT ${field} FROM impianto `;
+      let params: any[] = [];
+
+      if (categoria === "Utente") {
+        query += `INNER JOIN tbr_utente_impianto ON impianto.url = tbr_utente_impianto.urlimpianto WHERE username = $1 AND ${field} IS NOT NULL`;
+        params = [username];
+      } else {
+        query += `WHERE ${field} IS NOT NULL`;
+      }
+
+      const { rows } = await client.query(query, params);
       //devo rimuovere i valori vuoti, causano errore nei filtri lato client
       result[field] = rows
         .map((r) => r[field])

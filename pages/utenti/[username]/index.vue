@@ -7,7 +7,7 @@
         </NuxtLink>
         <div class="flex flex-row justify-between">
             <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Modifica Utente</h1>
-            <UButton v-if="utente" icon="ion:ios-trash-outline" label="Elimina Utente" color="error" variant="outline"
+            <UButton v-if="user.isSuperAdmin && utente" icon="ion:ios-trash-outline" label="Elimina Utente" color="error" variant="outline"
                 class="p-2" @click="eliminaUtente(utente?.username)" />
         </div>
         <div v-if="pending">Caricamento...</div>
@@ -33,8 +33,9 @@
                             class="w-full" />
                     </UFormField>
                     <UFormField label="Società">
-                        <UInputMenu v-model="form.societa" create-item :items="societaItems" class="w-full"
+                        <UInputMenu v-if="user.isSuperAdmin" v-model="form.societa" create-item :items="societaItems" class="w-full"
                             @create="createSocieta" />
+                            <UInput v-else v-model="form.societa" class="w-full" />
                     </UFormField>
                     <UFormField label="Password" v-if="user.isAdmin">
                         <UInput v-model="form.nuovaPassword" placeholder="Password" size="lg"

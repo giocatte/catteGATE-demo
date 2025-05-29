@@ -8,7 +8,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
-            <UInput v-model="filtro" placeholder="Codice o Serial Number" autofocus color="info" />
+            <UInput v-model="filtro" placeholder="MAC o Seriale" autofocus color="info" />
             <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
             <USelectMenu v-model="selectedSito" :items="autocomplete.sito" multiple placeholder="Seleziona sito"

@@ -1,0 +1,208 @@
+<!-- pages/mobilerouter/logsAccessi.vue -->
+<template>
+    <div class="relative contenitore_main">
+        <div class="flex flex-row items-center justify-between mb-2">
+            <h1 class="text-2xl text-info-700 font-bold">Log Accessi</h1>
+            <UButton to="/mobilerouter/dispositivi/nuovo" label="Nuovo" icon="lucide:plus" variant="outline"
+                color="info" />
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+            <UInput placeholder="Filtro generale" v-model="globalFilter" icon="i-lucide-search"
+                :ui="{ base: 'pl-8' }" />
+            <USelectMenu v-model="selectedSito" :items="autocomplete.sito" label-key="schema_name"
+                value-key="schema_name" placeholder="Seleziona sito"
+                :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
+        </div>
+
+        <USeparator :label="`Log trovati: ${!loading ? total : ''}`" color="info" />
+
+        <UTable v-if="loading" :data="caricamentoItems" :columns="logColumns" loading loading-color="info" loading-animation="carousel"
+            :ui="{ tr: 'blur-xs' }">
+        </UTable>
+        <UTable v-else-if="logAccessi.length" :data="logAccessi" :columns="logColumns"
+            v-model:global-filter="globalFilter" sticky>
+        </UTable>
+
+        <div class="not-lg:mt-4 mb-6 flex items-center justify-center gap-x-5">
+            <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" show-edges :sibling-count="1"
+                color="secondary" variant="soft" active-color="info" />
+            <div>
+                <UBadge color="secondary" variant="outline">
+                    <span class="text-xs text-center">Righe/Pagina</span>
+                    <UInputNumber v-model="pageSize" :min="5" :max="total" orientation="vertical" color="secondary"
+                        variant="soft" class="max-w-16" />
+                </UBadge>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup lang="ts">
+import { ref, watch, onMounted, computed } from 'vue'
+import type { TableColumn } from '@nuxt/ui'
+import { h, resolveComponent } from 'vue'
+const UBadge = resolveComponent('UBadge')
+
+const selectedStato = ref<string[]>([])
+const selectedSito = ref('')
+const page = ref(1)
+const pageSize = ref(10)
+
+const logAccessi = ref<any[]>([])
+const total = ref(0)
+const loading = ref(false)
+
+// const pageCount = computed(() => Math.ceil(total.value / pageSize))
+
+const autocomplete = ref({
+    sito: [{ schema_name: '' }],
+})
+
+watch([selectedSito, selectedStato, page, pageSize], fetchLogs)
+
+onMounted(() => {
+    fetchLogs()
+})
+
+const globalFilter = ref('')
+
+
+async function fetchLogs() {
+    loading.value = true
+    try {
+        const data = await $fetch('/api/mobilerouter/logs', {
+            params: {
+                // filtro: filtro.value,
+                sito: selectedSito.value,
+                page: page.value,
+                perPage: pageSize.value,
+            }
+        })
+        logAccessi.value = data.data
+        console.log("Siti from api:", data.siti)
+        autocomplete.value.sito = data.siti || []
+        total.value = data.pagination?.total || 0
+    } catch (e) {
+        console.error('Errore fetch logs:', e)
+    } finally {
+        loading.value = false
+    }
+}
+
+const caricamentoItems = computed(() => Array.from({ length: pageSize.value }, () => Items.value))
+const Items = ref({
+    Id: 9999,
+    Username: 'username',
+    Esito: 'true',
+    Ip: '192.168.1.1, 172.16.16.1',
+    Useragent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 Edg/134.0.0.0',
+    Username_ok: 'true',
+    Password_ok: 'true',
+    Bloccato: 'false',
+    Jsessionid: '704FD31C476698A97E3A863F3ACCA66F',
+    Dataora: '2025-12-25T09:30:00.000Z'
+})
+
+const logColumns: TableColumn<unknown>[] = [
+    {
+        header: 'Id',
+        accessorKey: 'id'
+    },
+    {
+        header: 'Username',
+        accessorKey: 'username'
+    },
+    {
+        header: 'Esito',
+        accessorKey: 'esito',
+        cell: ({ row }) => {
+            const color = {
+                true: 'success' as const,
+                false: 'error' as const,
+            }[String(row.getValue('esito')) as 'true' | 'false']
+            const icon = {
+                true: 'lucide:thumbs-up' as const,
+                false: 'lucide:thumbs-down' as const,
+            }[String(row.getValue('esito')) as 'true' | 'false']
+
+            return h(UBadge, { icon, variant: 'subtle', color }, () =>
+                row.getValue('esito')
+            )
+        }
+    },
+    {
+        header: 'Indirizzo IP',
+        accessorKey: 'ip'
+    },
+    {
+        header: 'User Agent',
+        accessorKey: 'useragent'
+    },
+    {
+        header: 'Username OK',
+        accessorKey: 'username_ok',
+        cell: ({ row }) => {
+            const color = {
+                true: 'success' as const,
+                false: 'error' as const,
+            }[String(row.getValue('username_ok')) as 'true' | 'false']
+            const icon = {
+                true: 'lucide:check' as const,
+                false: 'lucide:x' as const,
+            }[String(row.getValue('username_ok')) as 'true' | 'false']
+
+            return h(UBadge, { icon, variant: 'subtle', color }, () =>
+                row.getValue('username_ok')
+            )
+        }
+    },
+    {
+        header: 'Password OK',
+        accessorKey: 'password_ok',
+        cell: ({ row }) => {
+            const color = {
+                true: 'success' as const,
+                false: 'error' as const,
+            }[String(row.getValue('password_ok')) as 'true' | 'false']
+            const icon = {
+                true: 'lucide:check' as const,
+                false: 'lucide:x' as const,
+            }[String(row.getValue('password_ok')) as 'true' | 'false']
+
+            return h(UBadge, { icon, variant: 'subtle', color }, () =>
+                row.getValue('password_ok')
+            )
+        }
+    },
+    {
+        header: 'Bloccato',
+        accessorKey: 'bloccato',
+        cell: ({ row }) => {
+            const color = {
+                true: 'error' as const,
+                false: 'success' as const,
+            }[String(row.getValue('bloccato')) as 'true' | 'false']
+            const icon = {
+                true: 'lucide:check' as const,
+                false: 'lucide:x' as const,
+            }[String(row.getValue('bloccato')) as 'true' | 'false']
+
+            return h(UBadge, { icon, variant: 'subtle', color }, () =>
+                row.getValue('bloccato')
+            )
+        }
+    },
+    {
+        header: 'Id Sessione',
+        accessorKey: 'jsessionid'
+    },
+    {
+        header: 'Data Accesso',
+        accessorKey: 'dataora',
+        cell: ({ row }) => {
+            return new Date(row.getValue('dataora')).toLocaleString('it-IT')
+        }
+    }
+]
+</script>

@@ -79,17 +79,22 @@ export function getNavigationItems() {
                 defaultOpen: true,
                 children: [
                     {
-                        label: 'Dispositivi',
-                        icon: 'lucide:router',
-                        defaultOpen: true,
-                        children: [
-                            {
-                                label: 'Lista Dispositivi',
-                                to: "/mobilerouter/dispositivi",
-                                description: 'Visualizza la lista dei dispositivi',
-                                icon: 'lucide:list'
-                            }
-                        ]
+                        label: 'Lista Dispositivi',
+                        to: "/mobilerouter/dispositivi",
+                        description: 'Visualizza la lista dei dispositivi',
+                        icon: 'lucide:list'
+                    },
+                    {
+                        label: 'Log accessi',
+                        to: "/mobilerouter/logsAccessi",
+                        description: 'Log accessi ai siti',
+                        icon: 'lucide:clipboard-list',
+                    },
+                    {
+                        label: 'Certificati',
+                        to: "/mobilerouter/certificati",
+                        description: 'Lista certificati firmati',
+                        icon: 'lucide:signature',
                     },
                     {
                         label: 'Utenti',

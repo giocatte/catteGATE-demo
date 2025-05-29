@@ -36,7 +36,13 @@
                     <UInput required v-model="nuovo.nome" placeholder="Nome impianto" class="w-full" />
                 </UFormField>
                 <UFormField required label="URL impianto">
-                    <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full" />
+                    <div class="flex flex-row">
+                        <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end">
+                            <template #leading>
+                                <p v-if="nuovo.url">{{ nuovo.url }}.remotegate.it</p>
+                            </template>
+                        </UInput>
+                    </div>
                 </UFormField>
                 <UFormField label="Dettaglio URL">
                     <UInput v-model="nuovo.percorsoiniziale" placeholder="Dettaglio URL" class="w-full" />
@@ -50,8 +56,9 @@
                         @create="createTipo" />
                 </UFormField>
                 <UFormField label="Commessa">
-                    <UInputMenu v-model="nuovo.commessa" create-item :items="commessaItems" class="w-full"
-                        @create="createCommessa" />
+                    <!-- <UInputMenu v-model="nuovo.commessa" create-item :items="commessaItems" class="w-full"
+                        @create="createCommessa" /> -->
+                    <UInput v-model="nuovo.commessa" class="w-full" />
                 </UFormField>
                 <UFormField label="Cliente">
                     <UInputMenu v-model="nuovo.cliente" create-item :items="clienteItems" class="w-full"
@@ -92,6 +99,12 @@ const df = new DateFormatter('it-IT', {
 })
 // Inizializza la data con quella odierna
 const modelValue = shallowRef(now(getLocalTimeZone()))
+
+// Associa la data selezionata a nuovo.scadenzaimpianto
+watch(modelValue, (newDate) => {
+    const jsDate = newDate.toDate()
+    nuovo.scadenzaimpianto = jsDate.toISOString().split('T')[0] // YYYY-MM-DD
+})
 
 const router = useRouter()
 const toast = useToast()
@@ -144,13 +157,6 @@ interface router {
 
 const availableRouters = ref(<router[]>[])
 
-// Associa la data selezionata a nuovo.scadenzaimpianto
-watch(modelValue, (newDate) => {
-    const jsDate = newDate.toDate()
-    nuovo.scadenzaimpianto = jsDate.toISOString().split('T')[0] // YYYY-MM-DD
-})
-
-
 onMounted(() => {
     getMobileRouter()
     getAutocompleteFields()
@@ -159,7 +165,6 @@ onMounted(() => {
 const getMobileRouter = (async () => {
     try {
         const { data, error } = await useFetch<{ routers: router[] }>('/api/remotegate/mobilerouter/nuovo')
-        console.log("data:", data.value?.routers)
         if (!error.value && data.value?.routers) {
             availableRouters.value = data.value.routers
         } else {

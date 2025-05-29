@@ -14,12 +14,18 @@
             <UContainer>
                 <form @submit.prevent="salvaModifiche"
                     class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
-                    <UFormField label="Nome impianto">
-                        <UInput v-model="form.nome" placeholder="Nome impianto" class="w-full" />
+                    <UFormField required label="Nome impianto">
+                        <UInput required v-model="form.nome" placeholder="Nome impianto" class="w-full" />
                     </UFormField>
-                    <UFormField label="URL impianto">
-                        <UInput v-model="form.url" placeholder="URL impianto" class="w-full" />
-                    </UFormField>
+                <UFormField required label="URL impianto">
+                    <div class="flex flex-row">
+                        <UInput required v-model="form.url" placeholder="URL impianto" class="w-full justify-end">
+                            <template #leading>
+                                <p v-if="form.url">{{ form.url }}.remotegate.it</p>
+                            </template>
+                        </UInput>
+                    </div>
+                </UFormField>
                     <UFormField label="Dettaglio URL">
                         <UInput v-model="form.percorsoiniziale" placeholder="Dettaglio URL" class="w-full" />
                     </UFormField>
@@ -56,8 +62,8 @@
                         </UPopover>
                     </UFormField>
 
-                    <UButton type="submit" label="Crea impianto" color="success" variant="subtle" size="xl"
-                        class="justify-center font-semibold lg:col-span-2 lg:mt-5 lg:max-w-40 lg:justify-self-center"
+                    <UButton type="submit" label="Salva impianto" color="success" variant="subtle" size="xl"
+                        class="justify-center font-semibold lg:col-span-2 lg:mt-5 lg:max-w-64 lg:justify-self-center"
                         trailing-icon="ion:checkmark-circle-outline" />
                 </form>
             </UContainer>
@@ -78,7 +84,8 @@ const modelValue = shallowRef(now(getLocalTimeZone()))
 
 // Associa la data selezionata a nuovo.scadenzaimpianto
 watch(modelValue, (newDate) => {
-    form.scadenzaimpianto = newDate.toString()
+    const jsDate = newDate.toDate()
+    form.scadenzaimpianto = jsDate.toISOString().split('T')[0] // YYYY-MM-DD
 })
 
 
@@ -166,7 +173,6 @@ async function salvaModifiche() {
     )
 
     if (error.value) {
-        alert('Errore salvataggio: ' + error.value.message)
         toast.add({
             title: 'Errore salvataggio',
             description: `Impianto "${url}" non modificato, errore: ${error.value.message ?? 'errore sconosciuto, riprovare.'}`,
@@ -174,7 +180,6 @@ async function salvaModifiche() {
             icon: 'ion:warning-outline'
         });
     } else {
-        alert('Modifica salvata con successo!')
         router.push('/impianti')
         toast.add({
             title: 'Modifiche salvate',

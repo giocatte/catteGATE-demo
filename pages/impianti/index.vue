@@ -61,7 +61,8 @@
             <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}/utenti`" class="cursor-pointer">
               <UBadge icon="ion:people" color="info" variant="soft" size="lg" />
             </ULink>
-            <ULink :to="`${impianto.url}${impianto.percorsoiniziale}`" target="_blank" class="cursor-pointer">
+            <ULink :to="`${impianto.scheme}://${impianto.url}${impianto.percorsoiniziale}.remotegate.it/`"
+              target="_blank" class="cursor-pointer">
               <UBadge icon="ion:open-outline" color="success" variant="soft" size="lg" />
             </ULink>
           </div>
@@ -73,6 +74,7 @@
             <p class="text-sm">{{ impianto.router?.seriale }}</p>
             <p class="text-sm">{{ impianto.router?.stato }}</p>
             <p class="text-sm">{{ impianto.router?.modello }}</p>
+            <!-- <p class="text-sm">{{ impianto.router?.indirizzolan }}</p> -->
           </div>
         </template>
       </UCard>
@@ -114,6 +116,7 @@ interface Impianto {
     maclaninterna?: string
     stato?: string
     modello?: string
+    indirizzolan?: string
   }
 }
 
