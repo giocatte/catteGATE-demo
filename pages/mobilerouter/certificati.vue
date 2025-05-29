@@ -84,6 +84,7 @@ async function fetchCertificati() {
     try {
         const data = await $fetch('/api/mobilerouter/certificati', { params: { page: page.value, perPage: pageSize.value } })
         certificatiFirmati.value = data.certificati
+        console.log("certificatiFirmati:", certificatiFirmati.value)
         certificatiFirmatiAdmin.value = data.certAdmin
         total.value = data.pagination?.totalCert || 0
         totalAdmin.value = data.paginationAdmin.totalCertAdmin || 0
@@ -147,21 +148,30 @@ const certificatiColumns: TableColumn<unknown>[] = [
         accessorKey: 'notbefore',
         header: 'Valido da',
         cell: ({ row }) => {
-            return new Date(row.getValue('notbefore')).toLocaleString('it-IT')
+            const data = row.getValue('notbefore')
+            return (typeof data === 'string' || typeof data === 'number' || data instanceof Date)
+                ? new Date(data).toLocaleString('it-IT')
+                : 'Non presente'
         }
     },
     {
         accessorKey: 'notafter',
         header: 'Valido fino',
         cell: ({ row }) => {
-            return new Date(row.getValue('notafter')).toLocaleString('it-IT')
+            const data = row.getValue('notafter')
+            return (typeof data === 'string' || typeof data === 'number' || data instanceof Date)
+                ? new Date(data).toLocaleString('it-IT')
+                : 'Non presente'
         }
     },
     {
         accessorKey: 'datarevoca',
         header: 'Data revoca',
         cell: ({ row }) => {
-            return new Date(row.getValue('datarevoca')).toLocaleString('it-IT')
+            const data = row.getValue('datarevoca')
+            return (typeof data === 'string' || typeof data === 'number' || data instanceof Date)
+                ? new Date(data).toLocaleString('it-IT')
+                : 'Non presente'
         }
     },
     {

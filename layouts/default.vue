@@ -62,6 +62,7 @@ import { useUserStore } from '@/stores/user'
 import { USeparator } from '#components'
 
 import { computed } from 'vue'
+import { getNavigationItems } from '~/composables/navigationItems.client'
 import type { NavigationMenuItem } from '@nuxt/ui'
 const route = useRoute()
 const pathsToExclude = ['/login', '/passwordReset']
@@ -87,7 +88,10 @@ onMounted(() => {
     }
 })
 
-const itemsMobile = computed(getItems)
+const itemsMobile = computed(() => {
+    return getNavigationItems();
+    // getItems()
+})
 
 function getItems(): NavigationMenuItem[] {
     return [

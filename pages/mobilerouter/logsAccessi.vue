@@ -1,37 +1,40 @@
 <!-- pages/mobilerouter/logsAccessi.vue -->
 <template>
     <div class="relative contenitore_main">
-        <div class="flex flex-row items-center justify-between mb-2">
+        <div class="flex flex-row items-center justify-between">
             <h1 class="text-2xl text-info-700 font-bold">Log Accessi</h1>
             <UButton to="/mobilerouter/dispositivi/nuovo" label="Nuovo" icon="lucide:plus" variant="outline"
                 color="info" />
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
-            <UInput placeholder="Filtro generale" v-model="globalFilter" icon="i-lucide-search"
-                :ui="{ base: 'pl-8' }" />
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
             <USelectMenu v-model="selectedSito" :items="autocomplete.sito" label-key="schema_name"
                 value-key="schema_name" placeholder="Seleziona sito"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
+            <UInput :model-value="table?.tableApi?.getColumn('username')?.getFilterValue() as string" class="max-w-sm"
+                placeholder="Filtra username..."
+                @update:model-value="table?.tableApi?.getColumn('username')?.setFilterValue($event)" />
+            <UInput placeholder="Filtro generale" v-model="globalFilter" icon="i-lucide-search"
+                :ui="{ base: 'pl-8' }" />
         </div>
 
         <USeparator :label="`Log trovati: ${!loading ? total : ''}`" color="info" />
 
-        <UTable v-if="loading" :data="caricamentoItems" :columns="logColumns" loading loading-color="info" loading-animation="carousel"
-            :ui="{ tr: 'blur-xs' }">
+        <UTable v-if="loading" :data="caricamentoItems" :columns="logColumns" loading loading-color="info"
+            loading-animation="carousel" :ui="{ tr: 'blur-xs' }">
         </UTable>
-        <UTable v-else-if="logAccessi.length" :data="logAccessi" :columns="logColumns"
-            v-model:global-filter="globalFilter" sticky>
+        <UTable v-else-if="logAccessi.length" sticky ref="table" class="max-h-[55svh] lg:max-h-3/4" :data="logAccessi"
+            :columns="logColumns" v-model:global-filter="globalFilter" v-model:column-filters="columnFilters">
         </UTable>
 
-        <div class="not-lg:mt-4 mb-6 flex items-center justify-center gap-x-5">
-            <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" show-edges :sibling-count="1"
-                color="secondary" variant="soft" active-color="info" />
+        <div class="not-lg:mt-4 lg:mb-6 flex flex-row items-center justify-center gap-5">
+            <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
+                :sibling-count="1" color="secondary" variant="soft" active-color="info" />
             <div>
-                <UBadge color="secondary" variant="outline">
+                <UBadge color="secondary" variant="outline" class="flex flex-col lg:flex-row">
                     <span class="text-xs text-center">Righe/Pagina</span>
-                    <UInputNumber v-model="pageSize" :min="5" :max="total" orientation="vertical" color="secondary"
-                        variant="soft" class="max-w-16" />
+                    <UInputNumber v-model="pageSize" :min="10" :max="total"
+                        orientation="vertical" color="secondary" variant="soft" class="max-w-16" />
                 </UBadge>
             </div>
         </div>
@@ -43,17 +46,28 @@ import { ref, watch, onMounted, computed } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import { h, resolveComponent } from 'vue'
 const UBadge = resolveComponent('UBadge')
+const UButton = resolveComponent('UButton')
 
 const selectedStato = ref<string[]>([])
 const selectedSito = ref('')
 const page = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(useDevice().isMobile ? 15 : 15)
+const minPageSize = ref(10)
+
 
 const logAccessi = ref<any[]>([])
 const total = ref(0)
 const loading = ref(false)
 
-// const pageCount = computed(() => Math.ceil(total.value / pageSize))
+const globalFilter = ref('')
+const table = useTemplateRef('table')
+
+const columnFilters = ref([
+    {
+        id: 'username',
+        value: ''
+    }
+])
 
 const autocomplete = ref({
     sito: [{ schema_name: '' }],
@@ -64,9 +78,6 @@ watch([selectedSito, selectedStato, page, pageSize], fetchLogs)
 onMounted(() => {
     fetchLogs()
 })
-
-const globalFilter = ref('')
-
 
 async function fetchLogs() {
     loading.value = true
@@ -198,7 +209,22 @@ const logColumns: TableColumn<unknown>[] = [
         accessorKey: 'jsessionid'
     },
     {
-        header: 'Data Accesso',
+        header: ({ column }) => {
+            const isSorted = column.getIsSorted()
+
+            return h(UButton, {
+                color: 'neutral',
+                variant: 'ghost',
+                label: 'Data Accesso',
+                icon: isSorted
+                    ? isSorted === 'asc'
+                        ? 'i-lucide-arrow-up-narrow-wide'
+                        : 'i-lucide-arrow-down-wide-narrow'
+                    : 'i-lucide-arrow-up-down',
+                class: '-mx-2.5',
+                onClick: () => column.toggleSorting(column.getIsSorted() === 'asc')
+            })
+        },
         accessorKey: 'dataora',
         cell: ({ row }) => {
             return new Date(row.getValue('dataora')).toLocaleString('it-IT')
