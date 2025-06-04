@@ -6,7 +6,7 @@
         icon="ion:add-circle-outline" />
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
       <UInput v-model="filtro" placeholder="Nome o URL" autofocus />
       <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
         placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
@@ -25,7 +25,7 @@
     </div>
 
     <USeparator v-if="!loading" :label="`Impianti trovati: ${impianti.length}`" color="info" />
-    <div v-if="impianti && impianti.length" class="flex flex-col gap-y-3 lg:grid grid-cols-3 lg:gap-x-2.5">
+    <div v-if="impianti && impianti.length" class="flex flex-col gap-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-x-2.5">
       <UCard v-for="impianto in impianti" :key="impianto.url" variant="soft" :ui="{
         root: 'rounded-md',
         header: 'p-1.5 sm:px-4 flex items-center justify-between bg-accented text-default rounded-t-sm',
@@ -33,8 +33,8 @@
         footer: 'p-2 sm:px-4'
       }">
         <template #header>
-          <b class="text-md lg:text-lg">{{ impianto.nome }}</b>
-          <p class="text-xs lg:text-sm">
+          <b class="text-md xl:text-lg">{{ impianto.nome }}</b>
+          <p class="text-xs xl:text-sm">
             <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
             {{ impianto.url }}.remotegate.it
           </p>

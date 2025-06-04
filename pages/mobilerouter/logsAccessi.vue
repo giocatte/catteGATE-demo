@@ -7,7 +7,7 @@
                 color="info" />
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 xl:grid-cols-2 xl:grid-cols-4 gap-3">
             <USelectMenu v-model="selectedSito" :items="autocomplete.sito" label-key="schema_name"
                 value-key="schema_name" placeholder="Seleziona sito"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
@@ -23,15 +23,15 @@
         <UTable v-if="loading" :data="caricamentoItems" :columns="logColumns" loading loading-color="info"
             loading-animation="carousel" :ui="{ tr: 'blur-xs' }">
         </UTable>
-        <UTable v-else-if="logAccessi.length" sticky ref="table" class="max-h-[55svh] lg:max-h-3/4" :data="logAccessi"
+        <UTable v-else-if="logAccessi.length" sticky ref="table" class="max-h-[55svh] xl:max-h-3/4" :data="logAccessi"
             :columns="logColumns" v-model:global-filter="globalFilter" v-model:column-filters="columnFilters">
         </UTable>
 
-        <div class="not-lg:mt-4 lg:mb-6 flex flex-row items-center justify-center gap-5">
+        <div class="not-xl:mt-4 xl:mb-6 flex flex-row items-center justify-center gap-5">
             <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
                 :sibling-count="1" color="secondary" variant="soft" active-color="info" />
             <div>
-                <UBadge color="secondary" variant="outline" class="flex flex-col lg:flex-row">
+                <UBadge color="secondary" variant="outline" class="flex flex-col xl:flex-row">
                     <span class="text-xs text-center">Righe/Pagina</span>
                     <UInputNumber v-model="pageSize" :min="10" :max="total"
                         orientation="vertical" color="secondary" variant="soft" class="max-w-16" />

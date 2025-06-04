@@ -19,18 +19,18 @@
         <template #body="{ item }">
           <!-- Utenti associati -->
           <template v-if="item.key === 'associati'">
-            <UInput v-model="filtroAssociati" placeholder="Cerca utente associato..." class="mb-2 w-full lg:w-2/5"
+            <UInput v-model="filtroAssociati" placeholder="Cerca utente associato..." class="mb-2 w-full xl:w-2/5"
               leading-icon="i-lucide-search" :ui="{ trailing: 'pe-2', base: 'pl-10' }">
               <template v-if="filtroAssociati" #trailing>
                 <UButton color="neutral" variant="ghost" class="p-0" icon="lucide:circle-x"
                   @click="filtroAssociati = ''" />
               </template>
             </UInput>
-            <div class="flex flex-col gap-y-1.5">
+            <div class="flex flex-col lg:grid lg:grid-cols-2 gap-1.5">
               <UCard
                 v-for="utente in utentiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? utentiAssociatiFiltrati.length : 10)"
                 :key="utente.id"
-                :ui="{ root: 'border border-green-400 shadow-sm lg:min-w-3/5 lg:ml-8', body: 'p-1 lg:py-1.5 lg:px-2.5 flex items-center justify-between' }">
+                :ui="{ root: 'border border-green-400 shadow-sm xl:min-w-3/5 xl:ml-8', body: 'p-1 xl:py-1.5 xl:px-2.5 flex items-center justify-between' }">
                 <template #default>
                   <p class="font-semibold">{{ utente.data?.nome }} {{ utente.data?.cognome }} ({{ utente.id }})</p>
                   <UButton icon="ion:close-circle-outline" color="error" variant="ghost"
@@ -46,18 +46,18 @@
 
           <!-- Utenti associabili -->
           <template v-else-if="item.key === 'associabili'">
-            <UInput v-model="filtroAssociabili" placeholder="Cerca utente associabile..." class="mb-2 w-full lg:w-2/5"
+            <UInput v-model="filtroAssociabili" placeholder="Cerca utente associabile..." class="mb-2 w-full xl:w-2/5"
               leading-icon="i-lucide-search" :ui="{ trailing: 'pe-2', base: 'pl-10' }">
               <template v-if="filtroAssociabili" #trailing>
                 <UButton color="neutral" variant="ghost" class="p-0" icon="lucide:circle-x"
                   @click="filtroAssociabili = ''" />
               </template>
             </UInput>
-            <div class="flex flex-col gap-y-1.5">
+            <div class="flex flex-col lg:grid lg:grid-cols-2 gap-1.5">
               <UCard
                 v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 12)"
                 :key="utente.id"
-                :ui="{ root: 'border border-blue-400 shadow-sm lg:min-w-3/5 lg:ml-8', body: 'p-1 lg:py-1.5 lg:px-2.5 flex items-center justify-between' }">
+                :ui="{ root: 'border border-blue-400 shadow-sm xl:min-w-3/5 xl:ml-8', body: 'p-1 xl:py-1.5 xl:px-2.5 flex items-center justify-between' }">
                 <template #default>
                   <p class="font-semibold">{{ utente.data?.nome }} {{ utente.data?.cognome }} ({{ utente.id }})</p>
                   <UButton icon="ion:add-circle-outline" color="success" variant="ghost"

@@ -7,7 +7,7 @@
                 color="info" />
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 not-lg:mb-4">
+        <div class="grid grid-cols-1 xl:grid-cols-2 xl:grid-cols-4 gap-3 not-xl:mb-4">
             <UTabs :items="items" color="info" class="max-w-96" v-on:update:model-value="adminToggle = !adminToggle" />
         </div>
 
@@ -21,7 +21,7 @@
         <UTable v-if="!loading && certificatiFirmatiAdmin.length" v-show="adminToggle" sticky
             :data="certificatiFirmatiAdmin" :columns="certificatiColumns" />
 
-        <div class="not-lg:mt-4 mb-6 flex items-center justify-center gap-x-5">
+        <div class="not-xl:mt-4 mb-6 flex items-center justify-center gap-x-5">
             <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" show-edges :sibling-count="1"
                 color="secondary" variant="soft" active-color="info" />
             <div>

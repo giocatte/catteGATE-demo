@@ -1,6 +1,6 @@
 <template>
     <div class="relative contenitore_main">
-        <div class="flex flex-row items-center justify-evenly lg:justify-between">
+        <div class="flex flex-row items-center justify-start">
             <h1 class="text-2xl text-green-600 font-bold text-center">Cambio password</h1>
         </div>
         <UContainer>
@@ -9,7 +9,7 @@
                     :description="pwdError" color="error" />
             </div>
             <form v-if="utente" @submit.prevent="cambioPassword"
-                class="flex flex-col lg:grid lg:grid-cols-3 lg:items-start gap-3 lg:gap-y-14">
+                class="flex flex-col gap-3">
                 <UFormField label="Vecchia password" required class="row-start-1 col-start-1">
                     <UInput required v-model="oldPassword" placeholder="Vecchia password" size="lg" class="w-full"
                         :ui="{ trailing: 'pe-1' }" :type="showOldPassword ? 'text' : 'password'"

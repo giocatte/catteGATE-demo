@@ -8,7 +8,7 @@
             <h1 class="text-2xl text-green-600 font-bold text-center">Reset password</h1>
         </div>
         <div v-if="!token">
-            <form @submit.prevent="requestReset" class="max-w-3xl grid grid-cols-3 items-end gap-3">
+            <form @submit.prevent="requestReset" class="max-w-3xl flex flex-col lg:grid xl:grid-cols-3 lg:items-end gap-3">
                 <UFormField description="Inserisci l'email associata al tuo utente:" required class="col-span-2">
                     <UInput v-model="email" placeholder="Email" class="w-full" required />
                 </UFormField>
@@ -23,7 +23,7 @@
         </div>
 
         <div v-else>
-            <form @submit.prevent="resetPassword" class="max-w-3xl grid grid-cols-3 items-end gap-3">
+            <form @submit.prevent="resetPassword" class="max-w-3xl flex flex-col lg:grid xl:grid-cols-3 lg:items-end gap-3">
                 <UFormField label="Nuova password" required class="col-span-2">
                     <UInput required v-model="password" placeholder="Nuova password" size="lg"
                         :type="showPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">

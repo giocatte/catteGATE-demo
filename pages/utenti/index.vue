@@ -6,7 +6,7 @@
         icon="ion:add-circle-outline" />
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
       <UInput v-model="search.email" placeholder="Email" autofocus />
       <UInput v-model="search.username" placeholder="Username" />
       <USelect v-if="categorieDisponibili" v-model="search.categoria" :items="categorieDisponibili" multiple
@@ -21,7 +21,7 @@
     </div>
 
     <USeparator v-if="!loading" :label="`Utenti trovati: ${utentiFiltrati.length}`" color="info" />
-    <div v-if="utentiFiltrati && utentiFiltrati.length" class="flex flex-col gap-y-3 lg:grid grid-cols-3 lg:gap-x-2.5">
+    <div v-if="utentiFiltrati && utentiFiltrati.length" class="flex flex-col gap-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-x-2.5">
       <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{
         root: 'rounded-md',
         header: 'p-1.5 sm:px-4 flex items-center justify-between bg-accented text-default rounded-t-sm',
@@ -29,7 +29,7 @@
         footer: 'p-2 sm:px-4'
       }">
         <template #header>
-          <b class="text-md lg:text-lg">{{ utente.email }}</b>
+          <b class="text-md xl:text-lg">{{ utente.email }}</b>
           <!-- <UBadge :color="utente.valido ? 'neutral' : 'error'" variant="subtle">
             <b>{{ utente.valido ? 'Valido' : 'Non Valido' }}</b>
           </UBadge> -->

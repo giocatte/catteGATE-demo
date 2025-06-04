@@ -14,25 +14,26 @@
         </div>
 
         <div v-else class="flex flex-col gap-y-4">
-            <UAccordion v-model="openPanels" :items="utentiAccordion" :unmount-on-hide="false" type="multiple" class="cursor-pointer">
+            <UAccordion v-model="openPanels" :items="utentiAccordion" :unmount-on-hide="false" type="multiple"
+                class="cursor-pointer">
                 <template #body="{ item }">
                     <!-- Codice per sezione associati -->
                     <template v-if="item.key === 'associati'">
                         <UInput v-model="filtroAssociati" placeholder="Cerca impianto associato..."
-                            class="mb-2 w-full lg:w-2/5" leading-icon="i-lucide-search"
+                            class="mb-2 w-full xl:w-2/5" leading-icon="i-lucide-search"
                             :ui="{ trailing: 'pe-2', base: 'pl-10' }">
                             <template v-if="filtroAssociati" #trailing>
                                 <UButton color="neutral" variant="ghost" class="p-0" icon="lucide:circle-x"
                                     @click="filtroAssociati = ''" />
                             </template>
                         </UInput>
-                        <div class="flex flex-col gap-y-1.5">
+                        <div class="flex flex-col lg:grid lg:grid-cols-2 gap-1.5">
                             <UCard
                                 v-for="impianto in impiantiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? impiantiAssociatiFiltrati.length : 10)"
                                 :key="impianto.id"
-                                :ui="{ root: 'border border-green-400 shadow-sm lg:min-w-3/5 lg:ml-8', body: 'p-1 lg:py-1.5 lg:px-2.5 flex items-center justify-between' }">
+                                :ui="{ root: 'border border-green-400 shadow-sm xl:min-w-3/5 xl:ml-8', body: 'p-1 xl:py-1.5 xl:px-2.5 flex items-center justify-between' }">
                                 <template #default>
-                                    <p class="w-fit font-semibold lg:text-lg">{{ impianto.text }}</p>
+                                    <p class="w-fit font-semibold xl:text-lg">{{ impianto.text }}</p>
                                     <UButton icon="ion:close-circle-outline" color="error" variant="ghost"
                                         class="cursor-pointer" @click="aggiornaAssociazioni(impianto.id, false)" />
                                 </template>
@@ -47,20 +48,20 @@
                     <!-- Codice per sezione associabili -->
                     <template v-else-if="item.key === 'associabili'">
                         <UInput v-model="filtroAssociabili" placeholder="Cerca impianto associabile..."
-                            class="mb-2 w-full lg:w-2/5" leading-icon="i-lucide-search"
+                            class="mb-2 w-full xl:w-2/5" leading-icon="i-lucide-search"
                             :ui="{ trailing: 'pe-2', base: 'pl-10' }">
                             <template v-if="filtroAssociabili" #trailing>
                                 <UButton color="neutral" variant="ghost" class="p-0" icon="lucide:circle-x"
                                     @click="filtroAssociabili = ''" />
                             </template>
                         </UInput>
-                        <div class="flex flex-col gap-y-1.5">
+                        <div class="flex flex-col lg:grid lg:grid-cols-2 gap-1.5">
                             <UCard
                                 v-for="impianto in impiantiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? impiantiAssociabiliFiltrati.length : 12)"
                                 :key="impianto.id"
-                                :ui="{ root: 'border border-blue-400 shadow-sm lg:min-w-3/5 lg:ml-8', body: 'p-1 lg:py-1.5 lg:px-2.5 flex items-center justify-between' }">
+                                :ui="{ root: 'border border-blue-400 shadow-sm xl:min-w-3/5 xl:ml-8', body: 'p-1 xl:py-1.5 xl:px-2.5 flex items-center justify-between' }">
                                 <template #default>
-                                    <p class="w-fit font-semibold lg:text-lg">{{ impianto.text }}</p>
+                                    <p class="w-fit font-semibold xl:text-lg">{{ impianto.text }}</p>
                                     <UButton icon="ion:add-circle-outline" color="success" variant="ghost"
                                         class="cursor-pointer" @click="aggiornaAssociazioni(impianto.id, true)" />
                                 </template>

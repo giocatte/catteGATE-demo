@@ -3,6 +3,7 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 import { useUserStore } from '~/stores/user'
 
 export function getNavigationItems() {
+    const emit = defineEmits(['close'])
     const user = useUserStore()
     user.loadFromStorage()
     if (user.isSuperAdmin) {
@@ -17,12 +18,18 @@ export function getNavigationItems() {
                         to: "/impianti",
                         description: 'Visualizza la lista degli impianti',
                         icon: 'lucide:list',
+                        onSelect() {
+                            emit('close')
+                        }
                     },
                     {
                         label: 'Nuovo impianto',
                         to: "/impianti/nuovo",
                         description: 'Crea un nuovo impianto',
                         icon: 'lucide:plus',
+                        onSelect() {
+                            emit('close')
+                        }
                     }
                 ]
             },

@@ -7,7 +7,7 @@
                 color="info" />
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+        <div class="grid grid-cols-1 xl:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
             <UInput v-model="filtro" placeholder="MAC o Seriale" autofocus color="info" />
             <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
@@ -21,7 +21,7 @@
 
         <USeparator v-if="!loading" :label="`Dispositivi trovati: ${total}`" color="info" />
 
-        <div v-if="routerList.length" class="flex flex-col gap-y-3 lg:grid grid-cols-3 lg:gap-x-2.5">
+        <div v-if="routerList.length" class="flex flex-col gap-y-3 xl:grid grid-cols-3 xl:gap-x-2.5">
             <UCard v-for="router in routerList" :key="router.maclaninterna" :ui="{
                 root: 'rounded-md',
                 header: 'p-1.5 sm:px-4 flex items-center justify-between bg-accented rounded-t-sm',
