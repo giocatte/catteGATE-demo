@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  nuxt3-remotegate:
+    build: .
+    container_name: nuxt3-remotegate
+    env_file:
+      - .env
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.remotegate.rule=Host(`new.remotegate.it`)"
+      - "traefik.http.routers.remotegate.entrypoints=websecure"
+      - "traefik.http.routers.remotegate.tls=true"
+      - "traefik.http.services.remotegate.loadbalancer.server.port=3000"
+    networks:
+      - remotegate-nuxt
+    restart: unless-stopped
+
+networks:
+  remotegate-nuxt:
+    driver: bridge
+    name: remotegate-nuxt

@@ -1,11 +1,13 @@
-// composables/navigationItems.ts
+// composables/getNavigationItems.client.ts
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { useUserStore } from '~/stores/user'
 
-export function getNavigationItems() {
-    const emit = defineEmits(['close'])
+export function getNavigationItems(emit: (event: "close", ...args: any[]) => void) {
     const user = useUserStore()
     user.loadFromStorage()
+
+    const handleSelect = () => emit('close')
+
     if (user.isSuperAdmin) {
         return [
             {
@@ -18,18 +20,14 @@ export function getNavigationItems() {
                         to: "/impianti",
                         description: 'Visualizza la lista degli impianti',
                         icon: 'lucide:list',
-                        onSelect() {
-                            emit('close')
-                        }
+                        onSelect: handleSelect
                     },
                     {
                         label: 'Nuovo impianto',
                         to: "/impianti/nuovo",
                         description: 'Crea un nuovo impianto',
                         icon: 'lucide:plus',
-                        onSelect() {
-                            emit('close')
-                        }
+                        onSelect: handleSelect
                     }
                 ]
             },
@@ -143,25 +141,6 @@ export function getNavigationItems() {
                         to: "/impianti/nuovo",
                         description: 'Crea un nuovo impianto',
                         icon: 'lucide:plus',
-                    }
-                ]
-            },
-            {
-                label: "Utenti",
-                icon: 'lucide:users',
-                defaultOpen: true,
-                children: [
-                    {
-                        label: 'Lista utenti',
-                        to: "/utenti",
-                        description: 'Visualizza la lista degli utenti',
-                        icon: 'lucide:list'
-                    },
-                    {
-                        label: 'Nuovo utente',
-                        to: "/utenti/nuovo",
-                        description: 'Crea un nuovo utente',
-                        icon: 'lucide:plus'
                     }
                 ]
             },

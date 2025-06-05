@@ -1,17 +1,17 @@
 <template>
     <div class="flex flex-row items-start justify-start">
-        <div id="SideBar" class="relative w-full h-full bg-accented animate__animated pt-14 px-2.5"
+        <div id="SideBar" class="relative bg-default w-full h-full animate__animated pt-[52px] px-2.5"
             :class="sideBarOpen ? 'animate__slideInLeft' : 'animate__slideOutLeft'">
 
             <ClientOnly v-if="!colorMode?.forced">
-                <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral" variant="ghost"
-                    class="absolute left-2.5 top-3" @click="isDark = !isDark" />
+                <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral" variant="ghost" size="xl"
+                    class="absolute left-2.5 top-2 rounded-full w-fit h-fit p-2" @click="isDark = !isDark" />
 
                 <template #fallback>
                     <div class="size-8" />
                 </template>
             </ClientOnly>
-            <USeparator color="primary" />
+            <USeparator color="primary" size="md"  />
             <UNavigationMenu :items="items" orientation="vertical" highlight highlight-color="primary">
                 <template #separator>
                     <USeparator color="info" class="m-2.5" />
@@ -19,7 +19,7 @@
             </UNavigationMenu>
         </div>
         <UButton variant="ghost" :icon="sideBarOpen ? 'lucide:panel-left-close' : 'lucide:panel-left-open'" size="xl"
-            :color="sideBarOpen ? 'neutral' : 'success'" class="mt-3 cursor-pointer sideBarController"
+            :color="sideBarOpen ? 'neutral' : 'success'" class="mt-2 cursor-pointer sideBarController"
             :class="sideBarOpen ? 'absolute left-0 right' : 'left'" @click="sideBarOpen = !sideBarOpen" />
     </div>
 </template>
@@ -42,10 +42,10 @@ const isDark = computed({
 })
 
 const sideBarOpen = ref(true);
-
+const emit = defineEmits(['close'])
 // Ottieni dinamicamente le route visibili nel menu
 const items = computed(() => {
-    return getNavigationItems();
+    return getNavigationItems(emit);
     // console.log('items', navigationItems);
 });
 </script>

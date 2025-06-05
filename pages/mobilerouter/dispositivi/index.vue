@@ -3,11 +3,10 @@
     <div class="relative contenitore_main">
         <div class="flex flex-row items-center justify-between mb-2">
             <h1 class="text-2xl text-info-700 font-bold">Gestione Mobile Router</h1>
-            <UButton to="/mobilerouter/dispositivi/nuovo" label="Nuovo" icon="lucide:plus" variant="outline"
-                color="info" />
         </div>
+        <USeparator color="info" label="Filtri di ricerca" />
 
-        <div class="grid grid-cols-1 xl:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-3 mb-4">
             <UInput v-model="filtro" placeholder="MAC o Seriale" autofocus color="info" />
             <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
@@ -29,8 +28,8 @@
             }">
                 <template #header>
                     <div>
-                        <b class="text-md">{{ router.maclaninterna }}</b>
-                        <p class="text-sm">{{ router.seriale }}</p>
+                        <p class="text-md">LAN MAC: <b>{{ router.maclaninterna }}</b></p>
+                        <p class="text-sm">Seriale: {{ router.seriale }}</p>
                     </div>
                     <UBadge color="info" variant="soft">{{ router.stato || 'N/D' }}</UBadge>
                 </template>

@@ -3,28 +3,30 @@
         :class="!pathsToExclude.includes(useRoute().path) ? 'xl:max-w-[80vw] xl:fixed xl:top-0 xl:right-0' : ''">
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full py-1.5 z-20">
             <div v-if="user.isAuthenticated">
-                <SideBar class="hidden xl:inline-flex fixed top-0 left-0 h-lvh z-30 w-[20vw]" />
-                <nav class="w-full flex flex-row justify-between items-center">
-                    <p class="text-lg font-bold text-center">
+                <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[20vw]" />
+                <nav class="w-full grid grid-cols-3 items-center justify-items-center">
+                    <p class="w-full text-lg font-bold">
                         {{ route.path.includes('mobilerouter') ? 'Mobile Router Manager' : 'Remotegate' }}
                     </p>
-                    <NuxtLink to="/impianti" class="flex items-center justify-center">
+                    <NuxtLink to="/impianti" class="flex items-center justify-center size-fit">
                         <img src="/images/logo.png" alt="Logo Remotegate" class="size-10">
                     </NuxtLink>
                     <!-- <UBadge :label="user.username" icon="lucide:user" color="neutral" size="md" variant="outline" /> -->
-                    <USlideover class="xl:hidden" v-model:open="openMobileSideBar" @close="openMobileSideBar = false"
-                        title="Menu" description="Testo menu">
-                        <UButton icon="lucide:menu" color="primary" variant="ghost" size="xl" />
+                    <USlideover class="xl:hidden bg-default" v-model:open="openMobileSideBar"
+                        @close="openMobileSideBar = false" :ui="{ header: 'min-h-14 py-0', close:'mr-1' }">
+                        <UButton icon="lucide:menu" color="primary" variant="ghost" size="xl" class="justify-self-end mr-1" />
 
-                        <template #body>
+                        <template #title>
                             <ClientOnly v-if="!colorMode?.forced">
                                 <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral"
-                                    variant="ghost" class="absolute right-16 top-4" @click="isDark = !isDark" />
+                                    variant="ghost" @click="isDark = !isDark" class="ml-1" />
 
                                 <template #fallback>
                                     <div class="size-8" />
                                 </template>
                             </ClientOnly>
+                        </template>
+                        <template #body>
                             <UNavigationMenu :items="itemsMobile" orientation="vertical" highlight
                                 highlight-color="neutral" />
                         </template>
@@ -60,17 +62,8 @@
 <script setup lang="ts">
 import { useUserStore } from '@/stores/user'
 import { USeparator } from '#components'
-
 import { computed } from 'vue'
 import { getNavigationItems } from '~/composables/navigationItems.client'
-import type { NavigationMenuItem } from '@nuxt/ui'
-const route = useRoute()
-const pathsToExclude = ['/login', '/passwordReset']
-
-const user = useUserStore()
-user.loadFromStorage()
-
-const openMobileSideBar = ref(false)
 
 const colorMode = useColorMode()
 const isDark = computed({
@@ -82,69 +75,23 @@ const isDark = computed({
     }
 })
 
+const route = useRoute()
+const pathsToExclude = ['/login', '/passwordReset']
+
+const user = useUserStore()
+user.loadFromStorage()
+
+const openMobileSideBar = ref(false)
+
 onMounted(() => {
     if (colorMode.value !== colorMode.preference) {
         colorMode.preference = colorMode.value
     }
 })
 
-const itemsMobile = computed(() => {
-    return getNavigationItems();
-    // getItems()
-})
+const emit = defineEmits(['close'])
+const itemsMobile = computed(() => getNavigationItems(emit))
 
-function getItems(): NavigationMenuItem[] {
-    return [
-        {
-            label: "Impianti",
-            icon: 'lucide:network',
-            defaultOpen: true,
-            children: [
-                {
-                    label: 'Lista impianti',
-                    to: "/impianti",
-                    description: 'Visualizza la lista degli impianti',
-                    icon: 'lucide:list',
-                    onSelect() {
-                        openMobileSideBar.value = false
-                    }
-                },
-            ]
-        },
-        {
-            label: "Account - " + user.username,
-            icon: 'lucide:user',
-            children: [
-                {
-                    label: "Profilo",
-                    to: "/utenti/" + user.username,
-                    icon: 'lucide:user-cog',
-                    onSelect() {
-                        openMobileSideBar.value = false
-                    }
-                },
-                {
-                    label: "Cambio password",
-                    to: "/cambioPassword",
-                    icon: 'lucide:refresh-cw',
-                    onSelect() {
-                        openMobileSideBar.value = false
-                    }
-                },
-                {
-                    label: "Logout",
-                    to: "/login",
-                    icon: 'lucide:log-out',
-                    class: 'text-error',
-                    async onSelect() {
-                        user.clearUser()
-                        openMobileSideBar.value = false
-                    }
-                }
-            ]
-        },
-    ] satisfies NavigationMenuItem[]
-};
 </script>
 
 <style scoped></style>

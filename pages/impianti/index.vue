@@ -5,6 +5,7 @@
       <UButton v-if="user?.categoria !== 'Utente'" to="/impianti/nuovo" label="Nuovo" color="primary" variant="outline"
         icon="ion:add-circle-outline" />
     </div>
+    <USeparator color="info" label="Filtri di ricerca" />
 
     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
       <UInput v-model="filtro" placeholder="Nome o URL" autofocus />
@@ -25,15 +26,18 @@
     </div>
 
     <USeparator v-if="!loading" :label="`Impianti trovati: ${impianti.length}`" color="info" />
-    <div v-if="impianti && impianti.length" class="flex flex-col gap-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-x-2.5">
+    <div v-if="impianti && impianti.length"
+      class="flex flex-col gap-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-x-2.5">
       <UCard v-for="impianto in impianti" :key="impianto.url" variant="soft" :ui="{
         root: 'rounded-md',
-        header: 'p-1.5 sm:px-4 flex items-center justify-between bg-accented text-default rounded-t-sm',
+        header: 'p-1.5 sm:px-4 flex flex-col items-start bg-accented text-default rounded-t-sm',
         body: 'p-1.5 sm:px-4 overflow-hidden grid grid-cols-10',
         footer: 'p-2 sm:px-4'
       }">
         <template #header>
-          <b class="text-md xl:text-lg">{{ impianto.nome }}</b>
+          <UTooltip :text="impianto.nome">
+            <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1">{{ impianto.nome }}</p>
+          </UTooltip>
           <p class="text-xs xl:text-sm">
             <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
             {{ impianto.url }}.remotegate.it
@@ -163,7 +167,7 @@ async function fetchImpianti() {
 
     if (Array.isArray(data)) {
       impianti.value = data;
-      getMobileRouters()
+      user.isSuperAdmin ?? getMobileRouters()
     }
   } catch (error) {
     console.error('Error fetching impianti:', error);

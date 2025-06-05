@@ -1,7 +1,12 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import pool from '@/server/utils/db'
+import { requireAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
+  const user = await requireAdmin(event)
+  const username = user.username
+  const categoria = user.categoria
+
   const url = getRouterParam(event, 'url')
   const body = await readBody(event)
   const add: string[] = body.add || []
@@ -42,7 +47,7 @@ export default defineEventHandler(async (event) => {
   } catch (err) {
     await client.query('ROLLBACK')
     console.error('Errore associazione utenti:', err)
-    throw createError({ statusCode: 500, statusMessage: err instanceof Error ? err.message : String(err) })
+    throw createError({ statusCode: 500, statusMessage: String(err) })
   } finally {
     client.release()
   }

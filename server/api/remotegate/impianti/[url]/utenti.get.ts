@@ -1,9 +1,9 @@
 import { defineEventHandler, getRouterParam, getQuery } from "h3";
 import pool from "@/server/utils/db";
-import { requireSuperAdmin, requireUser } from "~/server/utils/auth";
+import { requireAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  const user = await requireSuperAdmin(event)
+  const user = await requireAdmin(event)
   const username = user.username
   const categoria = user.categoria
 
@@ -33,12 +33,7 @@ export default defineEventHandler(async (event) => {
          AND NOT EXISTS (
            SELECT 1 FROM tbr_utente_impianto t WHERE t.urlimpianto = $1 AND t.username = u.username
          )
-         ${categoria !== "SuperAmministratore"
-          ? "AND u.usernameresponsabile = $2"
-          : ""
-        }
-         ORDER BY u.cognome, u.nome`,
-        categoria !== "SuperAmministratore" ? [url, responsabile] : [url]
+         ORDER BY u.cognome, u.nome`, [url]
       );
     }
 

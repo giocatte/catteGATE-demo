@@ -7,7 +7,7 @@
                 color="info" />
         </div>
 
-        <div class="grid grid-cols-1 xl:grid-cols-2 xl:grid-cols-4 gap-3 not-xl:mb-4">
+        <div class="not-xl:mb-4">
             <UTabs :items="items" color="info" class="max-w-96" v-on:update:model-value="adminToggle = !adminToggle" />
         </div>
 

@@ -5,6 +5,7 @@
       <UButton v-if="user?.categoria !== 'Utente'" to="/utenti/nuovo" label="Nuovo" color="primary" variant="outline"
         icon="ion:add-circle-outline" />
     </div>
+    <USeparator color="info" label="Filtri di ricerca" />
 
     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
       <UInput v-model="search.email" placeholder="Email" autofocus />
@@ -21,7 +22,8 @@
     </div>
 
     <USeparator v-if="!loading" :label="`Utenti trovati: ${utentiFiltrati.length}`" color="info" />
-    <div v-if="utentiFiltrati && utentiFiltrati.length" class="flex flex-col gap-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-x-2.5">
+    <div v-if="utentiFiltrati && utentiFiltrati.length"
+      class="flex flex-col gap-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-x-2.5">
       <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{
         root: 'rounded-md',
         header: 'p-1.5 sm:px-4 flex items-center justify-between bg-accented text-default rounded-t-sm',

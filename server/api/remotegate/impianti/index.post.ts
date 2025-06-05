@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
     cliente,
     stato,
     scadenzaimpianto,
-    username,
+    username
   } = body;
 
   if (!nome || !url || !idmobilerouter) {
@@ -53,7 +53,27 @@ export default defineEventHandler(async (event) => {
       ]
     );
 
+    //recupero usernameresponsabile, per il caso in cui l'inseritore ne abbia uno
+    let usernameresponsabile = '';
+    try {
+      const res = await client.query(
+        `SELECT usernameresponsabile FROM utente WHERE username = $1`,
+        [username]
+      );
+      usernameresponsabile = res.rows[0]?.usernameresponsabile || '';
+    } catch (error) {
+      await client.query("ROLLBACK");
+      console.error("Errore recupero usernameresponsabile:", error);
+    }
+
+
     // Associazione utente-impianto
+    if (usernameresponsabile !== "") {
+      await client.query(
+        `INSERT INTO tbr_utente_impianto (username, urlimpianto) VALUES ($1, $2)`,
+        [usernameresponsabile, url]
+      );
+    }
     await client.query(
       `INSERT INTO tbr_utente_impianto (username, urlimpianto) VALUES ($1, $2)`,
       [username, url]

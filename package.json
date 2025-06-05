@@ -1,5 +1,5 @@
 {
-  "name": "remotegate",
+  "name": "remotegate-nuxt",
   "private": true,
   "type": "module",
   "scripts": {

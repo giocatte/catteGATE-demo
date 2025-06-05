@@ -1,7 +1,7 @@
 <!-- pages/mobilerouter/dispositivi/[maclaninterna].vue -->
 <template>
     <div class="contenitore_main">
-        <NuxtLink to="/mobilerouter/dispositivi" class="text-lg text-gray-200 hover:text-gray-400 flex items-center">
+        <NuxtLink to="/mobilerouter/dispositivi" class="backLink">
             <Icon name="ion:arrow-back" />
             Torna alla lista dispositivi
         </NuxtLink>
@@ -14,6 +14,9 @@
             <div v-if="pending">Caricamento...</div>
             <div v-else>
                 <form @submit.prevent="salvaModifiche" class="flex flex-col gap-y-3 justify-center">
+                    <UFormField label="LAN MAC">
+                        <UInput type="text" v-model="form.maclaninterna" disabled class="w-full" />
+                    </UFormField>
                     <UFormField label="Seriale">
                         <UInput type="text" v-model="form.seriale" class="w-full" />
                     </UFormField>
@@ -21,15 +24,12 @@
                         <USelect type="text" v-model="form.modello" :items="modelli" class="w-full" />
                     </UFormField>
                     <UFormField label="Stato">
-                        <USelect v-model="form.stato" class="w-full" />
+                        <USelect v-model="form.stato" :items="stati" class="w-full" />
                     </UFormField>
-                    <UFormField label="Sito">
-                        <USelect v-model="form.sito" class="w-full" />
+                    <UFormField label="Sito assegnato">
+                        <USelect v-model="form.sito" :items="siti" class="w-full" />
                     </UFormField>
-                    <UFormField label="Mac lan interna">
-                        <UInput type="text" v-model="form.maclaninterna" disabled class="w-full" />
-                    </UFormField>
-                    <UFormField label="Mac lan esterna">
+                    <!-- <UFormField label="Mac lan esterna">
                         <UInput type="text" v-model="form.maclanesterna" disabled class="w-full" />
                     </UFormField>
                     <UFormField label="Mac wireless lan">
@@ -40,8 +40,8 @@
                     </UFormField>
                     <UFormField label="Numero sim">
                         <UInput type="text" v-model="form.numerosim" disabled class="w-full" />
-                    </UFormField>
-                    <UFormField label="Data spedizione">
+                    </UFormField> -->
+                    <!-- <UFormField label="Data spedizione"> -->
                         <!-- <UPopover>
                             <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
                                 {{ modelValue ? df.format(new Date(modelValue)) : 'Scadenza impianto' }}
@@ -51,8 +51,8 @@
                                 <UCalendar v-model="modelValue" class="p-2" />
                             </template>
 </UPopover> -->
-                    </UFormField>
-                    <UFormField label="DDT spedizione">
+                    <!-- </UFormField> -->
+                    <!-- <UFormField label="DDT spedizione">
                         <UInput type="text" v-model="form.ddtspedizione" class="w-full" />
                     </UFormField>
                     <UFormField label="Range DHCP">
@@ -60,7 +60,7 @@
                     </UFormField>
                     <UFormField label="DNS Dinamico">
                         <UInput type="text" v-model="form.url_dyndns" class="w-full" />
-                    </UFormField>
+                    </UFormField> -->
                     <div class="flex flex-row gap-x-5">
                         <UFormField label="Client VPN" class="inline-flex gap-x-3 items-center">
                             <UCheckbox v-model="form.client_vpn" class="w-full" />
@@ -69,7 +69,7 @@
                             <UCheckbox v-model="form.server_vpn" class="w-full" />
                         </UFormField>
                     </div>
-                    <UFormField label="Password Root">
+                    <!-- <UFormField label="Password Root">
                         <UInput v-model="form.root_password" placeholder="Password" size="lg"
                             :type="showPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
                             <template #trailing>
@@ -80,7 +80,7 @@
                                     @click="showPassword = !showPassword" />
                             </template>
                         </UInput>
-                    </UFormField>
+                    </UFormField> -->
                     <UFormField label="Note">
                         <UTextarea :rows="5" autoresize v-model="form.note" class="w-full" />
                     </UFormField>
@@ -108,6 +108,8 @@ const mac = route.params.maclaninterna as string
 const showPassword = ref(false)
 
 const modelli = ref(<string[]>[])
+const stati = ref(<string[]>[])
+const siti = ref(<string[]>[])
 
 const { data: dispositivo, pending, error } = await useAsyncData(() =>
     $fetch<{
@@ -132,10 +134,6 @@ const { data: dispositivo, pending, error } = await useAsyncData(() =>
     }>(`/api/mobilerouter/dispositivi/${mac}`)
 )
 
-const data = await $fetch<{ modello: string[] }>('/api/mobilerouter/dispositivi/autocomplete')
-console.log("data:", data)
-modelli.value = data.modello || []
-
 const form = reactive({
     maclaninterna: dispositivo.value?.maclaninterna || '',
     maclanesterna: dispositivo.value?.maclanesterna || '',
@@ -156,6 +154,12 @@ const form = reactive({
     sito: dispositivo.value?.sito || '',
     modello: dispositivo.value?.modello || ''
 })
+
+const data = await $fetch<{ stato: string[], sito: string[], modello: string[] }>('/api/mobilerouter/dispositivi/autocomplete')
+console.log("data:", data)
+modelli.value = data.modello || []
+stati.value = data.stato || []
+siti.value = data.sito || []
 
 const df = new DateFormatter('it-IT', {
     dateStyle: 'medium'
@@ -186,17 +190,4 @@ async function salvaModifiche() {
         form.root_password = ''
     }
 }
-
-// onMounted(async () => {
-//     loading.value = true
-//     try {
-//         const data = await $fetch(`/api/mobilerouter/dispositivi/${mac}`)
-//         dispositivo.value = data
-//         form.value = data
-//     } catch (e) {
-//         console.error('Errore caricamento dati:', e)
-//     } finally {
-//         loading.value = false
-//     }
-// })
 </script>

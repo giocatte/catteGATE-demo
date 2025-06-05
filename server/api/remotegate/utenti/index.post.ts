@@ -46,8 +46,8 @@ export default defineEventHandler(async (event) => {
     console.error("Errore inserimento utente:", err);
     throw createError({
       statusCode: 500,
-      statusMessage: "Errore inserimento utente",
-      message: err instanceof Error ? err.message : "Errore sconosciuto",
+      statusMessage: `Errore inserimento utente: ${err instanceof Error ? err.message.includes('duplicate key') ? `Utente gia' presente con la stessa email!` : `${err}` : `${err}`}`,
+      message: err instanceof Error ? err.message : String(err) || "Errore sconosciuto",
     });
   }
 });

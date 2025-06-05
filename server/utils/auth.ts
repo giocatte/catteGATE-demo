@@ -32,11 +32,19 @@ export async function requireUser(event: H3Event) {
   return user;
 }
 
+// Richiede che l'utente sia Amministratore
+export async function requireAdmin(event: H3Event) {
+  const user = await requireUser(event);
+  if (user.categoria !== 'Amministratore') {
+    throw createError({ statusCode: 403, message: 'Accesso/Intervento riservato agli Amministratori.' });
+  }
+  return user;
+}
 // Richiede che l'utente sia SuperAmministratore
 export async function requireSuperAdmin(event: H3Event) {
   const user = await requireUser(event);
   if (user.categoria !== 'SuperAmministratore') {
-    throw createError({ statusCode: 403, message: 'Accesso riservato ai SuperAmministratori' });
+    throw createError({ statusCode: 403, message: 'Accesso/Intervento riservato ai SuperAmministratori.' });
   }
   return user;
 }

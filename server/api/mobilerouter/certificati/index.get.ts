@@ -1,4 +1,4 @@
-// api/mobilerouter/dispositivi/[maclaninterna].get.ts
+// api/mobilerouter/certificati/index.get.ts
 import { defineEventHandler, getRouterParam } from 'h3'
 import dbMR from '@/server/utils/dbMR'
 import { requireSuperAdmin } from '~/server/utils/auth'

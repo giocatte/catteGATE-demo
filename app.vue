@@ -6,7 +6,7 @@
   </NuxtLayout>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 //abilitare per buttare l'utente fuori dalla sessione anche se sta ancora navigando
 // onMounted(() => {
 // logoutOutUser

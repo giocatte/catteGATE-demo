@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   const categoria = user.categoria
 
   const mac = getRouterParam(event, 'maclaninterna') as string
-
+  console.log("got mac:", mac)
   if (!mac) {
     throw createError({ statusCode: 400, message: 'MAC mancante' })
   }
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
     if (result.rowCount === 0) {
       throw createError({ statusCode: 404, message: 'Dispositivo non trovato' })
     }
-
+    console.log("result getDispositivo:", result.rows[0])
     return result.rows[0]
   } catch (err) {
     console.error('Errore fetch mobilerouter:', err)

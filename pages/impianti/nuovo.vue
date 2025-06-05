@@ -52,8 +52,13 @@
                         class="w-full" />
                 </UFormField>
                 <UFormField label="Tipo impianto">
-                    <UInputMenu v-model="nuovo.tipoimpianto" create-item :items="tipoItems" class="w-full"
-                        @create="createTipo" />
+                    <UInputMenu v-model="nuovo.tipoimpianto" create-item :items="tipoItems" @create="createTipo"
+                        class="w-full" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                        <template #leading>
+                            <UButton v-if="nuovo.tipoimpianto" variant="ghost" icon="lucide:x"
+                                @click="nuovo.tipoimpianto = ''" />
+                        </template>
+                    </UInputMenu>
                 </UFormField>
                 <UFormField label="Commessa">
                     <!-- <UInputMenu v-model="nuovo.commessa" create-item :items="commessaItems" class="w-full"
@@ -62,11 +67,19 @@
                 </UFormField>
                 <UFormField label="Cliente">
                     <UInputMenu v-model="nuovo.cliente" create-item :items="clienteItems" class="w-full"
-                        @create="createCliente" />
+                        @create="createCliente" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                        <template #leading>
+                            <UButton v-if="nuovo.cliente" variant="ghost" icon="lucide:x" @click="nuovo.cliente = ''" />
+                        </template>
+                    </UInputMenu>
                 </UFormField>
                 <UFormField label="Stato">
                     <UInputMenu v-model="nuovo.stato" create-item :items="statoItems" class="w-full"
-                        @create="createStato" />
+                        @create="createStato" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                        <template #leading>
+                            <UButton v-if="nuovo.stato" variant="ghost" icon="lucide:x" @click="nuovo.stato = ''" />
+                        </template>
+                    </UInputMenu>
                 </UFormField>
 
                 <UFormField label="Scadenza impianto">
@@ -97,8 +110,8 @@ import { DateFormatter, getLocalTimeZone, now } from '@internationalized/date'
 const df = new DateFormatter('it-IT', {
     dateStyle: 'medium'
 })
-// Inizializza la data con quella odierna
-const modelValue = shallowRef(now(getLocalTimeZone()))
+
+const modelValue = shallowRef() //shallowRef(now(getLocalTimeZone()))  // Inizializza la data con quella odierna
 
 // Associa la data selezionata a nuovo.scadenzaimpianto
 watch(modelValue, (newDate) => {
@@ -168,10 +181,10 @@ const getMobileRouter = (async () => {
         if (!error.value && data.value?.routers) {
             availableRouters.value = data.value.routers
         } else {
-            console.warn('Errore generazione MAC:', error.value)
+            console.warn('Errore recupero MAC:', error.value)
             toast.add({
                 title: 'Attenzione',
-                description: `Generazione MAC fallita: ${error.value?.message}`,
+                description: `Recupero MAC fallito, ricaricare la pagina: ${error.value?.message}`,
                 color: 'warning',
                 icon: 'ion:warning-outline'
             })

@@ -1,14 +1,13 @@
 <template>
     <div class="contenitore_main">
-        <NuxtLink v-if="utente?.username !== user.username" to="/utenti"
-            class="text-lg text-gray-200 hover:text-gray-400 flex items-center">
+        <NuxtLink v-if="utente?.username !== user.username" to="/utenti" class="backLink">
             <Icon name="ion:arrow-back" />
             Torna alla lista utenti
         </NuxtLink>
         <div class="flex flex-row justify-between">
             <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Modifica Utente</h1>
-            <UButton v-if="user.isSuperAdmin && utente" icon="ion:ios-trash-outline" label="Elimina Utente" color="error" variant="outline"
-                class="p-2" @click="eliminaUtente(utente?.username)" />
+            <UButton v-if="user.isSuperAdmin && utente" icon="ion:ios-trash-outline" label="Elimina Utente"
+                color="error" variant="outline" class="p-2" @click="eliminaUtente(utente?.username)" />
         </div>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
@@ -17,7 +16,8 @@
                     class="flex flex-col lg:grid lg:grid-cols-2 gap-3 lg:items-center">
                     <UFormField required label="Email">
                         <UInput required v-model="form.email" type="email" placeholder="Email" class="w-full"
-                            :disabled="!user.isSuperAdmin" />
+                            disabled />
+                        <!-- :disabled="!user.isSuperAdmin" /> -->
                     </UFormField>
                     <!-- <UFormField v-if="user.isSuperAdmin" label="Username">
                     <UInput v-model="form.username" placeholder="Username" class="w-full" />
@@ -33,11 +33,11 @@
                             class="w-full" />
                     </UFormField>
                     <UFormField label="Società">
-                        <UInputMenu v-if="user.isSuperAdmin" v-model="form.societa" create-item :items="societaItems" class="w-full"
-                            @create="createSocieta" />
-                            <UInput v-else v-model="form.societa" class="w-full" />
+                        <UInputMenu v-if="user.isSuperAdmin" v-model="form.societa" create-item :items="societaItems"
+                            class="w-full" @create="createSocieta" />
+                        <UInput v-else v-model="form.societa" class="w-full" />
                     </UFormField>
-                    <UFormField label="Password" v-if="user.isAdmin">
+                    <UFormField label="Password" v-if="user.isSuperAdmin && user.username != username">
                         <UInput v-model="form.nuovaPassword" placeholder="Password" size="lg"
                             :type="showPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
                             <template #trailing>

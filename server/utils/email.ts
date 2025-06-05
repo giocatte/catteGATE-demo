@@ -20,9 +20,9 @@ export async function sendResetPasswordEmail(to: string, link: string) {
     await transporter.sendMail({
         from: '"RemoteGate" <noreply@remotegate.it>',
         to,
-        subject: 'Reset password',
+        subject: 'Recupero password',
         html: `
-      <p>Hai richiesto il reset della password.</p>
+      <p>Hai richiesto il recupero della password.</p>
       <p>Clicca sul link per continuare: <a href="${link}">${link}</a></p>
       <p>Il link è valido per 1 ora.</p>
     `,

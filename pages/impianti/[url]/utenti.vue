@@ -155,7 +155,7 @@ async function aggiornaAssociazioni(username: string, associare: boolean) {
       }
     }
   } else {
-    toast.add({ title: 'Operazione fallita', description: `Errore nell'operazione di ${associare ? 'associazione' : 'dissociazione'}: utente: ${error.value?.message}`, color: 'error' })
+    toast.add({ title: 'Operazione fallita', description: `Errore nell'operazione di ${associare ? 'associazione' : 'dissociazione'} utente: ${error.value?.message}`, color: 'error' })
   }
 }
 </script>

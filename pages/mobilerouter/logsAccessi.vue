@@ -7,7 +7,7 @@
                 color="info" />
         </div>
 
-        <div class="grid grid-cols-1 xl:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-3">
             <USelectMenu v-model="selectedSito" :items="autocomplete.sito" label-key="schema_name"
                 value-key="schema_name" placeholder="Seleziona sito"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
@@ -24,7 +24,8 @@
             loading-animation="carousel" :ui="{ tr: 'blur-xs' }">
         </UTable>
         <UTable v-else-if="logAccessi.length" sticky ref="table" class="max-h-[55svh] xl:max-h-3/4" :data="logAccessi"
-            :columns="logColumns" v-model:global-filter="globalFilter" v-model:column-filters="columnFilters">
+            :columns="logColumns" v-model:global-filter="globalFilter" v-model:column-filters="columnFilters"
+            :ui="{ td: 'px-1.5 py-2.5' }">
         </UTable>
 
         <div class="not-xl:mt-4 xl:mb-6 flex flex-row items-center justify-center gap-5">
@@ -33,8 +34,8 @@
             <div>
                 <UBadge color="secondary" variant="outline" class="flex flex-col xl:flex-row">
                     <span class="text-xs text-center">Righe/Pagina</span>
-                    <UInputNumber v-model="pageSize" :min="10" :max="total"
-                        orientation="vertical" color="secondary" variant="soft" class="max-w-16" />
+                    <UInputNumber v-model="pageSize" :min="10" :max="total" orientation="vertical" color="secondary"
+                        variant="soft" class="max-w-16" />
                 </UBadge>
             </div>
         </div>
@@ -103,7 +104,6 @@ async function fetchLogs() {
 
 const caricamentoItems = computed(() => Array.from({ length: pageSize.value }, () => Items.value))
 const Items = ref({
-    Id: 9999,
     Username: 'username',
     Esito: 'true',
     Ip: '192.168.1.1, 172.16.16.1',
@@ -111,14 +111,35 @@ const Items = ref({
     Username_ok: 'true',
     Password_ok: 'true',
     Bloccato: 'false',
-    Jsessionid: '704FD31C476698A97E3A863F3ACCA66F',
     Dataora: '2025-12-25T09:30:00.000Z'
 })
 
 const logColumns: TableColumn<unknown>[] = [
+    // {
+    //     header: 'Id',
+    //     accessorKey: 'id'
+    // },
     {
-        header: 'Id',
-        accessorKey: 'id'
+        header: ({ column }) => {
+            const isSorted = column.getIsSorted()
+
+            return h(UButton, {
+                color: 'neutral',
+                variant: 'ghost',
+                label: 'Data Accesso',
+                icon: isSorted
+                    ? isSorted === 'asc'
+                        ? 'i-lucide-arrow-up-narrow-wide'
+                        : 'i-lucide-arrow-down-wide-narrow'
+                    : 'i-lucide-arrow-up-down',
+                class: '-mx-2.5',
+                onClick: () => column.toggleSorting(column.getIsSorted() === 'asc')
+            })
+        },
+        accessorKey: 'dataora',
+        cell: ({ row }) => {
+            return new Date(row.getValue('dataora')).toLocaleString('it-IT')
+        }
     },
     {
         header: 'Username',
@@ -148,20 +169,34 @@ const logColumns: TableColumn<unknown>[] = [
     },
     {
         header: 'User Agent',
-        accessorKey: 'useragent'
+        accessorKey: 'useragent',
+        cell: ({ row }) =>
+            h(resolveComponent('UTooltip'), {
+                text: row.getValue('useragent'),
+                content: { side: 'top' }
+            }, {
+                default: () =>
+                    h('div', {
+                        class: 'max-w-[250px] truncate'
+                    }, row.getValue('useragent'))
+            })
     },
     {
         header: 'Username OK',
         accessorKey: 'username_ok',
         cell: ({ row }) => {
+            const value = String(row.getValue('username_ok'))
+            if (value !== 'true' && value !== 'false') {
+                return null
+            }
             const color = {
                 true: 'success' as const,
                 false: 'error' as const,
-            }[String(row.getValue('username_ok')) as 'true' | 'false']
+            }[value as 'true' | 'false']
             const icon = {
                 true: 'lucide:check' as const,
                 false: 'lucide:x' as const,
-            }[String(row.getValue('username_ok')) as 'true' | 'false']
+            }[value as 'true' | 'false']
 
             return h(UBadge, { icon, variant: 'subtle', color }, () =>
                 row.getValue('username_ok')
@@ -172,14 +207,18 @@ const logColumns: TableColumn<unknown>[] = [
         header: 'Password OK',
         accessorKey: 'password_ok',
         cell: ({ row }) => {
+            const value = String(row.getValue('password_ok'))
+            if (value !== 'true' && value !== 'false') {
+                return null
+            }
             const color = {
                 true: 'success' as const,
                 false: 'error' as const,
-            }[String(row.getValue('password_ok')) as 'true' | 'false']
+            }[value as 'true' | 'false']
             const icon = {
                 true: 'lucide:check' as const,
                 false: 'lucide:x' as const,
-            }[String(row.getValue('password_ok')) as 'true' | 'false']
+            }[value as 'true' | 'false']
 
             return h(UBadge, { icon, variant: 'subtle', color }, () =>
                 row.getValue('password_ok')
@@ -190,45 +229,27 @@ const logColumns: TableColumn<unknown>[] = [
         header: 'Bloccato',
         accessorKey: 'bloccato',
         cell: ({ row }) => {
+            const value = String(row.getValue('bloccato'))
+            if (value !== 'true' && value !== 'false') {
+                return null
+            }
             const color = {
                 true: 'error' as const,
                 false: 'success' as const,
-            }[String(row.getValue('bloccato')) as 'true' | 'false']
+            }[value as 'true' | 'false']
             const icon = {
                 true: 'lucide:check' as const,
                 false: 'lucide:x' as const,
-            }[String(row.getValue('bloccato')) as 'true' | 'false']
+            }[value as 'true' | 'false']
 
             return h(UBadge, { icon, variant: 'subtle', color }, () =>
                 row.getValue('bloccato')
             )
         }
     },
-    {
-        header: 'Id Sessione',
-        accessorKey: 'jsessionid'
-    },
-    {
-        header: ({ column }) => {
-            const isSorted = column.getIsSorted()
-
-            return h(UButton, {
-                color: 'neutral',
-                variant: 'ghost',
-                label: 'Data Accesso',
-                icon: isSorted
-                    ? isSorted === 'asc'
-                        ? 'i-lucide-arrow-up-narrow-wide'
-                        : 'i-lucide-arrow-down-wide-narrow'
-                    : 'i-lucide-arrow-up-down',
-                class: '-mx-2.5',
-                onClick: () => column.toggleSorting(column.getIsSorted() === 'asc')
-            })
-        },
-        accessorKey: 'dataora',
-        cell: ({ row }) => {
-            return new Date(row.getValue('dataora')).toLocaleString('it-IT')
-        }
-    }
+    // {
+    //     header: 'Id Sessione',
+    //     accessorKey: 'jsessionid'
+    // },
 ]
 </script>

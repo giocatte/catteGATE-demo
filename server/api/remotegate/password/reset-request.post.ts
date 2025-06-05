@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
     const body = await readBody(event)
     const parsed = schema.safeParse(body)
     if (!parsed.success) {
-        throw createError({ statusCode: 400, message: 'Email non valida' })
+        throw createError({ statusCode: 400, statusMessage: 'Email non valida', message: 'Email non valida' })
     }
 
     const { email } = parsed.data

@@ -18,9 +18,11 @@ export default defineEventHandler(async (event) => {
             const { rows } = await client.query(
                 `SELECT DISTINCT ${field} FROM public.mobilerouter WHERE ${field} IS NOT NULL`
             )
-            result[field] = rows.map((r) => r[field])
+            result[field] = rows
+                .map((r) => r[field])
+                .filter((v) => typeof v === 'string' && v.trim() !== '');
         }
-
+        console.log("autocomplete dispositivi:", result)
         return result
     } catch (err) {
         console.error('Errore autocomplete DB:', err)

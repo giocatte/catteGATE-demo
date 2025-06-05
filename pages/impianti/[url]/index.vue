@@ -1,6 +1,6 @@
 <template>
     <div class="contenitore_main">
-        <NuxtLink to="/impianti" class="text-lg text-gray-200 hover:text-gray-400 flex items-center">
+        <NuxtLink to="/impianti" class="backLink">
             <Icon name="ion:arrow-back" />
             Torna alla lista impianti
         </NuxtLink>
@@ -17,15 +17,13 @@
                     <UFormField required label="Nome impianto">
                         <UInput required v-model="form.nome" placeholder="Nome impianto" class="w-full" />
                     </UFormField>
-                <UFormField required label="URL impianto">
-                    <div class="flex flex-row">
-                        <UInput required v-model="form.url" placeholder="URL impianto" class="w-full justify-end">
+                    <UFormField label="URL impianto">
+                        <UInput disabled v-model="form.url" placeholder="URL impianto" class="w-full cursor-not-allowed">
                             <template #leading>
                                 <p v-if="form.url">{{ form.url }}.remotegate.it</p>
                             </template>
                         </UInput>
-                    </div>
-                </UFormField>
+                    </UFormField>
                     <UFormField label="Dettaglio URL">
                         <UInput v-model="form.percorsoiniziale" placeholder="Dettaglio URL" class="w-full" />
                     </UFormField>
@@ -133,7 +131,7 @@ const { data: impianto, pending, error } = await useAsyncData(() =>
     }>(`/api/remotegate/impianti/${url}`)
 
 )
-onMounted(() => getAutocompleteFields)
+onMounted(() => getAutocompleteFields())
 
 const form = reactive({
     nome: impianto.value?.nome || '',
