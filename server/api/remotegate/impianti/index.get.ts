@@ -62,7 +62,7 @@ export default defineEventHandler(async (event) => {
     idx++;
 
     //Esclusione vista Impianti scaduti per gli Utenti non Amministratori
-    conditions.push(`(impianto.scadenzaimpianto IS NULL OR impianto.scadenzaimpianto > CURRENT_DATE)`);
+    conditions.push(`(impianto.scadenzaimpianto IS NOT NULL AND impianto.scadenzaimpianto > CURRENT_DATE)`); //impianto.scadenzaimpianto IS NULL OR 
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";

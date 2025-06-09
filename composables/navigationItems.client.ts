@@ -101,24 +101,24 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         description: 'Lista certificati firmati',
                         icon: 'lucide:signature',
                     },
-                    {
-                        label: 'Utenti',
-                        icon: 'lucide:users',
-                        children: [
-                            {
-                                label: 'Lista Utenti',
-                                to: "/mobilerouter/utenti",
-                                description: 'Visualizza la lista dei dispositivi',
-                                icon: 'lucide:list'
-                            },
-                            {
-                                label: 'Nuovo',
-                                to: "/mobilerouter/utenti/nuovo",
-                                description: 'Crea un nuovo utente',
-                                icon: 'lucide:plus'
-                            }
-                        ]
-                    }
+                    // {
+                    //     label: 'Utenti',
+                    //     icon: 'lucide:users',
+                    //     children: [
+                    //         {
+                    //             label: 'Lista Utenti',
+                    //             to: "/mobilerouter/utenti",
+                    //             description: 'Visualizza la lista dei dispositivi',
+                    //             icon: 'lucide:list'
+                    //         },
+                    //         {
+                    //             label: 'Nuovo',
+                    //             to: "/mobilerouter/utenti/nuovo",
+                    //             description: 'Crea un nuovo utente',
+                    //             icon: 'lucide:plus'
+                    //         }
+                    //     ]
+                    // }
                 ]
             }
         ] satisfies NavigationMenuItem[]
@@ -148,6 +148,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 label: user.username,
                 icon: 'lucide:user',
                 class: 'font-bold',
+                defaultOpen: true,
                 children: [
                     {
                         label: "Profilo",
@@ -189,6 +190,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
             {
                 label: "Account - " + user.username,
                 icon: 'lucide:user',
+                defaultOpen: true,
                 children: [
                     {
                         label: "Profilo",

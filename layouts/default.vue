@@ -1,9 +1,9 @@
 <template>
     <UContainer class="w-full overflow-hidden"
-        :class="!pathsToExclude.includes(useRoute().path) ? 'xl:max-w-[80vw] xl:fixed xl:top-0 xl:right-0' : ''">
+        :class="!pathsToExclude.includes(useRoute().path) ? 'xl:max-w-[83vw] xl:fixed xl:top-0 xl:right-0' : ''">
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full py-1.5 z-20">
             <div v-if="user.isAuthenticated">
-                <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[20vw]" />
+                <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" />
                 <nav class="w-full grid grid-cols-3 items-center justify-items-center">
                     <p class="w-full text-lg font-bold">
                         {{ route.path.includes('mobilerouter') ? 'Mobile Router Manager' : 'Remotegate' }}

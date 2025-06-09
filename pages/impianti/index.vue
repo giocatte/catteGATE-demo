@@ -167,7 +167,7 @@ async function fetchImpianti() {
 
     if (Array.isArray(data)) {
       impianti.value = data;
-      user.isSuperAdmin ?? getMobileRouters()
+      user.isSuperAdmin ? getMobileRouters() : null
     }
   } catch (error) {
     console.error('Error fetching impianti:', error);
@@ -197,14 +197,6 @@ async function fetchAutocomplete() {
 
 
 async function getMobileRouters() {
-  // return impianti.value.map((impianto: Impianto) => {
-  //   if (!impianto.router) {
-  //     impianto.router = {};
-  //   }
-  //   impianto.router.maclaninterna = 'test'
-  //   impianto.router.seriale = 'seriamente test'
-  // })
-
   return impianti.value.map(async (impianto: Impianto) => {
     if (!impianto.router) {
       impianto.router = {};

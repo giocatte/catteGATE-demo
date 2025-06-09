@@ -3,6 +3,7 @@ import pool from "@/server/utils/db";
 import bcrypt from "bcryptjs";
 
 const MAX_TENTATIVI = 5;
+const config = useRuntimeConfig()
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -65,7 +66,7 @@ export default defineEventHandler(async (event) => {
         httpOnly: true,
         path: "/",
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        secure: config.NODE_ENV === "production",
         maxAge: 60 * 60 // 1 ora
       }
     );

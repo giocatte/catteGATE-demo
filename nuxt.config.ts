@@ -71,7 +71,19 @@ export default defineNuxtConfig({
     SMTP_Host: process.env.SMTP_HOST,
     SMTP_Port: process.env.SMTP_PORT,
     SMTP_User: process.env.SMTP_USER,
+    DATABASE_URL: process.env.DATABASE_URL,
+    DATABASE_MR_URL: process.env.DATABASE_MR_URL,
+    PUBLIC_BASE_URL: process.env.PUBLIC_BASE_URL,
+    NODE_ENV: process.env.NODE_ENV,
+    
     public: {
+      SMTP_Host: process.env.SMTP_HOST,
+      SMTP_Port: process.env.SMTP_PORT,
+      SMTP_User: process.env.SMTP_USER,
+      DATABASE_URL: process.env.DATABASE_URL,
+      DATABASE_MR_URL: process.env.DATABASE_MR_URL,
+      PUBLIC_BASE_URL: process.env.PUBLIC_BASE_URL,
+      NODE_ENV: process.env.NODE_ENV
     }
   },
 });

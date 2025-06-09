@@ -35,7 +35,7 @@ export async function requireUser(event: H3Event) {
 // Richiede che l'utente sia Amministratore
 export async function requireAdmin(event: H3Event) {
   const user = await requireUser(event);
-  if (user.categoria !== 'Amministratore') {
+  if (user.categoria == 'Utente') {
     throw createError({ statusCode: 403, message: 'Accesso/Intervento riservato agli Amministratori.' });
   }
   return user;

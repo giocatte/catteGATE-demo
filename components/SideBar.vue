@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-row items-start justify-start">
-        <div id="SideBar" class="relative bg-default w-full h-full animate__animated pt-[52px] px-2.5"
+        <div id="SideBar" class="relative bg-default w-full h-full pt-[52px] px-2.5"
             :class="sideBarOpen ? 'animate__slideInLeft' : 'animate__slideOutLeft'">
 
             <ClientOnly v-if="!colorMode?.forced">
@@ -11,16 +11,18 @@
                     <div class="size-8" />
                 </template>
             </ClientOnly>
-            <USeparator color="primary" size="md"  />
+            <USeparator color="primary" size="md" />
             <UNavigationMenu :items="items" orientation="vertical" highlight highlight-color="primary">
                 <template #separator>
                     <USeparator color="info" class="m-2.5" />
                 </template>
             </UNavigationMenu>
         </div>
-        <UButton variant="ghost" :icon="sideBarOpen ? 'lucide:panel-left-close' : 'lucide:panel-left-open'" size="xl"
+        <!-- <UButton variant="ghost" :icon="sideBarOpen ? 'lucide:panel-left-close' : 'lucide:panel-left-open'" size="xl"
             :color="sideBarOpen ? 'neutral' : 'success'" class="mt-2 cursor-pointer sideBarController"
-            :class="sideBarOpen ? 'absolute left-0 right' : 'left'" @click="sideBarOpen = !sideBarOpen" />
+            :class="sideBarOpen ? 'absolute left-0 right' : 'left'" @click="sideBarOpen = !sideBarOpen" /> -->
+        <UButton variant="ghost" icon="lucide:log-out" size="xl" color="neutral" class="absolute right-2 mt-2 cursor-pointer"
+            @click="user.clearUser()" />
     </div>
 </template>
 
@@ -29,6 +31,8 @@ import 'animate.css'
 // import { getNavigationItems_Manual } from '~/server/utils/navigation'
 import { getNavigationItems } from '~/composables/navigationItems.client'
 import { ref, computed } from 'vue'
+
+const user = useUserStore()
 
 const colorMode = useColorMode()
 

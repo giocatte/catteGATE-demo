@@ -1,7 +1,8 @@
 import pg from "pg";
 
+const config = useRuntimeConfig()
 const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: config.DATABASE_URL,
 });
 
 export default pool;

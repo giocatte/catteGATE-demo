@@ -57,47 +57,6 @@ const macDisponibile = ref(false)
 const salvataggio = ref(false)
 const loading = ref(true)
 
-
-// onMounted(async () => {
-//     loading.value = true
-//     try {
-//         const { data } = await useFetch<{
-//             macDisponibile: string | null
-//             modelli: string[]
-//             stati: string[]
-//             siti: string[]
-//         }>('/api/mobilerouter/dispositivi/nuovo')
-//         if (data.value) {
-//             nuovo.mac = data.value.macDisponibile ?? ''
-//             macDisponibile.value = !!data.value.macDisponibile
-//             modelliDisponibili.value = data.value.modelli
-//             sitiDisponibili.value = data.value.siti
-//             statiDisponibili.value = data.value.stati
-//         }
-//     } catch (e) {
-//         console.error('Errore caricamento nuovo dispositivo:', e)
-//     } finally {
-//         loading.value = false
-//     }
-// })
-
-// async function inserisciNuovoDispositivo() {
-//     salvataggio.value = true
-//     try {
-//         await $fetch('/api/mobilerouter/dispositivi/nuovo', {
-//             method: 'POST' as any,
-//             body: nuovo
-//         })
-//         toast.add({ title: 'Dispositivo creato con successo', color: 'success' })
-//         router.push('/mobilerouter/dispositivi')
-//     } catch (e: any) {
-//         toast.add({ title: 'Errore creazione dispositivo', description: e?.data?.message || 'Errore generico', color: 'error' })
-//     } finally {
-//         salvataggio.value = false
-//     }
-// }
-
-
 onMounted(async () => {
     try {
         const { data, error } = await useFetch<{
