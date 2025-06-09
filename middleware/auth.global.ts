@@ -1,27 +1,41 @@
-import { getUserFromPiniaSession } from '~/server/utils/auth'
-export default defineNuxtRouteMiddleware(async (to) => {
-  // Non applicare il middleware su /login o /passwordReset ecc.
-  const publicPages = ["/login", "/passwordReset"];
-  if (publicPages.includes(to.path)) return;
+import { getCookie } from 'h3'
 
-  const user = useUserStore();
-  user.loadFromStorage();
+export default defineNuxtRouteMiddleware(async (to) => {
+  const publicPages = ['/login', '/passwordReset']
+  if (publicPages.includes(to.path)) return
+
+  const user = useUserStore()
+  await nextTick()
+  user.loadFromStorage()
 
   if (import.meta.client) {
     if (!user.isAuthenticated) {
-      console.log("Utente non autenticato, reindirizzando a /login");
-      return navigateTo("/login");
-    }
-  } else if (import.meta.server) {
-    const event = useRequestEvent();
-    if (event) {
-      const cookieUser = await getUserFromPiniaSession(event);
-      if (cookieUser && cookieUser.username) {
-        event.context.auth = {
-          username: cookieUser.username,
-          categoria: cookieUser.categoria,
-        };
-      } else user.clearUser()
+      console.log('Utente non autenticato, reindirizzando a /login')
+      return navigateTo('/login')
     }
   }
-});
+
+  if (import.meta.server) {
+    const event = useRequestEvent()
+    if (!event) return
+
+    const token = getCookie(event, 'user')
+    const config = useRuntimeConfig()
+    const JWT_SECRET = config.JWT_SECRET || 'un-segreto-super-sicuro'
+
+    // IMPORTA SOLO LATO SERVER
+    const { verifyUser } = await import('~/server/utils/jwt')
+
+    const decoded = token ? verifyUser(token, JWT_SECRET) : null
+
+    if (decoded && decoded.username) {
+      event.context.auth = {
+        id: decoded.id,
+        username: decoded.username,
+        categoria: decoded.categoria,
+      }
+    } else {
+      user.clearUser()
+    }
+  }
+})

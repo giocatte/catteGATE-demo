@@ -3,6 +3,7 @@ import pool from "@/server/utils/db";
 import poolMR from "@/server/utils/dbMR";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "crypto"; // genera un sessionId
+import { signUser } from "@/server/utils/jwt";
 
 const MAX_TENTATIVI = 5;
 const config = useRuntimeConfig();
@@ -81,10 +82,13 @@ export default defineEventHandler(async (event) => {
       maxAge: 60 * 60,
     });
 
-    setCookie(event, "user", JSON.stringify({
+    const token = signUser({
+      id: sessionId,
       username: utente.username,
       categoria: utente.categoria,
-    }), {
+    }, config.JWT_SECRET);
+
+    setCookie(event, "user", token, {
       httpOnly: true,
       path: "/",
       sameSite: "lax",

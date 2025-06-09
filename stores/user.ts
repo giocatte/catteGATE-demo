@@ -31,14 +31,6 @@ export const useUserStore = defineStore("user", {
         const expiresInSec = 60 * 60; // 1 ora
         const expiresAt = Date.now() + expiresInSec * 1000;
 
-        this.token = this.token || ""; // se necessario
-        localStorage.setItem("user", JSON.stringify({
-          username: this.username,
-          categoria: this.categoria,
-          token: this.token,
-          expiresAt,
-        }));
-
         const cookieValue = encodeURIComponent(JSON.stringify({
           username: this.username,
           categoria: this.categoria,
@@ -51,7 +43,6 @@ export const useUserStore = defineStore("user", {
 
     loadFromStorage() {
       if (typeof window !== "undefined") {
-        const data = localStorage.getItem("user");
         const cookie = document.cookie
           .split("; ")
           .find(row => row.startsWith("user="));
@@ -59,28 +50,17 @@ export const useUserStore = defineStore("user", {
         if (cookie) {
           try {
             const parsed = JSON.parse(decodeURIComponent(cookie.split("=")[1]));
-            this.setUser(parsed.username, parsed.categoria);
+            this.username = parsed.username || "";
+            this.categoria = parsed.categoria || "";
             return;
           } catch (e) {
             console.warn("Cookie malformato", e);
           }
         }
 
-        if (data) {
-          const obj = JSON.parse(data);
-          const now = Date.now();
-          if (obj.expiresAt && obj.expiresAt < now) {
-            this.clearUser();
-            return;
-          }
-          this.username = obj.username || "";
-          this.categoria = obj.categoria || "";
-          this.token = obj.token || "";
-        }
+        // Nessun fallback su localStorage
       }
     }
-
-
   },
 
   getters: {
