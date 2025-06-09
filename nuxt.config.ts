@@ -74,8 +74,9 @@ export default defineNuxtConfig({
     DATABASE_URL: process.env.DATABASE_URL,
     DATABASE_MR_URL: process.env.DATABASE_MR_URL,
     PUBLIC_BASE_URL: process.env.PUBLIC_BASE_URL,
+    JWT_SECRET: process.env.JWT_SECRET,
     NODE_ENV: process.env.NODE_ENV,
-    
+
     public: {
       SMTP_Host: process.env.SMTP_HOST,
       SMTP_Port: process.env.SMTP_PORT,
@@ -83,6 +84,7 @@ export default defineNuxtConfig({
       DATABASE_URL: process.env.DATABASE_URL,
       DATABASE_MR_URL: process.env.DATABASE_MR_URL,
       PUBLIC_BASE_URL: process.env.PUBLIC_BASE_URL,
+      JWT_SECRET: process.env.JWT_SECRET,
       NODE_ENV: process.env.NODE_ENV
     }
   },

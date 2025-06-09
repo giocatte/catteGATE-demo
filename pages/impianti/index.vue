@@ -65,10 +65,14 @@
             <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}/utenti`" class="cursor-pointer">
               <UBadge icon="ion:people" color="info" variant="soft" size="lg" />
             </ULink>
-            <ULink :to="`${impianto.scheme}://${impianto.url}${impianto.percorsoiniziale}.remotegate.it/`"
-              target="_blank" class="cursor-pointer">
+            <a :href="`/api/remotegate/impianti/${impianto.url}/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`"
+              target="_blank" external class="cursor-pointer">
               <UBadge icon="ion:open-outline" color="success" variant="soft" size="lg" />
-            </ULink>
+            </a>
+
+            <!-- <UButton @click="accediAImpianto(impianto.url)" target="_blank" external class="cursor-pointer">
+              <UBadge icon="ion:open-outline" color="success" variant="soft" size="lg" />
+            </UButton> -->
           </div>
         </template>
 
@@ -209,4 +213,15 @@ async function getMobileRouters() {
     impianto.router = router.data[0] ? router.data[0] : {}
   })
 }
+
+const accediAImpianto = async (url: string) => {
+  const res = await fetch(`/api/remotegate/impianti/grantUrl?url=${encodeURIComponent(url)}`, {
+    credentials: 'include',
+  })
+
+  const html = await res.text()
+  // La risposta è HTML con uno script che fa il redirect
+  document.write(html) // forza il redirect come faceva il servlet legacy
+}
+
 </script>

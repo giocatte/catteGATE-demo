@@ -1,0 +1,150 @@
+// server/api/remotegate/grantUrl.get.ts
+import { defineEventHandler, getQuery, getCookie, setCookie, createError, sendRedirect } from 'h3'
+import { v4 as uuidv4 } from 'uuid'
+import { Base64 } from 'js-base64'
+import { getTenantDatabaseConnection } from '~/server/utils/dbMR'
+import { Common } from '~/server/utils/common'
+import { logger } from '~/server/utils/logger'
+import { requireAdmin } from '~/server/utils/auth'
+
+const SELECT_VISIBILITA_IMPIANTO = `
+  SELECT urlimpianto, impianto.loginuser, impianto.loginpassword, impianto.percorsoiniziale
+  FROM tbr_utente_impianto
+  INNER JOIN impianto ON impianto.url = tbr_utente_impianto.urlimpianto
+  WHERE username = $1 AND urlimpianto = $2
+`
+
+const SELECT_SESSIONE_ATTIVA = `
+  SELECT * FROM sessioniattive
+  WHERE cookieid = $1 AND urlimpianto = $2
+`
+
+const INSERT_SESSIONE = `
+  INSERT INTO sessione (cookieid, jsessionid, username, urlimpianto, scadenza, loginstringbase64)
+  VALUES ($1, $2, $3, $4, NOW() + INTERVAL '4 hours', $5)
+`
+
+export default defineEventHandler(async (event) => {
+
+    const session = await requireAdmin(event)
+    const sessionCookie = getCookie(event, "sessionid")
+    const sessionId = sessionCookie || '';
+
+    const query = getQuery(event)
+    const url = query.url as string
+    if (!url) throw createError({ statusCode: 400, message: 'Manca parametro url' })
+    console.log("session:", session)
+    console.log("url:", url)
+
+    if (!url) {
+        return sendRedirect(event, '/')
+    }
+
+    // Parsing URL e dominio
+    const serverName = event.node.req.headers.host || ''
+    const rootDomain = '.' + serverName.replace(/.*\.(?=.*\.)/, '')
+
+    // Regex più semplice e funzionale
+    const urlPattern = /(http:\/\/|https:\/\/)?(.*?)\..*?(\/.*)?/
+    const match = url.match(urlPattern)
+    if (!match) {
+        throw createError({ statusCode: 400, statusMessage: 'URL non valido' })
+    }
+
+    const metodoAccesso = match[1] || 'http://'
+    const dominio = match[2]
+    let path = match[3] || ''
+
+    if (!dominio) {
+        throw createError({ statusCode: 500, statusMessage: 'Errore nei parametri!' })
+    }
+
+    const cookieName = `plantKey_${Common.getCurrentTenant(event)}`
+    const cookieValue = getCookie(event, cookieName)
+
+    const client = await getTenantDatabaseConnection(event)
+    try {
+        await client.query('BEGIN')
+
+        // Verifica cookie attivo
+        if (cookieValue) {
+            const res = await client.query(SELECT_SESSIONE_ATTIVA, [cookieValue, dominio])
+            const sessioneAttiva = res.rows[0]
+            if (sessioneAttiva) {
+                if (sessioneAttiva.jsessionid === sessionId) {
+                    logger.debug(`Grant: sessione già attiva - user: ${session.username} dominio: ${dominio}`)
+                    await client.query('COMMIT')
+                    return renderRedirectPage(event, `${metodoAccesso}${dominio}${rootDomain}${path}`)
+                } else {
+                    throw new Error('Cookie chiave duplicato su un altro client!')
+                }
+            }
+            else {
+
+            }
+        }
+
+        // Non c'è una sessione attiva -> verifica autorizzazione utente per impianto
+        const res = await client.query(SELECT_VISIBILITA_IMPIANTO, [session.username, dominio])
+        let row = res.rows[0]
+        if (!row) {
+            if (session.categoria !== 'SuperAmministratore') {
+                await client.query('ROLLBACK')
+                throw createError({ statusCode: 403, statusMessage: 'Accesso non autorizzato' })
+            }
+            // SuperAmministratore -> verifica se esiste impianto
+            const impiantoRes = await client.query('SELECT loginuser, loginpassword, percorsoiniziale FROM impianto WHERE url = $1', [dominio])
+            const impiantoRow = impiantoRes.rows[0]
+            if (!impiantoRow) {
+                await client.query('ROLLBACK')
+                throw createError({ statusCode: 403, statusMessage: 'Impianto non trovato' })
+            }
+            row = {
+                urlimpianto: dominio,
+                ...impiantoRow,
+            }
+        }
+
+        const newCookieValue = cookieValue || uuidv4()
+        if (!path) {
+            path = row.percorsoiniziale || ''
+        }
+
+        const loginuser = row.loginuser
+        const loginpassword = row.loginpassword
+        const loginStringBase64 = loginuser
+            ? Base64.encode(`${loginuser}:${loginpassword}`)
+            : null
+
+        await client.query(INSERT_SESSIONE, [
+            newCookieValue,
+            sessionId,
+            session.username,
+            dominio,
+            loginStringBase64
+        ])
+
+        await client.query('COMMIT')
+
+        // Set del cookie (maxAge in secondi)
+        setCookie(event, cookieName, newCookieValue, {
+            domain: rootDomain,
+            path: '/',
+            maxAge: 4 * 60 * 60,
+            httpOnly: false,
+        })
+
+        return renderRedirectPage(event, `${metodoAccesso}${dominio}${rootDomain}${path}`)
+    } catch (err) {
+        await client.query('ROLLBACK')
+        logger.error('Errore durante il grant impianto:', err)
+        throw createError({ statusCode: 500, statusMessage: 'Errore interno del server' })
+    } finally {
+        client.release()
+    }
+})
+
+function renderRedirectPage(event: any, targetUrl: string) {
+    event.node.res.setHeader('Content-Type', 'text/html')
+    return `<html><head><script type="text/javascript">window.location = "${targetUrl}";</script></head><body><a href="${targetUrl}">Accedi</a></body></html>`
+}

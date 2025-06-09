@@ -1,9 +1,11 @@
-import { defineEventHandler, readBody, setCookie } from "h3";
+import { defineEventHandler, readBody, setCookie, getHeader } from "h3";
 import pool from "@/server/utils/db";
+import poolMR from "@/server/utils/dbMR";
 import bcrypt from "bcryptjs";
+import { randomUUID } from "crypto"; // genera un sessionId
 
 const MAX_TENTATIVI = 5;
-const config = useRuntimeConfig()
+const config = useRuntimeConfig();
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -28,14 +30,17 @@ export default defineEventHandler(async (event) => {
 
     const utente = result.rows[0];
 
-    // Se utente non è valido
     if (!utente.valido) {
       return { success: false, message: "Utente disabilitato" };
     }
 
-    // Se troppi tentativi falliti
     if (utente.passworderrate >= MAX_TENTATIVI) {
-      return { success: false, message: "Troppi tentativi falliti. E' necessario procedere con il reset della password.", tentativiSuperati: true };
+      return {
+        success: false,
+        message:
+          "Troppi tentativi falliti. E' necessario procedere con il reset della password.",
+        tentativiSuperati: true,
+      };
     }
 
     const match = await bcrypt.compare(password, utente.password);
@@ -48,28 +53,44 @@ export default defineEventHandler(async (event) => {
       return { success: false, message: "Credenziali non valide" };
     }
 
-    // Login OK, resetta tentativi errati
+    // Login OK
     await pool.query(
       "UPDATE utente SET passworderrate = 0, ultimoaccesso = NOW() WHERE username = $1",
       [username]
     );
 
-    // Salva utente nel cookie (HTTP only, accessibile solo da backend)
-    setCookie(
-      event,
-      "user",
-      JSON.stringify({
-        username: utente.username,
-        categoria: utente.categoria,
-      }),
-      {
-        httpOnly: true,
-        path: "/",
-        sameSite: "lax",
-        secure: config.NODE_ENV === "production",
-        maxAge: 60 * 60 // 1 ora
-      }
+    const ip = getHeader(event, "x-forwarded-for") || "[R] " + event.node.req.socket.remoteAddress;
+    const userAgent = getHeader(event, "user-agent") || "unknown";
+    const sessionId = randomUUID(); // simula HttpSession.getId()
+
+    // Inserisci nella tabella sessione
+    await poolMR.query(
+      `INSERT INTO remotegate_it.sessione (
+    cookieid, username, urlimpianto, scadenza, loginstringbase64, jsessionid
+  ) VALUES ($1, $2, $3, NOW() + INTERVAL '1 hour', '', '')`,
+      [sessionId, utente.username, ''] // o un urlimpianto valido se lo hai
     );
+
+
+    // Setta session cookie (oltre a quello "user")
+    setCookie(event, "sessionid", sessionId, {
+      httpOnly: true,
+      path: "/",
+      sameSite: "lax",
+      secure: config.NODE_ENV === "production",
+      maxAge: 60 * 60,
+    });
+
+    setCookie(event, "user", JSON.stringify({
+      username: utente.username,
+      categoria: utente.categoria,
+    }), {
+      httpOnly: true,
+      path: "/",
+      sameSite: "lax",
+      secure: config.NODE_ENV === "production",
+      maxAge: 60 * 60,
+    });
 
     return {
       success: true,
