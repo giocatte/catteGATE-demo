@@ -136,14 +136,14 @@ async function aggiornaAssociazioni(id: string, associare: boolean) {
             if (impianto) {
                 impiantiAssociati.value.push(impianto)
                 impiantiAssociabili.value = impiantiAssociabili.value.filter(i => i.id !== id)
-                toast.add({ title: 'Associazione riuscita', description: `Impianto associato a '${username}'`, color: 'success' })
+                toast.add({ title: 'Associazione riuscita', description: `Impianto ${impianto.id} associato a '${username}'`, color: 'success' })
             }
         } else {
             const impianto = impiantiAssociati.value.find(i => i.id === id)
             if (impianto) {
                 impiantiAssociabili.value.push(impianto)
                 impiantiAssociati.value = impiantiAssociati.value.filter(i => i.id !== id)
-                toast.add({ title: 'Dissociazione riuscita', description: `Impianto dissociato da '${username}'`, color: 'success' })
+                toast.add({ title: 'Dissociazione riuscita', description: `Impianto ${impianto.id} dissociato da '${username}'`, color: 'success' })
             }
         }
     } else {

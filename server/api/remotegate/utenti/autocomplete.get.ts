@@ -1,15 +1,10 @@
-import { defineEventHandler, getCookie } from "h3";
+import { defineEventHandler } from "h3";
 import pool from "@/server/utils/db";
+import { requireAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
 
-  const cookie = getCookie(event, "user");
-
-  if (!cookie) {
-    throw createError({ statusCode: 401, message: "Non autorizzato" });
-  }
-
-  const user = JSON.parse(cookie);
+  const user = await requireAdmin(event)
   const username = user.username
   const categoria = user.categoria;
 

@@ -78,10 +78,10 @@
 
         <template #footer v-if="user.isSuperAdmin">
           <div class="flex flex-row items-center justify-evenly gap-x-2">
-            <b class="text-md">{{ impianto.router?.maclaninterna }}</b>
-            <p class="text-sm">{{ impianto.router?.seriale }}</p>
-            <p class="text-sm">{{ impianto.router?.stato }}</p>
-            <p class="text-sm">{{ impianto.router?.modello }}</p>
+            <b class="text-md">{{ impianto.router?.ip_vpn }}</b>
+            <p class="text-sm">{{ impianto.router?.inizio_collegamento }}</p>
+            <!-- <p class="text-sm">{{ impianto.router?.stato }}</p> -->
+            <!-- <p class="text-sm">{{ impianto.router?.modello }}</p> -->
             <!-- <p class="text-sm">{{ impianto.router?.indirizzolan }}</p> -->
           </div>
         </template>
@@ -98,7 +98,7 @@ definePageMeta({
 import { UInput, USelectMenu } from '#components'
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
-import { DateFormatter } from '@internationalized/date'
+import { DateFormatter, Time } from '@internationalized/date'
 
 const user = useUserStore()
 user.loadFromStorage()
@@ -125,6 +125,8 @@ interface Impianto {
     stato?: string
     modello?: string
     indirizzolan?: string
+    ip_vpn?: string,
+    inizio_collegamento?: string
   }
 }
 
@@ -211,6 +213,7 @@ async function getMobileRouters() {
       }
     })
     impianto.router = router.data[0] ? router.data[0] : {}
+    console.log("impianto.router:", impianto.router)
   })
 }
 

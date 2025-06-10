@@ -5,12 +5,11 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (publicPages.includes(to.path)) return
 
   const user = useUserStore()
-  await nextTick()
-  user.loadFromStorage()
 
   if (import.meta.client) {
+    user.loadFromStorage()
     if (!user.isAuthenticated) {
-      console.log('Utente non autenticato, reindirizzando a /login')
+      console.log('Utente non autenticato, redirect a /login')
       return navigateTo('/login')
     }
   }
@@ -21,17 +20,15 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
     const token = getCookie(event, 'user')
     const config = useRuntimeConfig()
-    const JWT_SECRET = config.JWT_SECRET || 'un-segreto-super-sicuro'
+    const { verifyUser } = await import('@/server/utils/jwt')
 
-    // IMPORTA SOLO LATO SERVER
-    const { verifyUser } = await import('~/server/utils/jwt')
+    const decoded = token ? verifyUser(token, config.JWT_SECRET) : null
 
-    const decoded = token ? verifyUser(token, JWT_SECRET) : null
-
-    if (decoded && decoded.username) {
+    if (decoded?.username) {
       event.context.auth = {
         id: decoded.id,
         username: decoded.username,
+        email: decoded.email,
         categoria: decoded.categoria,
       }
     } else {

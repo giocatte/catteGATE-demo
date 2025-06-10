@@ -24,6 +24,7 @@ export async function getTenantDatabaseConnection(event: any) {
     const schema = getSchemaForTenant(tenant)
 
     // Imposta lo schema per questa connessione
+    console.log(`SET search_path TO ${schema}, public`)
     await client.query(`SET search_path TO ${schema}, public`)
 
     return client

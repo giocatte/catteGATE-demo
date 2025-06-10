@@ -1,10 +1,13 @@
 <template>
-  <div id="contenitore" class="flex flex-col items-center justify-center gap-y-5">
+  <div id="contenitore" v-if="loaded" class="flex flex-col items-center justify-center gap-y-5">
     <h1>I tuoi impianti remoti, <b>sempre con te</b></h1>
     <img class="size-48" src="/images/logo.png" />
 
     <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
-      <UInput v-model="username" placeholder="Username" size="lg" required class="w-full" type="text"
+      <!-- <UInput v-model="username" placeholder="Username" size="lg" required class="w-full" type="text"
+        :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
+      </UInput> -->
+      <UInput v-model="email" placeholder="Email" size="lg" required class="w-full" type="text"
         :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
       </UInput>
       <UInput v-model="password" placeholder="Password" size="lg" required :type="showPassword ? 'text' : 'password'"
@@ -36,7 +39,7 @@ import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
 import { UButton, UInput } from '#components'
 
-const username = ref('')
+const email = ref('')
 const password = ref('')
 const error = ref('')
 const tentativiEsauriti = ref(false)
@@ -48,10 +51,11 @@ const maxTentativi = 3
 const minutiBlocco = 1
 const tempoRimanente = ref('')
 let countdownInterval = null
-
+const loaded = ref(false)
 
 onMounted(() => {
   user.loadFromStorage()
+  loaded.value = true
 
   if (user.isAuthenticated) {
     router.push('/impianti')
@@ -85,14 +89,14 @@ async function login() {
 
   const result = await $fetch('/api/remotegate/auth/login', {
     method: 'POST',
-    body: { username: username.value, password: password.value }
+    body: { email: email.value, password: password.value }
   })
 
   if (result?.success) {
     localStorage.setItem('tentativiLogin', '0')
     localStorage.removeItem('loginBlockUntil')
-    user.setUser(result.username, result.categoria)
-    router.push('/impianti')
+    user.setUser(result.username, result.email, result.categoria)
+    await navigateTo('/impianti')
   } else {
     let tentativi = Number(localStorage.getItem('tentativiLogin')) || 0
     tentativi++

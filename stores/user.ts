@@ -3,13 +3,15 @@ import { defineStore } from "pinia";
 export const useUserStore = defineStore("user", {
   state: () => ({
     username: "" as string,
+    email: "" as string,
     categoria: "" as string,
     token: "" as string, // se in futuro vorrai gestire sessione più sicura
   }),
 
   actions: {
-    setUser(username: string, categoria: string) {
+    setUser(username: string, email: string, categoria: string) {
       this.username = username;
+      this.email = email;
       this.categoria = categoria;
       this.saveToStorage();
     },
@@ -17,6 +19,7 @@ export const useUserStore = defineStore("user", {
 
     clearUser() {
       this.username = "";
+      this.email = "";
       this.categoria = "";
       this.token = "";
       if (typeof window !== "undefined") {
@@ -33,6 +36,7 @@ export const useUserStore = defineStore("user", {
 
         const cookieValue = encodeURIComponent(JSON.stringify({
           username: this.username,
+          email: this.email,
           categoria: this.categoria,
         }));
         const expires = new Date(expiresAt).toUTCString();
@@ -51,6 +55,7 @@ export const useUserStore = defineStore("user", {
           try {
             const parsed = JSON.parse(decodeURIComponent(cookie.split("=")[1]));
             this.username = parsed.username || "";
+            this.email = parsed.email || "";
             this.categoria = parsed.categoria || "";
             return;
           } catch (e) {
@@ -64,7 +69,7 @@ export const useUserStore = defineStore("user", {
   },
 
   getters: {
-    isAuthenticated: (state) => !!state.username,
+    isAuthenticated: (state) => !!state.username && !!state.email,
     isAdmin: (state) =>
       state.categoria === "Amministratore" ||
       state.categoria === "SuperAmministratore",

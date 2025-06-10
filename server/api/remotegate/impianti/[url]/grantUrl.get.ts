@@ -26,14 +26,13 @@ const INSERT_SESSIONE = `
 
 export default defineEventHandler(async (event) => {
 
-    const session = await requireAdmin(event)
-    const sessionCookie = getCookie(event, "sessionid")
-    const sessionId = sessionCookie || '';
+    const user = await requireAdmin(event)
+    const sessionId = user.id;
 
     const query = getQuery(event)
     const url = query.url as string
     if (!url) throw createError({ statusCode: 400, message: 'Manca parametro url' })
-    console.log("session:", session)
+    console.log("user:", user)
     console.log("url:", url)
 
     if (!url) {
@@ -53,6 +52,7 @@ export default defineEventHandler(async (event) => {
 
     const metodoAccesso = match[1] || 'http://'
     const dominio = match[2]
+    console.log("dominio:", dominio)
     let path = match[3] || ''
 
     if (!dominio) {
@@ -60,7 +60,9 @@ export default defineEventHandler(async (event) => {
     }
 
     const cookieName = `plantKey_${Common.getCurrentTenant(event)}`
+    console.log("cookieName:", cookieName)
     const cookieValue = getCookie(event, cookieName)
+    console.log("cookieValue:", cookieValue)
 
     const client = await getTenantDatabaseConnection(event)
     try {
@@ -69,10 +71,13 @@ export default defineEventHandler(async (event) => {
         // Verifica cookie attivo
         if (cookieValue) {
             const res = await client.query(SELECT_SESSIONE_ATTIVA, [cookieValue, dominio])
+            console.log("res.rows:", res.rows)
             const sessioneAttiva = res.rows[0]
+            console.log("sessioneAttiva:", sessioneAttiva)
             if (sessioneAttiva) {
+                console.log("sessionId:", sessionId)
                 if (sessioneAttiva.jsessionid === sessionId) {
-                    logger.debug(`Grant: sessione già attiva - user: ${session.username} dominio: ${dominio}`)
+                    logger.debug(`Grant: sessione già attiva - user: ${user.username} dominio: ${dominio}`)
                     await client.query('COMMIT')
                     return renderRedirectPage(event, `${metodoAccesso}${dominio}${rootDomain}${path}`)
                 } else {
@@ -85,14 +90,15 @@ export default defineEventHandler(async (event) => {
         }
 
         // Non c'è una sessione attiva -> verifica autorizzazione utente per impianto
-        const res = await client.query(SELECT_VISIBILITA_IMPIANTO, [session.username, dominio])
+        const res = await client.query(SELECT_VISIBILITA_IMPIANTO, [user.username, dominio])
         let row = res.rows[0]
+        console.log("res.rows:", res.rows)
         if (!row) {
-            if (session.categoria !== 'SuperAmministratore') {
+            if (user.categoria === 'Utente') {
                 await client.query('ROLLBACK')
                 throw createError({ statusCode: 403, statusMessage: 'Accesso non autorizzato' })
             }
-            // SuperAmministratore -> verifica se esiste impianto
+            // Amministratore -> verifica se esiste impianto
             const impiantoRes = await client.query('SELECT loginuser, loginpassword, percorsoiniziale FROM impianto WHERE url = $1', [dominio])
             const impiantoRow = impiantoRes.rows[0]
             if (!impiantoRow) {
@@ -119,8 +125,8 @@ export default defineEventHandler(async (event) => {
         await client.query(INSERT_SESSIONE, [
             newCookieValue,
             sessionId,
-            session.username,
-            dominio,
+            user.username,
+            url,
             loginStringBase64
         ])
 
