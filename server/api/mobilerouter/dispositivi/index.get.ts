@@ -76,7 +76,9 @@ export default defineEventHandler(async (event) => {
           root_password,
           note,
           sito,
-          modello
+          modello,
+          ip_vpn,
+          inizio_collegamento
         FROM public.mobilerouter
         ${whereClause}
         ORDER BY seriale ASC

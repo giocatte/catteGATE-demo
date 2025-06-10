@@ -1,7 +1,7 @@
 <template>
-    <UContainer class="w-full overflow-hidden"
+    <UContainer class="w-full overflow-hidden max-w-full p-0 m-0"
         :class="!pathsToExclude.includes(useRoute().path) ? 'xl:max-w-[83vw] xl:fixed xl:top-0 xl:right-0' : ''">
-        <div id="Layout" class="sticky top-0 left-0 bg-background w-full py-1.5 z-20">
+        <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
             <div v-if="user.isAuthenticated">
                 <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" />
                 <nav class="w-full grid grid-cols-3 items-center justify-items-center">
@@ -36,17 +36,17 @@
                     </USlideover>
                 </nav>
             </div>
-            <div v-else class="w-full flex justify-between items-center">
+            <div v-else class="w-full flex justify-between items-center bg-background-top">
                 <ClientOnly v-if="!colorMode?.forced">
                     <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral" variant="ghost"
-                        class="absolute left-16" @click="isDark = !isDark" />
+                        class="" @click="isDark = !isDark" />
 
                     <template #fallback>
                         <div class="absolute left-10 size-8" />
                     </template>
                 </ClientOnly>
                 <NuxtLink href="https://www.criotherm.com" target="_blank">
-                    <img src="/images/czlogo.png" class="size-10" alt="Criotherm Logo" />
+                    <img src="/images/czlogo.png" class="size-14" alt="Criotherm Logo" />
                 </NuxtLink>
                 <NuxtLink href="https://www.criotherm.com/remotegate/" target="_blank"
                     class="text-green-800 hover:text-green-600 visited:text-purple-400">

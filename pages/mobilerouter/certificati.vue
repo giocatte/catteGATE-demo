@@ -3,8 +3,6 @@
     <div class="relative contenitore_main">
         <div class="flex flex-row items-center justify-between mb-2">
             <h1 class="text-2xl text-info-700 font-bold">Certificati firmati</h1>
-            <UButton to="/mobilerouter/dispositivi/nuovo" label="Nuovo" icon="lucide:plus" variant="outline"
-                color="info" />
         </div>
 
         <div class="not-xl:mb-4">
@@ -14,8 +12,7 @@
         <USeparator :label="`Certificati trovati: ${!loading ? adminToggle ? totalAdmin : total : ''}`" color="info" />
 
         <UTable v-if="loading" :data="caricamentoItems" :columns="certificatiColumns" loading loading-color="info"
-            loading-animation="carousel" :ui="{ tr: 'blur-xs' }">
-        </UTable>
+            loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
         <UTable v-if="!loading && certificatiFirmati.length" v-show="!adminToggle" sticky :data="certificatiFirmati"
             :columns="certificatiColumns" />
         <UTable v-if="!loading && certificatiFirmatiAdmin.length" v-show="adminToggle" sticky

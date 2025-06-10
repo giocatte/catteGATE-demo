@@ -25,44 +25,46 @@ const INSERT_SESSIONE = `
 `
 
 export default defineEventHandler(async (event) => {
-
     const user = await requireAdmin(event)
     const sessionId = user.id;
 
     const query = getQuery(event)
     const url = query.url as string
     if (!url) throw createError({ statusCode: 400, message: 'Manca parametro url' })
-    console.log("user:", user)
-    console.log("url:", url)
 
-    if (!url) {
-        return sendRedirect(event, '/')
+    // Parsing URL - gestione localhost
+    const serverName = event.node.req.headers.host || ''
+    console.log("ServerName:", serverName)
+    console.log("URL ricevuto:", url)
+
+    // Se siamo in localhost, usa un pattern diverso
+    let rootDomain, urlPattern
+    if (serverName.includes('localhost')) {
+        // In localhost, simula il comportamento con remotegate.it
+        rootDomain = '.remotegate.it'
+        urlPattern = /(http:\/\/|https:\/\/)?(.*?)\.remotegate\.it(.*)?/
+    } else {
+        rootDomain = '.' + serverName.replace(/.*\.(?=.*\.)/, '')
+        urlPattern = new RegExp(`(http://|https://)?(.*?)${rootDomain.replace('.', '\\.')}(.*?)`)
     }
 
-    // Parsing URL e dominio
-    const serverName = event.node.req.headers.host || ''
-    const rootDomain = '.' + serverName.replace(/.*\.(?=.*\.)/, '')
-
-    // Regex più semplice e funzionale
-    const urlPattern = /(http:\/\/|https:\/\/)?(.*?)\..*?(\/.*)?/
     const match = url.match(urlPattern)
+    console.log("Match result:", match)
+
     if (!match) {
-        throw createError({ statusCode: 400, statusMessage: 'URL non valido' })
+        throw createError({ statusCode: 400, statusMessage: `URL non valido: ${url}` })
     }
 
     const metodoAccesso = match[1] || 'http://'
     const dominio = match[2]
-    console.log("dominio:", dominio)
     let path = match[3] || ''
 
-    if (!dominio) {
+    if (!dominio || dominio.trim() === '') {
         throw createError({ statusCode: 500, statusMessage: 'Errore nei parametri!' })
     }
 
     const cookieName = `plantKey_${Common.getCurrentTenant(event)}`
-    console.log("cookieName:", cookieName)
     const cookieValue = getCookie(event, cookieName)
-    console.log("cookieValue:", cookieValue)
 
     const client = await getTenantDatabaseConnection(event)
     try {
@@ -71,11 +73,9 @@ export default defineEventHandler(async (event) => {
         // Verifica cookie attivo
         if (cookieValue) {
             const res = await client.query(SELECT_SESSIONE_ATTIVA, [cookieValue, dominio])
-            console.log("res.rows:", res.rows)
             const sessioneAttiva = res.rows[0]
-            console.log("sessioneAttiva:", sessioneAttiva)
+
             if (sessioneAttiva) {
-                console.log("sessionId:", sessionId)
                 if (sessioneAttiva.jsessionid === sessionId) {
                     logger.debug(`Grant: sessione già attiva - user: ${user.username} dominio: ${dominio}`)
                     await client.query('COMMIT')
@@ -84,15 +84,12 @@ export default defineEventHandler(async (event) => {
                     throw new Error('Cookie chiave duplicato su un altro client!')
                 }
             }
-            else {
-
-            }
         }
 
-        // Non c'è una sessione attiva -> verifica autorizzazione utente per impianto
+        // Verifica autorizzazione utente per impianto
         const res = await client.query(SELECT_VISIBILITA_IMPIANTO, [user.username, dominio])
         let row = res.rows[0]
-        console.log("res.rows:", res.rows)
+
         if (!row) {
             if (user.categoria === 'Utente') {
                 await client.query('ROLLBACK')
@@ -112,7 +109,7 @@ export default defineEventHandler(async (event) => {
         }
 
         const newCookieValue = cookieValue || uuidv4()
-        if (!path) {
+        if (!path || path.trim() === '') {
             path = row.percorsoiniziale || ''
         }
 
@@ -122,17 +119,18 @@ export default defineEventHandler(async (event) => {
             ? Base64.encode(`${loginuser}:${loginpassword}`)
             : null
 
+        // FIX: Usa dominio invece di url come nel codice Java
         await client.query(INSERT_SESSIONE, [
             newCookieValue,
             sessionId,
             user.username,
-            url,
+            dominio, // <-- Questo era il problema principale
             loginStringBase64
         ])
 
         await client.query('COMMIT')
 
-        // Set del cookie (maxAge in secondi)
+        // Set del cookie
         setCookie(event, cookieName, newCookieValue, {
             domain: rootDomain,
             path: '/',
@@ -141,6 +139,7 @@ export default defineEventHandler(async (event) => {
         })
 
         return renderRedirectPage(event, `${metodoAccesso}${dominio}${rootDomain}${path}`)
+
     } catch (err) {
         await client.query('ROLLBACK')
         logger.error('Errore durante il grant impianto:', err)

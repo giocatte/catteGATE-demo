@@ -76,13 +76,17 @@
           </div>
         </template>
 
-        <template #footer v-if="user.isSuperAdmin">
+        <template #footer v-if="user.isSuperAdmin && (impianto.router?.ip_vpn || impianto.router?.inizio_collegamento)">
           <div class="flex flex-row items-center justify-evenly gap-x-2">
-            <b class="text-md">{{ impianto.router?.ip_vpn }}</b>
-            <p class="text-sm">{{ impianto.router?.inizio_collegamento }}</p>
-            <!-- <p class="text-sm">{{ impianto.router?.stato }}</p> -->
-            <!-- <p class="text-sm">{{ impianto.router?.modello }}</p> -->
-            <!-- <p class="text-sm">{{ impianto.router?.indirizzolan }}</p> -->
+            <!-- <p class="text-md" v-if="impianto.router?.maclaninterna">Lan Mac: <b>{{ impianto.router.maclaninterna }}</b>
+            </p> -->
+            <p class="text-md" v-if="impianto.router?.ip_vpn">IP LAN: <b>{{ impianto.router.ip_vpn }}</b></p>
+            <p class="text-sm" v-if="impianto.router?.inizio_collegamento">
+              Inizio collegamento: {{ new DateFormatter('it-IT').format(new Date(impianto.router.inizio_collegamento))
+              }}
+            </p>
+            <!-- <p class="text-sm">{{ impianto.router?.stato }}</p>
+            <p class="text-sm">{{ impianto.router?.modello }}</p> -->
           </div>
         </template>
       </UCard>
@@ -185,7 +189,12 @@ async function fetchImpianti() {
 
 async function fetchAutocomplete() {
   try {
-    const data = await $fetch('/api/remotegate/impianti/autocomplete');
+    const data: {
+      tipoimpianto?: string[],
+      cliente?: string[],
+      commessa?: string[],
+      stato?: string[]
+    } = await $fetch('/api/remotegate/impianti/autocomplete');
 
     if (data) {
       autocomplete.value = {

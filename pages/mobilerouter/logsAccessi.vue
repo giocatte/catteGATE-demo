@@ -3,8 +3,6 @@
     <div class="relative contenitore_main">
         <div class="flex flex-row items-center justify-between">
             <h1 class="text-2xl text-info-700 font-bold">Log Accessi</h1>
-            <UButton to="/mobilerouter/dispositivi/nuovo" label="Nuovo" icon="lucide:plus" variant="outline"
-                color="info" />
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-4 gap-3">

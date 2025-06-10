@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-row items-start justify-start">
-        <div id="SideBar" class="relative bg-default w-full h-full pt-[52px] px-2.5"
+        <div id="SideBar" class="relative bg-sidebar w-full h-full pt-[52px] px-2.5"
             :class="sideBarOpen ? 'animate__slideInLeft' : 'animate__slideOutLeft'">
 
             <ClientOnly v-if="!colorMode?.forced">
