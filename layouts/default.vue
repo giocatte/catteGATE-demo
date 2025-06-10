@@ -13,8 +13,9 @@
                     </NuxtLink>
                     <!-- <UBadge :label="user.username" icon="lucide:user" color="neutral" size="md" variant="outline" /> -->
                     <USlideover class="xl:hidden bg-default" v-model:open="openMobileSideBar"
-                        @close="openMobileSideBar = false" :ui="{ header: 'min-h-14 py-0', close:'mr-1' }">
-                        <UButton icon="lucide:menu" color="primary" variant="ghost" size="xl" class="justify-self-end mr-1" />
+                        @close="openMobileSideBar = false" :ui="{ header: 'min-h-14 py-0', close: 'mr-1' }">
+                        <UButton icon="lucide:menu" color="primary" variant="ghost" size="xl"
+                            class="justify-self-end mr-1" />
 
                         <template #title>
                             <ClientOnly v-if="!colorMode?.forced">
@@ -36,20 +37,24 @@
                     </USlideover>
                 </nav>
             </div>
-            <div v-else class="w-full flex justify-between items-center bg-background-top">
+            <div v-else class="w-full flex items-center bg-background-top">
                 <ClientOnly v-if="!colorMode?.forced">
-                    <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral" variant="ghost"
-                        class="" @click="isDark = !isDark" />
+                    <div class="flex-1/3">
+                        <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral" variant="ghost"
+                            class="" @click="isDark = !isDark" />
+                    </div>
 
                     <template #fallback>
                         <div class="absolute left-10 size-8" />
                     </template>
                 </ClientOnly>
-                <NuxtLink href="https://www.criotherm.com" target="_blank">
-                    <img src="/images/czlogo.png" class="size-14" alt="Criotherm Logo" />
-                </NuxtLink>
+                <div class="flex-1/3 flex justify-center">
+                    <NuxtLink href="https://www.criotherm.com" target="_blank">
+                        <img src="/images/czlogo.png" class="size-14" alt="Criotherm Logo" />
+                    </NuxtLink>
+                </div>
                 <NuxtLink href="https://www.criotherm.com/remotegate/" target="_blank"
-                    class="text-green-800 hover:text-green-600 visited:text-purple-400">
+                    class="text-green-800 hover:text-green-600 visited:text-purple-400 flex-1/3">
                     <p class="justify-self-end underline">scopri remoteGATE </p>
                 </NuxtLink>
             </div>
