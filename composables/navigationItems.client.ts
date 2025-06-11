@@ -4,7 +4,6 @@ import { useUserStore } from '~/stores/user'
 
 export function getNavigationItems(emit: (event: "close", ...args: any[]) => void) {
     const user = useUserStore()
-    user.loadFromStorage()
 
     const handleSelect = () => emit('close')
 

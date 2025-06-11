@@ -6,14 +6,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   const user = useUserStore()
 
-  if (import.meta.client) {
-    user.loadFromStorage()
-    if (!user.isAuthenticated) {
-      console.log('Utente non autenticato, redirect a /login')
-      return navigateTo('/login')
-    }
-  }
-
   if (import.meta.server) {
     const event = useRequestEvent()
     if (!event) return
@@ -25,14 +17,37 @@ export default defineNuxtRouteMiddleware(async (to) => {
     const decoded = token ? verifyUser(token, config.JWT_SECRET) : null
 
     if (decoded?.username) {
-      event.context.auth = {
-        id: decoded.id,
+      // Popola Pinia SSR
+      user.$patch({
         username: decoded.username,
         email: decoded.email,
         categoria: decoded.categoria,
-      }
+      })
+      // Puoi salvare anche in event.context.auth se serve
+      event.context.auth = decoded
     } else {
-      user.clearUser()
+      // Token mancante o non valido, redirect
+      return navigateTo('/login')
+    }
+  }
+
+  if (import.meta.client) {
+    // Se al primo caricamento Pinia è vuoto, chiama API /api/me
+    if (!user.isAuthenticated) {
+      try {
+        const me = await $fetch('/api/me')
+        if (me?.username) {
+          user.$patch({
+            username: me.username,
+            email: me.email,
+            categoria: me.categoria,
+          })
+        } else {
+          return navigateTo('/login')
+        }
+      } catch {
+        return navigateTo('/login')
+      }
     }
   }
 })

@@ -71,7 +71,6 @@ import { useUserStore } from '@/stores/user'
 import bcrypt from 'bcryptjs'
 
 const user = useUserStore()
-user.loadFromStorage()
 
 const showOldPassword = ref(false)
 const showNewPassword = ref(false)

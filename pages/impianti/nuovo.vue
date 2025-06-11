@@ -123,7 +123,6 @@ const router = useRouter()
 const toast = useToast()
 
 const user = useUserStore()
-user.loadFromStorage()
 
 const statoItems = ref<string[]>([])
 const tipoItems = ref<string[]>([])

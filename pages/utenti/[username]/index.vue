@@ -77,7 +77,6 @@ const toast = useToast()
 const username = route.params.username as string
 const showPassword = ref(false)
 const user = useUserStore()
-user.loadFromStorage()
 
 const categorieDisponibili = ref(["Utente", "Amministratore", "SuperAmministratore"])
 

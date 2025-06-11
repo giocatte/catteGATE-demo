@@ -84,7 +84,6 @@ const route = useRoute()
 const pathsToExclude = ['/login', '/passwordReset']
 
 const user = useUserStore()
-user.loadFromStorage()
 
 const openMobileSideBar = ref(false)
 

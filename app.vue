@@ -15,7 +15,6 @@
 async function logoutOutUser() {
   const interval = setInterval(() => {
     const user = useUserStore();
-    user.loadFromStorage(); // questo invalida se scaduto
     if (!user.isAuthenticated) {
       clearInterval(interval);
       navigateTo("/login");

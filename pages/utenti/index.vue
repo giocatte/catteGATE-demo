@@ -68,7 +68,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 const user = useUserStore()
-user.loadFromStorage()
 
 interface Utente {
   username: string

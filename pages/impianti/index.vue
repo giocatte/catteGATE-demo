@@ -105,7 +105,6 @@ import { ref, watch, onMounted } from 'vue'
 import { DateFormatter, Time } from '@internationalized/date'
 
 const user = useUserStore()
-user.loadFromStorage()
 
 const filtro = ref('')
 const tipoImpianto = ref('')
@@ -138,7 +137,6 @@ const impianti = ref<Impianto[]>([])
 const loading = ref(false)
 
 onMounted(() => {
-  user.loadFromStorage()
   fetchImpianti()
   fetchAutocomplete()
 })
@@ -222,7 +220,6 @@ async function getMobileRouters() {
       }
     })
     impianto.router = router.data[0] ? router.data[0] : {}
-    console.log("impianto.router:", impianto.router)
   })
 }
 

@@ -25,8 +25,11 @@ const INSERT_SESSIONE = `
 `
 
 export default defineEventHandler(async (event) => {
+    logger.info('=== GRANT URL START ===')
+
     const user = await requireAdmin(event)
     const sessionId = user.id;
+    logger.info(`User: ${user.username}, SessionID: ${sessionId}, Categoria: ${user.categoria}`)
 
     const query = getQuery(event)
     const url = query.url as string
@@ -34,8 +37,8 @@ export default defineEventHandler(async (event) => {
 
     // Parsing URL - gestione localhost
     const serverName = event.node.req.headers.host || ''
-    console.log("ServerName:", serverName)
-    console.log("URL ricevuto:", url)
+    logger.info(`ServerName: ${serverName}`)
+    logger.info(`URL ricevuto: ${url}`)
 
     // Se siamo in localhost, usa un pattern diverso
     let rootDomain, urlPattern
@@ -43,15 +46,21 @@ export default defineEventHandler(async (event) => {
         // In localhost, simula il comportamento con remotegate.it
         rootDomain = '.remotegate.it'
         urlPattern = /(http:\/\/|https:\/\/)?(.*?)\.remotegate\.it(.*)?/
+        logger.info('Modalità LOCALHOST - usando pattern remotegate.it')
     } else {
         rootDomain = '.' + serverName.replace(/.*\.(?=.*\.)/, '')
         urlPattern = new RegExp(`(http://|https://)?(.*?)${rootDomain.replace('.', '\\.')}(.*?)`)
+        logger.info('Modalità PRODUZIONE')
     }
 
+    logger.info(`RootDomain calcolato: ${rootDomain}`)
+    logger.info(`Pattern regex: ${urlPattern}`)
+
     const match = url.match(urlPattern)
-    console.log("Match result:", match)
+    logger.info(`Match result: ${JSON.stringify(match)}`)
 
     if (!match) {
+        logger.error(`URL parsing failed per: ${url}`)
         throw createError({ statusCode: 400, statusMessage: `URL non valido: ${url}` })
     }
 
@@ -59,46 +68,79 @@ export default defineEventHandler(async (event) => {
     const dominio = match[2]
     let path = match[3] || ''
 
-    if (!dominio || dominio.trim() === '') {
+    logger.info(`Parsed components:`)
+    logger.info(`- metodoAccesso: ${metodoAccesso}`)
+    logger.info(`- dominio: ${dominio}`)
+    logger.info(`- path: ${path}`)
+
+    if (!dominio || dominio.length === 0) {
+        logger.error(`Dominio vuoto dopo parsing`)
         throw createError({ statusCode: 500, statusMessage: 'Errore nei parametri!' })
     }
 
     const cookieName = `plantKey_${Common.getCurrentTenant(event)}`
     const cookieValue = getCookie(event, cookieName)
 
+    logger.info(`Cookie:`)
+    logger.info(`- Nome: ${cookieName}`)
+    logger.info(`- Valore: ${cookieValue || 'NON PRESENTE'}`)
+
     const client = await getTenantDatabaseConnection(event)
     try {
         await client.query('BEGIN')
+        logger.info('Transazione DB iniziata')
 
         // Verifica cookie attivo
         if (cookieValue) {
+            logger.info('Verifico cookie esistente...')
             const res = await client.query(SELECT_SESSIONE_ATTIVA, [cookieValue, dominio])
             const sessioneAttiva = res.rows[0]
 
+            logger.info(`Query sessione attiva - Righe trovate: ${res.rows.length}`)
             if (sessioneAttiva) {
+                logger.info(`Sessione trovata: jsessionid=${sessioneAttiva.jsessionid}, expected=${sessionId}`)
                 if (sessioneAttiva.jsessionid === sessionId) {
-                    logger.debug(`Grant: sessione già attiva - user: ${user.username} dominio: ${dominio}`)
+                    logger.info(`✅ Sessione già attiva - user: ${user.username} dominio: ${dominio}`)
                     await client.query('COMMIT')
-                    return renderRedirectPage(event, `${metodoAccesso}${dominio}${rootDomain}${path}`)
+                    const finalUrl = `${metodoAccesso}${dominio}${rootDomain}${path}`
+                    logger.info(`Redirect a: ${finalUrl}`)
+                    return renderRedirectPage(event, finalUrl)
                 } else {
+                    logger.error(`❌ Cookie duplicato! Current: ${sessioneAttiva.jsessionid}, Expected: ${sessionId}`)
                     throw new Error('Cookie chiave duplicato su un altro client!')
                 }
+            } else {
+                logger.info('Nessuna sessione attiva trovata per questo cookie')
             }
+        } else {
+            logger.info('Nessun cookie presente')
         }
 
         // Verifica autorizzazione utente per impianto
+        logger.info(`Verifico autorizzazioni per user: ${user.username}, dominio: ${dominio}`)
         const res = await client.query(SELECT_VISIBILITA_IMPIANTO, [user.username, dominio])
         let row = res.rows[0]
 
+        logger.info(`Query autorizzazioni - Righe trovate: ${res.rows.length}`)
+        if (res.rows.length > 0) {
+            logger.info(`Autorizzazione trovata: ${JSON.stringify(row)}`)
+        }
+
         if (!row) {
+            logger.info(`Nessuna autorizzazione diretta. Categoria utente: ${user.categoria}`)
             if (user.categoria === 'Utente') {
+                logger.error('❌ Utente non autorizzato')
                 await client.query('ROLLBACK')
                 throw createError({ statusCode: 403, statusMessage: 'Accesso non autorizzato' })
             }
             // Amministratore -> verifica se esiste impianto
+            logger.info('Admin: verifico esistenza impianto...')
             const impiantoRes = await client.query('SELECT loginuser, loginpassword, percorsoiniziale FROM impianto WHERE url = $1', [dominio])
             const impiantoRow = impiantoRes.rows[0]
+            logger.info(`Query impianto - Righe trovate: ${impiantoRes.rows.length}`)
+
             if (!impiantoRow) {
+                logger.error('❌ Impianto non trovato')
                 await client.query('ROLLBACK')
                 throw createError({ statusCode: 403, statusMessage: 'Impianto non trovato' })
             }
@@ -106,11 +148,13 @@ export default defineEventHandler(async (event) => {
                 urlimpianto: dominio,
                 ...impiantoRow,
             }
+            logger.info(`Admin: impianto trovato: ${JSON.stringify(row)}`)
         }
 
         const newCookieValue = cookieValue || uuidv4()
-        if (!path || path.trim() === '') {
+        if (!path || path.length === 0) {
             path = row.percorsoiniziale || ''
+            logger.info(`Path impostato da DB: ${path}`)
         }
 
         const loginuser = row.loginuser
@@ -119,8 +163,16 @@ export default defineEventHandler(async (event) => {
             ? Base64.encode(`${loginuser}:${loginpassword}`)
             : null
 
+        logger.info(`Preparazione sessione:`)
+        logger.info(`- Cookie: ${newCookieValue}`)
+        logger.info(`- SessionID: ${sessionId}`)
+        logger.info(`- Username: ${user.username}`)
+        logger.info(`- Dominio: ${dominio}`)
+        logger.info(`- LoginUser: ${loginuser || 'NON PRESENTE'}`)
+        logger.info(`- Base64: ${loginStringBase64 ? 'PRESENTE' : 'NON PRESENTE'}`)
+
         // FIX: Usa dominio invece di url come nel codice Java
-        await client.query(INSERT_SESSIONE, [
+        const insertResult = await client.query(INSERT_SESSIONE, [
             newCookieValue,
             sessionId,
             user.username,
@@ -128,7 +180,10 @@ export default defineEventHandler(async (event) => {
             loginStringBase64
         ])
 
+        logger.info(`Insert sessione - Righe inserite: ${insertResult.rowCount}`)
+
         await client.query('COMMIT')
+        logger.info('✅ Transazione committata')
 
         // Set del cookie
         setCookie(event, cookieName, newCookieValue, {
@@ -138,14 +193,29 @@ export default defineEventHandler(async (event) => {
             httpOnly: false,
         })
 
-        return renderRedirectPage(event, `${metodoAccesso}${dominio}${rootDomain}${path}`)
+        logger.info(`Cookie settato: ${cookieName}=${newCookieValue} su dominio ${rootDomain}`)
+
+        const finalUrl = `${metodoAccesso}${dominio}${rootDomain}${path}`
+        logger.info(`✅ Redirect finale a: ${finalUrl}`)
+        logger.info('=== GRANT URL SUCCESS ===')
+
+        return renderRedirectPage(event, finalUrl)
 
     } catch (err) {
         await client.query('ROLLBACK')
-        logger.error('Errore durante il grant impianto:', err)
+        logger.error('❌ ERRORE durante il grant impianto:')
+        if (err && typeof err === 'object') {
+            logger.error(`Error name: ${(err as any).name}`)
+            logger.error(`Error message: ${(err as any).message}`)
+            logger.error(`Error stack: ${(err as any).stack}`)
+        } else {
+            logger.error(`Errore sconosciuto: ${String(err)}`)
+        }
+        logger.error('=== GRANT URL ERROR ===')
         throw createError({ statusCode: 500, statusMessage: 'Errore interno del server' })
     } finally {
         client.release()
+        logger.info('Connessione DB rilasciata')
     }
 })
 

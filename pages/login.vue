@@ -54,7 +54,6 @@ let countdownInterval = null
 const loaded = ref(false)
 
 onMounted(() => {
-  user.loadFromStorage()
   loaded.value = true
 
   if (user.isAuthenticated) {
@@ -95,6 +94,7 @@ async function login() {
   if (result?.success) {
     localStorage.setItem('tentativiLogin', '0')
     localStorage.removeItem('loginBlockUntil')
+    console.log("LOGIN result:", result)
     user.setUser(result.username, result.email, result.categoria)
     await navigateTo('/impianti')
   } else {
