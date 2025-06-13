@@ -4,13 +4,11 @@ import { requireAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
   const user = await requireAdmin(event)
-  const username = user.username
-  const categoria = user.categoria
 
   const url = getRouterParam(event, 'url')
   const body = await readBody(event)
-  const add: string[] = body.add || []
-  const del: string[] = body.del || []
+  const add: string[] = Array.isArray(body.add) ? body.add : []
+  const del: string[] = Array.isArray(body.del) ? body.del : []
 
   if (!url) {
     throw createError({ statusCode: 400, statusMessage: 'URL impianto mancante' })

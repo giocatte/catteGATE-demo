@@ -5,7 +5,7 @@
             Torna alla lista impianti
         </NuxtLink>
         <div class="flex flex-row justify-between">
-            <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Modifica Impianto</h1>
+            <h1 class="title">Modifica Impianto</h1>
             <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error"
                 variant="outline" class="p-2" @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
         </div>
@@ -18,7 +18,8 @@
                         <UInput required v-model="form.nome" placeholder="Nome impianto" class="w-full" />
                     </UFormField>
                     <UFormField label="URL impianto">
-                        <UInput disabled v-model="form.url" placeholder="URL impianto" class="w-full cursor-not-allowed">
+                        <UInput disabled v-model="form.url" placeholder="URL impianto"
+                            class="w-full cursor-not-allowed">
                             <template #leading>
                                 <p v-if="form.url">{{ form.url }}.remotegate.it</p>
                             </template>
@@ -49,19 +50,20 @@
                     </UFormField>
 
                     <UFormField label="Scadenza impianto">
-                        <UPopover>
-                            <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
-                                {{ modelValue ? df.format(modelValue.toDate()) : 'Scadenza impianto' }}
-                            </UButton>
-
-                            <template #content>
-                                <UCalendar v-model="modelValue" class="p-2" />
-                            </template>
-                        </UPopover>
+                        <div class="flex flex-row items-center gap-x-5">
+                            <UPopover>
+                                <UButton label="Scadenza impianto" color="neutral" variant="subtle"
+                                    icon="i-lucide-calendar" />
+                                <template #content>
+                                    <UCalendar v-model="modelValue" class="p-2" />
+                                </template>
+                            </UPopover>
+                            <p class="text-base">{{ new DateFormatter('it-IT').format(new Date(form.scadenzaimpianto)) }}</p>
+                        </div>
                     </UFormField>
 
                     <UButton type="submit" label="Salva impianto" color="success" variant="subtle" size="xl"
-                        class="justify-center font-semibold lg:col-span-2 lg:mt-5 lg:max-w-64 lg:justify-self-center"
+                        class="btn submit"
                         trailing-icon="ion:checkmark-circle-outline" />
                 </form>
             </UContainer>
@@ -72,20 +74,18 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { reactive } from 'vue'
-import { DateFormatter, getLocalTimeZone, now } from '@internationalized/date'
+import { DateFormatter } from '@internationalized/date'
 
-const df = new DateFormatter('it-IT', {
-    dateStyle: 'medium'
-})
-// Inizializza la data con quella odierna
-const modelValue = shallowRef(now(getLocalTimeZone()))
+const df = new DateFormatter('it-IT', { dateStyle: 'medium' })
+
+const modelValue = shallowRef() //shallowRef(now(getLocalTimeZone()))  // Inizializza la data con quella odierna
 
 // Associa la data selezionata a nuovo.scadenzaimpianto
 watch(modelValue, (newDate) => {
     const jsDate = newDate.toDate()
+    jsDate.setHours(jsDate.getHours() + 2) // Add 2 hours
     form.scadenzaimpianto = jsDate.toISOString().split('T')[0] // YYYY-MM-DD
 })
-
 
 const route = useRoute()
 const router = useRouter()
@@ -146,6 +146,11 @@ const form = reactive({
     stato: impianto.value?.stato || '',
     scadenzaimpianto: impianto.value?.scadenzaimpianto || ''
 })
+if (impianto.value?.scadenzaimpianto.length) {
+    const jsDate = new Date(impianto.value.scadenzaimpianto)
+    jsDate.setHours(jsDate.getHours() + 2) // Add 2 hours
+    form.scadenzaimpianto = jsDate.toISOString().split('T')[0] // YYYY-MM-DD
+}
 
 const getAutocompleteFields = (async () => {
     try {
@@ -163,12 +168,10 @@ const getAutocompleteFields = (async () => {
 })
 
 async function salvaModifiche() {
-    const { error } = await useAsyncData(() =>
-        useFetch(`/api/remotegate/impianti/${url}`, {
-            method: 'PUT' as any,
-            body: form
-        })
-    )
+    const { error } = await useFetch(`/api/remotegate/impianti/${url}`, {
+        method: 'PUT' as any,
+        body: form
+    })
 
     if (error.value) {
         toast.add({
@@ -225,5 +228,3 @@ async function eliminaImpianto(nome: string, url: string) {
     }
 }
 </script>
-
-<style scoped></style>

@@ -4,9 +4,28 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.title {
+  @apply text-2xl text-white font-bold text-center;
+}
+
+.btn {
+  @apply bg-background-btn font-semibold text-btn hover:bg-background-btn-hover hover:text-btn-hover shadow-2xl hover:shadow-xs cursor-pointer;
+  &.submit {
+    @apply justify-center lg:col-span-2 lg:mt-5 lg:justify-self-center;
+  }
+  &:disabled{
+    @apply bg-gray-600 cursor-not-allowed
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-background-top: var(--background-top);
+  --color-background-btn: var(--color-btn);
+  --color-background-btn-hover: var(--color-btn-hover);
+  --color-btn: var(--text-btn);
+  --color-btn-hover: var(--text-btn-hover);
+
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -42,9 +61,19 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --font-display: "Roboto", sans-serif;
 }
 
 :root {
+  --background: #649027;
+  --background-top: #ffffff;
+  --sidebar: #eaf0e2;
+  --ui-text: oklch(13.441% 0.00002 271.152);
+  --color-btn: #ffffff;
+  --text-btn: #2a860e;
+  --color-btn-hover: #ffffff;
+  --text-btn-hover: #3dbc15;
+
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.13 0.028 261.692);
   --popover: oklch(1 0 0);
@@ -68,7 +97,6 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.625rem;
-  --sidebar: #74993f;
   --sidebar-foreground: oklch(0.13 0.028 261.692);
   --sidebar-primary: oklch(0.21 0.034 264.665);
   --sidebar-primary-foreground: oklch(0.985 0.002 247.839);
@@ -76,15 +104,19 @@
   --sidebar-accent-foreground: oklch(0.21 0.034 264.665);
   --sidebar-border: oklch(0.928 0.006 264.531);
   --sidebar-ring: oklch(0.707 0.022 261.325);
-  --background: #649027;
-  --background-top: #fff;
   --foreground: oklch(0.13 0.028 261.692);
 }
 
 .dark {
   --background: oklch(0.13 0.028 261.692);
-  --background-top: #000;
-  --foreground: oklch(0.985 0.002 247.839);
+  --background-top: #3c5816;
+  --foreground: oklch(98.463% 0.00181 249.248);
+  --ui-text: oklch(98.463% 0.00181 249.248);
+  --color-btn: #3c5816;
+  --text-btn: #ffffff;
+  --color-btn-hover: #81c522;
+  --text-btn-hover: #ffffff;
+
   --card: oklch(0.13 0.028 261.692);
   --card-foreground: oklch(0.985 0.002 247.839);
   --popover: oklch(0.13 0.028 261.692);

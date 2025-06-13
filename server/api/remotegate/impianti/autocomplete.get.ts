@@ -1,9 +1,9 @@
 import { defineEventHandler, getCookie } from "h3";
 import pool from "@/server/utils/db";
-import { requireAdmin } from "~/server/utils/auth";
+import { requireUser } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  const user = await requireAdmin(event)
+  const user = await requireUser(event)
   const username = user.username
   const categoria = user.categoria
 

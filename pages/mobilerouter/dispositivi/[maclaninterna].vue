@@ -7,9 +7,7 @@
         </NuxtLink>
         <UContainer class="contenitore_main">
             <div class="flex flex-row justify-between">
-                <h1 class="w-fit text-2xl text-info-700 font-bold text-center">Modifica Dispositivo</h1>
-                <!-- <UButton v-if="dispositivo" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error"
-                variant="outline" class="p-2" /> -->
+                <h1 class="title">Modifica Dispositivo</h1>
             </div>
             <div v-if="pending">Caricamento...</div>
             <div v-else>
@@ -86,7 +84,7 @@
                     </UFormField>
                     <!-- <USelect required v-model="form." :items="['DA AVVIARE', 'ATTIVO', 'EXPIRED']" placeholder="Stato" /> -->
                     <UButton type="submit" label="Salva modifiche" color="success" variant="subtle" size="xl"
-                        class="justify-center font-semibold" trailing-icon="ion:checkmark-circle-outline" />
+                        class="btn submit" trailing-icon="ion:checkmark-circle-outline" />
                 </form>
             </div>
         </UContainer>
@@ -156,7 +154,7 @@ const form = reactive({
 })
 
 const data = await $fetch<{ stato: string[], sito: string[], modello: string[] }>('/api/mobilerouter/dispositivi/autocomplete')
-console.log("data:", data)
+// console.log("data:", data)
 modelli.value = data.modello || []
 stati.value = data.stato || []
 siti.value = data.sito || []

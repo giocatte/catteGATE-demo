@@ -1,7 +1,7 @@
 <template>
   <div id="contenitore" v-if="loaded" class="flex flex-col items-center justify-center gap-y-5">
     <h1>I tuoi impianti remoti, <b>sempre con te</b></h1>
-    <img class="size-48" src="/images/logo.png" />
+    <img class="size-64" src="/images/logo_remotegate_login.png" alt="Logo Remotegate Login" draggable="false" />
 
     <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
       <!-- <UInput v-model="username" placeholder="Username" size="lg" required class="w-full" type="text"
@@ -94,7 +94,7 @@ async function login() {
   if (result?.success) {
     localStorage.setItem('tentativiLogin', '0')
     localStorage.removeItem('loginBlockUntil')
-    console.log("LOGIN result:", result)
+    // console.log("LOGIN result:", result)
     user.setUser(result.username, result.email, result.categoria)
     await navigateTo('/impianti')
   } else {

@@ -1,12 +1,12 @@
 <!-- pages/mobilerouter/index.vue -->
 <template>
-    <div class="relative contenitore_main">
-        <div class="flex flex-row items-center justify-between mb-2">
-            <h1 class="text-2xl text-info-700 font-bold">Gestione Mobile Router</h1>
+    <div class="contenitore_main">
+        <div class="flex flex-row items-center justify-between">
+            <h1 class="title">Gestione Mobile Router</h1>
         </div>
-        <USeparator color="info" label="Filtri di ricerca" />
+        <USeparator :ui="{ border: 'border-black' }" label="Filtri di ricerca" class="text-default" />
 
-        <div class="grid grid-cols-1 xl:grid-cols-4 gap-3 mb-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             <UInput v-model="filtro" placeholder="MAC o Seriale" autofocus color="info" />
             <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
@@ -18,30 +18,36 @@
             <img src="/images/spinningball.gif" class="worker mx-auto" />
         </div>
 
-        <USeparator v-if="!loading" :label="`Dispositivi trovati: ${total}`" color="info" />
+        <USeparator v-if="!loading" :ui="{ border: 'border-black' }" :label="`Dispositivi trovati: ${total}`" />
 
-        <div v-if="routerList.length" class="flex flex-col gap-y-3 xl:grid grid-cols-3 xl:gap-x-2.5">
-            <UCard v-for="router in routerList" :key="router.maclaninterna" :ui="{
-                root: 'rounded-md',
-                header: 'p-1.5 sm:px-4 flex items-center justify-between bg-accented rounded-t-sm',
-                body: 'p-1.5 sm:px-4 overflow-hidden grid grid-cols-10',
+        <div v-if="routerList.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-8">
+            <UCard v-for="router in routerList" :key="router.maclaninterna" variant="soft" :ui="{
+                root: 'rounded-xl border-px',
+                header: 'p-1.5 sm:px-8 lg:py-4 flex flex-row items-start justify-between pr-4 bg-background-top text-default rounded-t-xl',
+                body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
+                footer: 'p-2 sm:px-8 lg:py-4'
             }">
                 <template #header>
                     <div>
-                        <p class="text-md">LAN MAC: <b>{{ router.maclaninterna }}</b></p>
-                        <p class="text-sm">Seriale: {{ router.seriale }}</p>
+                        <UTooltip :text="router.maclaninterna">
+                            <p class="text-md xl:text-lg text-ellipsis line-clamp-1">LAN MAC: <span class="font-bold">{{
+                                router.maclaninterna }}</span></p>
+                        </UTooltip>
+                        <p class="text-xs xl:text-sm">Seriale: {{ router.seriale }}</p>
                     </div>
-                    <UBadge color="info" variant="soft">{{ router.stato || 'N/D' }}</UBadge>
+                    <UBadge :ui="{ base: 'ring-background/50 text-background' }" variant="outline">
+                        {{ router.stato || 'N/D' }}
+                    </UBadge>
                 </template>
 
                 <template #default>
-                    <div class="col-span-9 flex flex-col gap-y-1">
-                        <UBadge color="neutral" variant="outline">
-                            Modello: <b v-if="router.modello">{{ router.modello }}</b>
-                        </UBadge>
-                        <UBadge color="neutral" variant="outline">
-                            Sito assegnato: <b v-if="router.sito">{{ router.sito }}</b>
-                        </UBadge>
+                    <div class="col-span-8 flex flex-col gap-y-0.5">
+                        <p class="text-sm">
+                            Modello: <span class="font-semibold" v-if="router.modello">{{ router.modello }}</span>
+                        </p>
+                        <p class="text-sm">
+                            Sito assegnato: <span class="font-semibold" v-if="router.sito">{{ router.sito }}</span>
+                        </p>
                     </div>
                     <div class="col-start-11 flex flex-col justify-evenly">
                         <ULink :to="`/mobilerouter/dispositivi/${router.maclaninterna}`" class="cursor-pointer">
@@ -52,15 +58,15 @@
             </UCard>
         </div>
 
-        <div class="mt-4 mb-6 flex items-center justify-center gap-x-5">
-            <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" show-edges :sibling-count="1"
-                color="secondary" variant="soft" active-color="info" />
-            <div>
-                <UInputNumber v-model="pageSize" :step="3" :min="3" :max="total" orientation="vertical"
-                    color="secondary" variant="soft" class="max-w-16" />
-                <UBadge label="Elementi per Pagina" variant="outline" color="neutral" />
-            </div>
+    <div class="mt-4 mb-6 flex items-center justify-center gap-5" :class="$device.isMobile ? 'flex-col' : 'flex-row'">
+        <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
+            :sibling-count="$device.isMobile ? 2 : 1" variant="soft" active-color="success" />
+        <div class="flex flex-row items-center gap-1">
+            <p>Elementi per Pagina</p>
+            <UInputNumber v-model="pageSize" :step="3" :min="3" :max="total / 2" orientation="vertical"
+                color="secondary" variant="soft" class="max-w-16" />
         </div>
+    </div>
     </div>
 </template>
 
@@ -75,7 +81,7 @@ const filtro = ref('')
 const selectedStato = ref<string[]>([])
 const selectedSito = ref<string[]>([])
 const page = ref(1)
-const pageSize = ref(15)
+const pageSize = ref(useDevice().isMobile ? 6 : 15)
 
 const routerList = ref<any[]>([])
 const total = ref(0)

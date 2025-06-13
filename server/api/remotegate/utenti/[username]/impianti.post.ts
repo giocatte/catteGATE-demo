@@ -6,9 +6,11 @@ export default defineEventHandler(async (event) => {
   const user = await requireAdmin(event)
 
   const username = getRouterParam(event, 'username')
+  console.log('Username param:', username)
+
   const body = await readBody(event)
-  const add: string[] = body.add || []
-  const del: string[] = body.del || []
+  const add: string[] = Array.isArray(body.add) ? body.add : []
+  const del: string[] = Array.isArray(body.del) ? body.del : []
 
   if (!username) {
     throw createError({ statusCode: 400, statusMessage: 'Username utente mancante' })
@@ -30,8 +32,8 @@ export default defineEventHandler(async (event) => {
     if (add.length > 0) {
       for (const url of add) {
         await client.query(
-          'INSERT INTO tbr_utente_impianto (urlimpianto, username) VALUES ($1, $2) ON CONFLICT DO NOTHING',
-          [url, username]
+          'INSERT INTO tbr_utente_impianto (username, urlimpianto) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+          [username, url]
         )
       }
     }
@@ -50,43 +52,3 @@ export default defineEventHandler(async (event) => {
     client.release()
   }
 })
-
-/*
-
-  let aggiunti = 0;
-  let rimossi = 0;
-
-  if (Array.isArray(body.add)) {
-    for (const url of body.add) {
-      await pool.query(
-        `
-        INSERT INTO tbr_utente_impianto (username, urlimpianto)
-        VALUES ($1, $2)
-        ON CONFLICT DO NOTHING
-      `,
-        [username, url]
-      );
-      aggiunti++;
-    }
-  }
-
-  if (Array.isArray(body.del)) {
-    for (const url of body.del) {
-      await pool.query(
-        `
-        DELETE FROM tbr_utente_impianto
-        WHERE username = $1 AND urlimpianto = $2
-      `,
-        [username, url]
-      );
-      rimossi++;
-    }
-  }
-
-  return {
-    success: true,
-    message: `Aggiunti: ${aggiunti}, Rimossi: ${rimossi}`,
-  };
-});
-
-*/

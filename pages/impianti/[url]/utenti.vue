@@ -5,9 +5,7 @@
         <Icon name="ion:arrow-back" />
         <p class="w-fit text-sm">Torna agli impianti</p>
       </NuxtLink>
-      <h1 v-if="!loading" class="w-fit text-2xl font-bold text-green-600">
-        Impianto {{ nomeImpianto }}
-      </h1>
+      <h1 v-if="!loading" class="title">Impianto {{ nomeImpianto }}</h1>
     </div>
 
     <div v-if="loading" class="text-center py-4">
@@ -15,7 +13,7 @@
     </div>
 
     <div v-else class="flex flex-col gap-y-4">
-      <UAccordion v-model="openPanels" :items="accordionItems" :unmount-on-hide="false" type="multiple" class="cursor-pointer">
+      <UAccordion :items="accordionItems" :unmount-on-hide="false" type="multiple">
         <template #body="{ item }">
           <!-- Utenti associati -->
           <template v-if="item.key === 'associati'">
@@ -26,19 +24,22 @@
                   @click="filtroAssociati = ''" />
               </template>
             </UInput>
-            <div class="flex flex-col lg:grid lg:grid-cols-2 gap-1.5">
+            <div class="flex flex-col lg:grid lg:grid-cols-2 gap-1.5 mt-2">
               <UCard
                 v-for="utente in utentiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? utentiAssociatiFiltrati.length : 10)"
                 :key="utente.id"
                 :ui="{ root: 'border border-green-400 shadow-sm xl:min-w-3/5 xl:ml-8', body: 'p-1 xl:py-1.5 xl:px-2.5 flex items-center justify-between' }">
                 <template #default>
-                  <p class="font-semibold">{{ utente.data?.nome }} {{ utente.data?.cognome }} ({{ utente.id }})</p>
-                  <UButton icon="ion:close-circle-outline" color="error" variant="ghost"
+                  <p class="font-semibold text-base">
+                    {{ utente.data?.nome }} {{ utente.data?.cognome }}
+                    {{ (utente.data?.nome || utente.data?.cognome) ? '- ' : '' }}{{ utente.data?.email }}
+                  </p>
+                  <UButton icon="ion:close-circle-outline" color="error" variant="ghost" class="cursor-pointer"
                     @click="aggiornaAssociazioni(utente.id, false)" />
                 </template>
               </UCard>
-              <UButton v-if="utentiAssociatiFiltrati.length > 10" variant="ghost" size="sm" class="mt-2 self-center"
-                @click="mostraTuttiAssociati = !mostraTuttiAssociati">
+              <UButton v-if="utentiAssociatiFiltrati.length > 10" variant="ghost" size="sm"
+                class="mt-2 self-center cursor-pointer" @click="mostraTuttiAssociati = !mostraTuttiAssociati">
                 {{ mostraTuttiAssociati ? 'Mostra meno' : 'Mostra tutti' }}
               </UButton>
             </div>
@@ -53,19 +54,22 @@
                   @click="filtroAssociabili = ''" />
               </template>
             </UInput>
-            <div class="flex flex-col lg:grid lg:grid-cols-2 gap-1.5">
+            <div class="flex flex-col lg:grid lg:grid-cols-2 gap-1.5 mt-2">
               <UCard
                 v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 12)"
                 :key="utente.id"
                 :ui="{ root: 'border border-blue-400 shadow-sm xl:min-w-3/5 xl:ml-8', body: 'p-1 xl:py-1.5 xl:px-2.5 flex items-center justify-between' }">
                 <template #default>
-                  <p class="font-semibold">{{ utente.data?.nome }} {{ utente.data?.cognome }} ({{ utente.id }})</p>
-                  <UButton icon="ion:add-circle-outline" color="success" variant="ghost"
+                  <p class="font-semibold text-base">
+                    {{ utente.data?.nome }} {{ utente.data?.cognome }}
+                    {{ (utente.data?.nome || utente.data?.cognome) ? '- ' : '' }}{{ utente.data?.email }}
+                  </p>
+                  <UButton icon="ion:add-circle-outline" color="success" variant="ghost" class="cursor-pointer"
                     @click="aggiornaAssociazioni(utente.id, true)" />
                 </template>
               </UCard>
-              <UButton v-if="utentiAssociabiliFiltrati.length > 12" variant="ghost" size="sm" class="mt-2 self-center"
-                @click="mostraTuttiAssociabili = !mostraTuttiAssociabili">
+              <UButton v-if="utentiAssociabiliFiltrati.length > 12" variant="ghost" size="sm"
+                class="mt-2 self-center cursor-pointer" @click="mostraTuttiAssociabili = !mostraTuttiAssociabili">
                 {{ mostraTuttiAssociabili ? 'Mostra meno' : 'Mostra tutti' }}
               </UButton>
             </div>
@@ -103,6 +107,7 @@ const utentiAssociatiFiltrati = computed(() =>
   utentiAssociati.value.filter(u =>
     u.data?.nome?.toLowerCase().includes(filtroAssociati.value.toLowerCase()) ||
     u.data?.cognome?.toLowerCase().includes(filtroAssociati.value.toLowerCase()) ||
+    u.data?.email.toLowerCase().includes(filtroAssociati.value.toLowerCase()) ||
     u.id.toLowerCase().includes(filtroAssociati.value.toLowerCase())
   )
 )
@@ -111,6 +116,7 @@ const utentiAssociabiliFiltrati = computed(() =>
   utentiAssociabili.value.filter(u =>
     u.data?.nome?.toLowerCase().includes(filtroAssociabili.value.toLowerCase()) ||
     u.data?.cognome?.toLowerCase().includes(filtroAssociabili.value.toLowerCase()) ||
+    u.data?.email.toLowerCase().includes(filtroAssociabili.value.toLowerCase()) ||
     u.id.toLowerCase().includes(filtroAssociabili.value.toLowerCase())
   )
 )

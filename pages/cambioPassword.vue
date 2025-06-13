@@ -1,7 +1,7 @@
 <template>
     <div class="relative contenitore_main">
         <div class="flex flex-row items-center justify-start">
-            <h1 class="text-2xl text-green-600 font-bold text-center">Cambio password</h1>
+            <h1 class="title">Cambio password</h1>
         </div>
         <UContainer>
             <div class="w-full min-h-20">
@@ -52,9 +52,9 @@
                         </template>
                     </UInput>
                 </UFormField>
-                <UButton :disabled="!enableSubmit" type="submit" label="Salva" color="success" variant="subtle"
-                    size="xl" class="row-start-4 col-start-3 max-w-40 flex justify-center"
-                    trailing-icon="lucide:circle-check" />
+                <UButton :disabled="!enableSubmit" type="submit" label="Salva" color="success" variant="solid" size="xl"
+                    class="btn submit"
+                    trailing-icon="ion:checkmark-circle-outline" />
             </form>
         </UContainer>
         <p v-if="error" class="text-error font-semibold text-2xl">{{ error }}</p>
@@ -93,8 +93,8 @@ const { data: utente, pending, error } = await useAsyncData(() =>
         password: string
     }>(`/api/remotegate/utenti/${user.username}`)
 )
-console.log("utente.value.password", utente.value?.password)
-console.log("compare:", bcrypt.compareSync('123456', utente.value?.password || ''))
+// console.log("utente.value.password", utente.value?.password)
+// console.log("compare:", bcrypt.compareSync('123456', utente.value?.password || ''))
 
 const form = reactive({
     username: utente.value?.username,
@@ -116,36 +116,36 @@ const toast = useToast()
 
 
 const comparePasswords = () => {
-    console.log("comparePasswords")
+    // console.log("comparePasswords")
     if (!utente.value?.password) {
         pwdError.value = 'Errore nel recupero password Utente, eseguire Logout-Login. Se il probelma persiste contattare un amministratore.'
         return { verifica: 'dbPwd', esito: false }
     }
     else if (oldPassword.value) {
-        console.log("oldpassword", oldPassword.value)
-        console.log("utente.value?.password", utente.value?.password)
+        // console.log("oldpassword", oldPassword.value)
+        // console.log("utente.value?.password", utente.value?.password)
         const matchOld = bcrypt.compareSync(oldPassword.value, utente.value?.password || '')
-        console.log("match", matchOld)
+        // console.log("match", matchOld)
         if (!matchOld) {
             pwdError.value = 'Password diversa da quella Corrente.'
             return { verifica: 'oldPwd', esito: false }
         }
         else pwdError.value = ''
     } if (newPassword.value) {
-        console.log("newpasswd", newPassword.value)
+        // console.log("newpasswd", newPassword.value)
         if (newPassword.value === oldPassword.value) {
             pwdError.value = 'La Nuova Password deve essere diversa da quella Corrente.'
             return { verifica: 'newPwd', esito: false }
         }
         else pwdError.value = ''
     } if (confirmPassword.value) {
-        console.log("confpassword", confirmPassword.value)
+        // console.log("confpassword", confirmPassword.value)
         if (confirmPassword.value !== newPassword.value) {
             pwdError.value = 'Conferma Password diversa dalla Nuova Password.'
             return { verifica: 'confPwd', esito: false }
         }
         else {
-            console.log("no problem")
+            // console.log("no problem")
             pwdError.value = ''
             enableSubmit.value = true
             return { verifica: 'final', esito: true }

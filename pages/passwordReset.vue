@@ -4,7 +4,7 @@
             <Icon name="ion:arrow-back" />
             Torna alla login
         </NuxtLink>
-        <div class="flex flex-row items-center justify-evenly lg:justify-between">
+        <div class="flex flex-row items-center justify-between">
             <h1 class="text-2xl text-green-600 font-bold text-center">Recupero password</h1>
         </div>
         <div v-if="!token">

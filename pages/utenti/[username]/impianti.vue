@@ -5,9 +5,7 @@
                 <Icon name="ion:arrow-back" />
                 <p class="w-fit text-sm">Torna agli utenti</p>
             </NuxtLink>
-            <h1 v-if="!loading" class="w-fit text-2xl font-bold text-green-600">
-                Utente {{ username }}
-            </h1>
+            <h1 v-if="!loading" class="title">Utente {{ username }}</h1>
         </div>
         <div v-if="loading" class="text-center py-4">
             <img src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." />
@@ -111,6 +109,7 @@ const impiantiAssociabiliFiltrati = computed(() =>
 
 
 onMounted(async () => {
+  const username = route.params.username
     try {
         const { data: associati } = await useFetch(`/api/remotegate/utenti/${username}/impianti`, { params: { associati: true } })
         const { data: associabili } = await useFetch(`/api/remotegate/utenti/${username}/impianti`, { params: { associati: false } })
@@ -122,8 +121,9 @@ onMounted(async () => {
     }
 })
 
-async function aggiornaAssociazioni(id: string, associare: boolean) {
-    const body = associare ? { add: [id] } : { del: [id] }
+async function aggiornaAssociazioni(url: string, associare: boolean) {
+  const username = route.params.username
+    const body = associare ? { add: [url] } : { del: [url] }
 
     const { data, error } = await useFetch(`/api/remotegate/utenti/${username}/impianti`, {
         method: 'POST',
@@ -132,17 +132,17 @@ async function aggiornaAssociazioni(id: string, associare: boolean) {
 
     if (!error.value && data.value?.success) {
         if (associare) {
-            const impianto = impiantiAssociabili.value.find(i => i.id === id)
+            const impianto = impiantiAssociabili.value.find(i => i.id === url)
             if (impianto) {
                 impiantiAssociati.value.push(impianto)
-                impiantiAssociabili.value = impiantiAssociabili.value.filter(i => i.id !== id)
+                impiantiAssociabili.value = impiantiAssociabili.value.filter(i => i.id !== url)
                 toast.add({ title: 'Associazione riuscita', description: `Impianto ${impianto.id} associato a '${username}'`, color: 'success' })
             }
         } else {
-            const impianto = impiantiAssociati.value.find(i => i.id === id)
+            const impianto = impiantiAssociati.value.find(i => i.id === url)
             if (impianto) {
                 impiantiAssociabili.value.push(impianto)
-                impiantiAssociati.value = impiantiAssociati.value.filter(i => i.id !== id)
+                impiantiAssociati.value = impiantiAssociati.value.filter(i => i.id !== url)
                 toast.add({ title: 'Dissociazione riuscita', description: `Impianto ${impianto.id} dissociato da '${username}'`, color: 'success' })
             }
         }

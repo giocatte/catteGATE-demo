@@ -11,8 +11,8 @@
                     <div class="size-8" />
                 </template>
             </ClientOnly>
-            <USeparator color="primary" size="md" />
-            <UNavigationMenu :items="items" orientation="vertical" highlight highlight-color="primary">
+            <!-- <USeparator color="primary" size="md" /> -->
+            <UNavigationMenu :items="items" orientation="vertical" highlight highlight-color="primary" class="mt-6">
                 <template #separator>
                     <USeparator color="info" class="m-2.5" />
                 </template>

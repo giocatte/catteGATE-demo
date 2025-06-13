@@ -12,7 +12,7 @@ export class Common {
     
     // Se non c'è sottodominio o è www, usa default
     if (!subdomain || subdomain === 'www' || subdomain === host || subdomain.includes('localhost')) {
-      return 'default'
+      return 'remotegate_it'
     }
     
     return subdomain.toLowerCase()

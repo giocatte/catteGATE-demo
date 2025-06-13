@@ -1,11 +1,11 @@
 <template>
   <div class="contenitore_main">
-    <div class="flex flex-row items-center justify-evenly lg:justify-between">
-      <h1 class="text-2xl text-green-600 font-bold text-center">Gestione Utenti</h1>
-      <UButton v-if="user?.categoria !== 'Utente'" to="/utenti/nuovo" label="Nuovo" color="primary" variant="outline"
+    <div class="flex flex-row items-center justify-between">
+      <h1 class="title">Gestione Utenti</h1>
+      <UButton v-if="user?.categoria !== 'Utente'" to="/utenti/nuovo" label="Nuovo" variant="solid" class="btn"
         icon="ion:add-circle-outline" />
     </div>
-    <USeparator color="info" label="Filtri di ricerca" />
+    <USeparator :ui="{ border: 'border-black' }" label="Filtri di ricerca" class="text-default" />
 
     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
       <UInput v-model="search.email" placeholder="Email" autofocus />
@@ -21,42 +21,44 @@
       <img src="/images/spinningball.gif" class="worker mx-auto" />
     </div>
 
-    <USeparator v-if="!loading" :label="`Utenti trovati: ${utentiFiltrati.length}`" color="info" />
+    <USeparator v-if="!loading" :ui="{ border: 'border-black' }" :label="`Utenti trovati: ${utentiFiltrati.length}`" />
     <div v-if="utentiFiltrati && utentiFiltrati.length"
-      class="flex flex-col gap-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-x-2.5">
-      <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{
-        root: 'rounded-md',
-        header: 'p-1.5 sm:px-4 flex items-center justify-between bg-accented text-default rounded-t-sm',
-        body: 'p-1.5 sm:px-4 overflow-hidden grid grid-cols-10',
-        footer: 'p-2 sm:px-4'
-      }">
+      class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-8">
+      <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft"
+        :ui="{
+          root: 'rounded-xl border-px',
+          header: 'p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+          body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
+          footer: 'p-2 sm:px-8 lg:py-4'
+        }">
         <template #header>
-          <b class="text-md xl:text-lg">{{ utente.email }}</b>
-          <!-- <UBadge :color="utente.valido ? 'neutral' : 'error'" variant="subtle">
-            <b>{{ utente.valido ? 'Valido' : 'Non Valido' }}</b>
-          </UBadge> -->
+          <UTooltip :text="utente.email">
+            <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1">{{ utente.email }}</p>
+          </UTooltip>
+          <p class="text-xs xl:text-sm">{{ utente.nome }} {{ utente.cognome }}
+          </p>
         </template>
         <template #default>
-          <div class="col-span-8 flex flex-col gap-y-1">
+          <div class="col-span-8 flex flex-col gap-y-0.5">
             <!-- <UBadge color="neutral" variant="outline">
               Username: <b>{{ utente.username }}</b></UBadge> -->
-            <UBadge v-if="utente.nome" color="neutral" variant="outline">
-              Nome: <b>{{ utente.nome }}</b></UBadge>
-            <UBadge v-if="utente.cognome" color="neutral" variant="outline">
-              Cognome: <b>{{ utente.cognome }}</b></UBadge>
-            <UBadge v-if="utente.societa" color="neutral" variant="outline">
-              Società: <b>{{ utente.societa }}</b></UBadge>
-            <UBadge color="neutral" variant="outline">
-              Categoria: <b>{{ utente.categoria }}</b></UBadge>
-            <UBadge color="neutral" variant="outline">
-              Responsabile: <b>{{ utente.usernameresponsabile }}</b></UBadge>
+            <p v-if="utente.nome" class="text-sm">
+              Nome: <span class="font-semibold">{{ utente.nome }}</span></p>
+            <p v-if="utente.cognome" class="text-sm">
+              Cognome: <span class="font-semibold">{{ utente.cognome }}</span></p>
+            <p v-if="utente.societa" class="text-sm">
+              Società: <span class="font-semibold">{{ utente.societa }}</span></p>
+            <p class="text-sm">
+              Categoria: <span class="font-semibold">{{ utente.categoria }}</span></p>
+            <p class="text-sm">
+              Responsabile: <span class="font-semibold">{{ utente.usernameresponsabile }}</span></p>
           </div>
-          <div class="col-start-10 flex flex-col justify-evenly">
-            <ULink :to="`/utenti/${utente.username}/impianti`" class="cursor-pointer">
-              <UBadge icon="lucide:network" color="info" variant="soft" size="lg" />
-            </ULink>
+          <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
             <ULink :to="`/utenti/${utente.username}`" class="cursor-pointer">
-              <UBadge icon="ion:edit" color="success" variant="soft" size="lg" />
+              <UBadge icon="lucide:pencil" size="lg" variant="soft" color="warning" class="bg-background-top text-warning"  />
+            </ULink>
+            <ULink :to="`/utenti/${utente.username}/impianti`" class="cursor-pointer">
+              <UBadge icon="lucide:network" size="lg" variant="soft" color="info" class="bg-background-top text-info"  />
             </ULink>
           </div>
         </template>

@@ -5,7 +5,7 @@
         <Icon name="ion:arrow-back" />
         <p class="w-fit text-sm">Torna alla lista utenti</p>
       </NuxtLink>
-      <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Crea Nuovo Utente</h1>
+      <h1 class="title">Crea Nuovo Utente</h1>
     </div>
     <UContainer>
       <form @submit.prevent="creaUtente" class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
@@ -45,7 +45,7 @@
         </UFormField>
 
         <UButton type="submit" label="Crea Utente" color="success" variant="subtle" size="xl"
-          class="justify-center font-semibold lg:col-span-2 lg:mt-5 lg:max-w-40 lg:justify-self-center"
+          class="btn submit"
           trailing-icon="ion:checkmark-circle-outline" />
       </form>
     </UContainer>

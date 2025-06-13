@@ -1,26 +1,22 @@
 <template>
-    <UContainer class="w-full overflow-hidden max-w-full p-0 m-0"
-        :class="!pathsToExclude.includes(useRoute().path) ? 'xl:max-w-[83vw] xl:fixed xl:top-0 xl:right-0' : ''">
+    <UContainer class="w-full overflow-hidden max-w-full px-0 xl:m-0"
+        :class="!pathsToExclude.includes(route.path) ? 'xl:max-w-full xl:fixed xl:top-0 xl:right-0' : ''">
+        <Particles v-if="route.path === '/login'" />
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
             <div v-if="user.isAuthenticated">
-                <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" />
-                <nav class="w-full grid grid-cols-3 items-center justify-items-center">
-                    <p class="w-full text-lg font-bold">
-                        {{ route.path.includes('mobilerouter') ? 'Mobile Router Manager' : 'Remotegate' }}
-                    </p>
-                    <NuxtLink to="/impianti" class="flex items-center justify-center size-fit">
-                        <img src="/images/logo.png" alt="Logo Remotegate" class="size-10">
-                    </NuxtLink>
-                    <!-- <UBadge :label="user.username" icon="lucide:user" color="neutral" size="md" variant="outline" /> -->
-                    <USlideover class="xl:hidden bg-default" v-model:open="openMobileSideBar"
-                        @close="openMobileSideBar = false" :ui="{ header: 'min-h-14 py-0', close: 'mr-1' }">
-                        <UButton icon="lucide:menu" color="primary" variant="ghost" size="xl"
-                            class="justify-self-end mr-1" />
+                <!-- <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" /> -->
+                <nav
+                    class="w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024]">
 
+                    <UButton icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
+                        class="absolute top-0 left-0 lg:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
+                    <USlideover v-model:open="openSlider" @close="toggleSlider()"
+                        close-icon="lucide:x" side="left"
+                        :ui="{ content: 'bg-sidebar lg:max-w-xs', header: 'min-h-[60px] py-0', close: 'mr-1 cursor-pointer' }">
                         <template #title>
                             <ClientOnly v-if="!colorMode?.forced">
                                 <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral"
-                                    variant="ghost" @click="isDark = !isDark" class="ml-1" />
+                                    variant="ghost" @click="handleBtnDarkMode" class="ml-1" />
 
                                 <template #fallback>
                                     <div class="size-8" />
@@ -28,16 +24,21 @@
                             </ClientOnly>
                         </template>
                         <template #body>
-                            <UNavigationMenu :items="itemsMobile" orientation="vertical" highlight
-                                highlight-color="neutral" />
+                            <UNavigationMenu v-if="user.username" :items="navigationItems" orientation="vertical"
+                                highlight highlight-color="neutral" />
                         </template>
                         <template #footer>
                             Remotegate v2.0.0
                         </template>
                     </USlideover>
+                    <img src="/images/logo_remotegate_orizz.png" alt="Logo Remotegate" class="lg:mr-8">
+                    <!-- <NuxtLink to="/impianti" class="flex items-center justify-center size-fit">
+                        <img src="/images/logo_remotegate_login.png" alt="Logo Remotegate" class="size-10">
+                    </NuxtLink> -->
+                    <!-- <UBadge :label="user.username" icon="lucide:user" color="neutral" size="md" variant="outline" /> -->
                 </nav>
             </div>
-            <div v-else class="w-full flex items-center bg-background-top">
+            <div v-else class="w-full flex items-center bg-background-top px-10">
                 <ClientOnly v-if="!colorMode?.forced">
                     <div class="flex-1/3">
                         <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral" variant="ghost"
@@ -50,7 +51,7 @@
                 </ClientOnly>
                 <div class="flex-1/3 flex justify-center">
                     <NuxtLink href="https://www.criotherm.com" target="_blank">
-                        <img src="/images/czlogo.png" class="size-14" alt="Criotherm Logo" />
+                        <img src="/images/czlogo.png" alt="Logo Remotegate" class="size-10">
                     </NuxtLink>
                 </div>
                 <NuxtLink href="https://www.criotherm.com/remotegate/" target="_blank"
@@ -59,16 +60,18 @@
                 </NuxtLink>
             </div>
         </div>
-        <USeparator class="bg-accented" size="md" />
-        <slot />
+        <!-- <USeparator class="bg-accented" size="md" /> -->
+        <UContainer class="lg:max-w-full lg:px-0 lg:mx-0">
+            <slot />
+        </UContainer>
     </UContainer>
 </template>
 
 <script setup lang="ts">
 import { useUserStore } from '@/stores/user'
-import { USeparator } from '#components'
 import { computed } from 'vue'
 import { getNavigationItems } from '~/composables/navigationItems.client'
+import Particles from '~/components/Particles.vue'
 
 const colorMode = useColorMode()
 const isDark = computed({
@@ -85,7 +88,12 @@ const pathsToExclude = ['/login', '/passwordReset']
 
 const user = useUserStore()
 
-const openMobileSideBar = ref(false)
+const openSlider = ref(false)
+defineShortcuts({
+    s: () => toggleSlider()
+})
+
+const toggleSlider = (() => openSlider.value = !openSlider.value)
 
 onMounted(() => {
     if (colorMode.value !== colorMode.preference) {
@@ -94,8 +102,14 @@ onMounted(() => {
 })
 
 const emit = defineEmits(['close'])
-const itemsMobile = computed(() => getNavigationItems(emit))
+const navigationItems = computed(() => getNavigationItems((event, ...args) => {
+    if (event === 'close') {
+        toggleSlider()
+    }
+}))
 
+const handleBtnDarkMode = (() => {
+    isDark.value = !isDark.value
+    toggleSlider()
+})
 </script>
-
-<style scoped></style>

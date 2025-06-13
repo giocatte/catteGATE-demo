@@ -2,7 +2,7 @@
 <template>
     <div class="relative contenitore_main">
         <div class="flex flex-row items-center justify-between">
-            <h1 class="text-2xl text-info-700 font-bold">Log Accessi</h1>
+            <h1 class="title">Log Accessi</h1>
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-4 gap-3">
@@ -90,7 +90,7 @@ async function fetchLogs() {
             }
         })
         logAccessi.value = data.data
-        console.log("Siti from api:", data.siti)
+        // console.log("Siti from api:", data.siti)
         autocomplete.value.sito = data.siti || []
         total.value = data.pagination?.total || 0
     } catch (e) {

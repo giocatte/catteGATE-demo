@@ -1,11 +1,11 @@
 <template>
-  <div class="relative contenitore_main">
-    <div class="flex flex-row items-center justify-evenly lg:justify-between">
-      <h1 class="text-2xl text-green-600 font-bold text-center">Gestione Impianti</h1>
-      <UButton v-if="user?.categoria !== 'Utente'" to="/impianti/nuovo" label="Nuovo" color="primary" variant="outline"
-        icon="ion:add-circle-outline" />
+  <div class="contenitore_main">
+    <div class="flex flex-row items-center justify-between">
+      <h1 class="title">Gestione Impianti</h1>
+      <UButton v-if="user?.categoria !== 'Utente'" to="/impianti/nuovo" label="Nuovo" icon="ion:add-circle-outline"
+        variant="solid" class="btn" />
     </div>
-    <USeparator color="info" label="Filtri di ricerca" />
+    <USeparator :ui="{ border: 'border-black' }" label="Filtri di ricerca" class="text-default" />
 
     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
       <UInput v-model="filtro" placeholder="Nome o URL" autofocus />
@@ -25,15 +25,17 @@
       <img src="/images/spinningball.gif" class="worker mx-auto" />
     </div>
 
-    <USeparator v-if="!loading" :label="`Impianti trovati: ${impianti.length}`" color="info" />
-    <div v-if="impianti && impianti.length"
-      class="flex flex-col gap-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-x-2.5">
-      <UCard v-for="impianto in impianti" :key="impianto.url" variant="soft" :ui="{
-        root: 'rounded-md',
-        header: 'p-1.5 sm:px-4 flex flex-col items-start bg-accented text-default rounded-t-sm',
-        body: 'p-1.5 sm:px-4 overflow-hidden grid grid-cols-10',
-        footer: 'p-2 sm:px-4'
-      }">
+    <USeparator v-if="!loading" :ui="{ border: 'border-black' }" :label="`Impianti trovati: ${impianti.length}`" />
+    <div v-if="impianti && impianti.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
+      :class="impianti.length > 3 ? 'xl:grid-cols-4' : impianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
+      <UCard v-for="impianto in impianti" :key="impianto.url" variant="soft"
+        :class="impianto.router?.ip_vpn ? 'border-[#3dbc15] shadow-[0_0_10px_1px_#3dbc15]' : 'border-gray-600 shadow-[0_0_10px_1px_#4a5565]'"
+        :ui="{
+          root: 'rounded-xl border-px',
+          header: 'p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+          body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
+          footer: 'p-2 sm:px-8 lg:py-4'
+        }">
         <template #header>
           <UTooltip :text="impianto.nome">
             <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1">{{ impianto.nome }}</p>
@@ -45,34 +47,46 @@
         </template>
 
         <template #default>
-          <div class="col-span-9 flex flex-col gap-y-1">
-            <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
-              Stato: <b v-if="impianto.stato">{{ impianto.stato }}</b></UBadge>
-            <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
-              Cliente: <b v-if="impianto.cliente">{{ impianto.cliente }}</b></UBadge>
-            <UBadge color="neutral" variant="outline">
-              Scadenza: <b v-if="impianto.scadenzaimpianto">{{ new DateFormatter('it-IT').format(new
-                Date(impianto.scadenzaimpianto)) }}</b></UBadge>
-            <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
-              Commessa: <b v-if="impianto.commessa">{{ impianto.commessa }}</b></UBadge>
-            <UBadge v-if="user.isAdmin" color="neutral" variant="outline">
-              Tipo Impianto: <b v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</b></UBadge>
+          <div class="col-span-8 flex flex-col gap-y-0.5">
+            <p v-if="user.isAdmin" class="text-sm">
+              Stato:
+              <!-- <UBadge v-if="impianto.stato" :label="impianto.stato" class="font-semibold py-0.5" variant="subtle"
+                :color="getStatoColor(impianto.stato)" /> -->
+              <span v-if="impianto.stato" class="font-semibold px-1.5 py-0.5 border-[1px] border-transparent rounded-md"
+                :class="getStatoClass(impianto.stato)">
+                {{ impianto.stato }}
+              </span>
+            </p>
+            <p v-if="user.isAdmin" class="text-sm">
+              Cliente: <span class="font-semibold" v-if="impianto.cliente">{{ impianto.cliente }}</span></p>
+            <p class="text-sm">
+              Scadenza: <span class="font-semibold" v-if="impianto.scadenzaimpianto">{{ new
+                DateFormatter('it-IT').format(new
+                  Date(impianto.scadenzaimpianto)) }}</span></p>
+            <p v-if="user.isAdmin" class="text-sm">
+              Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
+            <p v-if="user.isAdmin" class="text-sm">
+              <img v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
+                :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block">
+              <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
+            </p>
           </div>
-          <div class="col-start-11 flex flex-col justify-evenly">
-            <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
-              <UBadge icon="ion:edit" color="success" variant="soft" size="lg" />
-            </ULink>
-            <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}/utenti`" class="cursor-pointer">
-              <UBadge icon="ion:people" color="info" variant="soft" size="lg" />
-            </ULink>
-            <a :href="`/api/remotegate/impianti/${impianto.url}/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`"
-              target="_blank" external class="cursor-pointer">
-              <UBadge icon="ion:open-outline" color="success" variant="soft" size="lg" />
+          <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
+            <a v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
+              :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
+              <UBadge icon="lucide:external-link" variant="subtle" color="success"
+                class="size-16 rounded-lg p-2 bg-background-top text-background"
+                :ui="{ leadingIcon: 'w-full h-full' }" />
             </a>
-
-            <!-- <UButton @click="accediAImpianto(impianto.url)" target="_blank" external class="cursor-pointer">
-              <UBadge icon="ion:open-outline" color="success" variant="soft" size="lg" />
-            </UButton> -->
+            <div class="flex flex-row gap-x-2 items-center justify-center">
+              <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
+                <UBadge icon="lucide:pencil" size="lg" variant="solid" color="warning"
+                  class="bg-background-top text-warning" />
+              </ULink>
+              <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}/utenti`" class="cursor-pointer">
+                <UBadge icon="ion:people" size="lg" variant="solid" color="info" class="bg-background-top text-info" />
+              </ULink>
+            </div>
           </div>
         </template>
 
@@ -105,6 +119,7 @@ import { ref, watch, onMounted } from 'vue'
 import { DateFormatter, Time } from '@internationalized/date'
 
 const user = useUserStore()
+const config = useRuntimeConfig()
 
 const filtro = ref('')
 const tipoImpianto = ref('')
@@ -175,7 +190,8 @@ async function fetchImpianti() {
 
     if (Array.isArray(data)) {
       impianti.value = data;
-      user.isSuperAdmin ? getMobileRouters() : null
+      // user.isSuperAdmin ? getMobileRouters() : null
+      getMobileRouters()
     }
   } catch (error) {
     console.error('Error fetching impianti:', error);
@@ -192,7 +208,7 @@ async function fetchAutocomplete() {
       cliente?: string[],
       commessa?: string[],
       stato?: string[]
-    } = await $fetch('/api/remotegate/impianti/autocomplete');
+    } = await $fetch<{ tipoimpianto?: string[], cliente?: string[], commessa?: string[], stato?: string[] }>('/api/remotegate/impianti/autocomplete');
 
     if (data) {
       autocomplete.value = {
@@ -221,6 +237,75 @@ async function getMobileRouters() {
     })
     impianto.router = router.data[0] ? router.data[0] : {}
   })
+}
+
+const getStatoClass = (stato: string) => {
+  let css = '';
+  switch (stato.toUpperCase()) {
+    case 'EXPIRED':
+      css += 'bg-[#787878]/50'
+      break;
+    case 'DA AVVIARE':
+      css += 'bg-warning/50'
+      break;
+    case 'ATTIVO':
+      css += 'bg-success/40'
+      break;
+
+    default:
+      break;
+  }
+  return css
+}
+
+const getImgTipoImpianto = (tipo: string) => {
+  let imgUrl = undefined;
+  if (tipo.length) {
+    switch (tipo.toLowerCase()) {
+      case 'pco web':
+        imgUrl = '/images/logo_pweb.png'
+        break;
+      case 'xweb':
+        imgUrl = '/images/logo_xweb.png'
+        break;
+      case 'plantmanager':
+        imgUrl = '/images/logo_plantmanager.png'
+        break;
+      case 'plantmanager xs':
+        imgUrl = '/images/logo_plantmanager_xs.png'
+        break;
+      case 'plantmanager lt':
+        imgUrl = '/images/logo_plantmanager_lt.png'
+        break;
+      case 'plantmanager ld':
+        imgUrl = '/images/logo_plantmanager_ld.png'
+        break;
+      case 'kis':
+        imgUrl = '/images/logo_kis.png'
+        break;
+      case 'web server':
+        imgUrl = '/images/logo_webserver.png'
+        break;
+
+      default:
+        imgUrl = undefined
+        break;
+    }
+  }
+  return imgUrl
+}
+
+const getStatoColor = (stato: string): "error" | "success" | "primary" | "secondary" | "info" | "warning" | "neutral" | undefined => {
+  switch (stato.toUpperCase()) {
+    case 'EXPIRED':
+      return 'neutral'
+    case 'DA AVVIARE':
+      return 'warning'
+    case 'ATTIVO':
+      return 'success'
+    default:
+      return undefined
+  }
 }
 
 const accediAImpianto = async (url: string) => {

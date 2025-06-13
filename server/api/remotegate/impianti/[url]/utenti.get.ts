@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
 
     if (mostraAssociati) {
       result = await pool.query(
-        `SELECT u.username AS id, u.nome, u.cognome, u.categoria, u.valido
+        `SELECT u.username AS id, u.nome, u.cognome, u.categoria, u.valido, u.email
          FROM tbr_utente_impianto t
          JOIN utente u ON t.username = u.username
          WHERE t.urlimpianto = $1
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
       );
     } else {
       result = await pool.query(
-        `SELECT u.username AS id, u.nome, u.cognome, u.categoria, u.valido
+        `SELECT u.username AS id, u.nome, u.cognome, u.categoria, u.valido, u.email
          FROM utente u
          WHERE u.valido = true
          AND NOT EXISTS (
@@ -45,6 +45,7 @@ export default defineEventHandler(async (event) => {
       data: {
         nome: u.nome,
         cognome: u.cognome,
+        email: u.email,
         categoria: u.categoria,
         valido: u.valido,
       },

@@ -1,12 +1,12 @@
 <template>
     <div class="contenitore_main">
         <div class="flex flex-row items-center justify-evenly xl:justify-between">
-            <h1 class="text-2xl text-green-600 font-bold text-center">Utenti Area Amministrativa</h1>
+            <h1 class="title">Utenti Area Amministrativa</h1>
             <UButton v-if="user?.categoria !== 'Utente'" to="/utenti/nuovo" label="Nuovo" color="primary"
                 variant="outline" icon="ion:add-circle-outline" />
         </div>
 
-        <div class="grid grid-cols-1 xl:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
             <UInput v-model="search.email" placeholder="Email" autofocus color="info" />
             <UInput v-model="search.username" placeholder="Username" />
             <UInput v-model="search.nome" placeholder="Nome" />

@@ -27,7 +27,9 @@ export default defineNuxtConfig({
     "@nuxt/ui",
     "@pinia/nuxt", // ✅ questo va bene
     "@vite-pwa/nuxt",
-    "@nuxtjs/device"
+    "@nuxtjs/device",
+    "@nuxtjs/google-fonts",
+    'nuxt-particles'
   ],
   css: [
     "~/assets/css/main.css",
@@ -35,6 +37,15 @@ export default defineNuxtConfig({
   ui: {
     colorMode: true,
     fonts: false,
+  },
+  googleFonts: {
+    families: {
+      Roboto: true,
+    }
+  },
+  particles: {
+    mode: 'full', // 'full' | 'slim' | 'basic' | 'custom'
+    lazy: true
   },
   icon: {
     serverBundle: {

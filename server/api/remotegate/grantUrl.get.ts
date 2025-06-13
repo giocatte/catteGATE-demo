@@ -5,7 +5,7 @@ import { Base64 } from 'js-base64'
 import { getTenantDatabaseConnection } from '~/server/utils/dbMR'
 import { Common } from '~/server/utils/common'
 import { logger } from '~/server/utils/logger'
-import { requireAdmin } from '~/server/utils/auth'
+import { requireUser } from '~/server/utils/auth'
 
 const SELECT_VISIBILITA_IMPIANTO = `
   SELECT urlimpianto, impianto.loginuser, impianto.loginpassword, impianto.percorsoiniziale
@@ -27,7 +27,7 @@ const INSERT_SESSIONE = `
 export default defineEventHandler(async (event) => {
     logger.info('=== GRANT URL START ===')
 
-    const user = await requireAdmin(event)
+    const user = await requireUser(event)
     const sessionId = user.id;
     logger.info(`User: ${user.username}, SessionID: ${sessionId}, Categoria: ${user.categoria}`)
 

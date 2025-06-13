@@ -5,9 +5,9 @@
             Torna alla lista utenti
         </NuxtLink>
         <div class="flex flex-row justify-between">
-            <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Modifica Utente</h1>
+            <h1 class="title">Modifica Utente</h1>
             <UButton v-if="user.isSuperAdmin && utente" icon="ion:ios-trash-outline" label="Elimina Utente"
-                color="error" variant="outline" class="p-2" @click="eliminaUtente(utente?.username)" />
+                color="error" variant="outline" class="btn p-2" @click="eliminaUtente(utente?.username)" />
         </div>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
@@ -57,9 +57,8 @@
                     <UCheckbox required v-model="form.valido" :description="form.valido ? 'Valido' : 'Non valido'"
                         color="success" :disabled="user.username === utente?.username" />
                 </UFormField> -->
-                    <UButton type="submit" label="Salva modifiche" color="success" variant="subtle" size="xl"
-                        class="col-span-2 place-self-center w-full max-w-48 mt-8 justify-center font-semibold"
-                        trailing-icon="ion:checkmark-circle-outline" />
+                    <UButton type="submit" label="Salva utente" color="success" variant="subtle" size="xl"
+                        class="btn submit" trailing-icon="ion:checkmark-circle-outline" />
                 </form>
             </UContainer>
         </div>

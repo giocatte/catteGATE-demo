@@ -2,7 +2,7 @@
 <template>
     <div class="relative contenitore_main">
         <div class="flex flex-row items-center justify-between mb-2">
-            <h1 class="text-2xl text-info-700 font-bold">Certificati firmati</h1>
+            <h1 class="title">Certificati firmati</h1>
         </div>
 
         <div class="not-xl:mb-4">
@@ -81,7 +81,7 @@ async function fetchCertificati() {
     try {
         const data = await $fetch('/api/mobilerouter/certificati', { params: { page: page.value, perPage: pageSize.value } })
         certificatiFirmati.value = data.certificati
-        console.log("certificatiFirmati:", certificatiFirmati.value)
+        // console.log("certificatiFirmati:", certificatiFirmati.value)
         certificatiFirmatiAdmin.value = data.certAdmin
         total.value = data.pagination?.totalCert || 0
         totalAdmin.value = data.paginationAdmin.totalCertAdmin || 0

@@ -5,7 +5,7 @@
                 <Icon name="ion:arrow-back" />
                 <p class="w-fit text-sm">Torna alla lista dispositivi</p>
             </NuxtLink>
-            <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Inserisci nuovo dispositivo</h1>
+            <h1 class="title">Inserisci nuovo dispositivo</h1>
         </div>
 
         <UAlert v-if="!macDisponibile && !loading" title="Nessun MAC disponibile"
@@ -83,7 +83,7 @@ onMounted(async () => {
                 sitiDisponibili.value.push(sito)
             })
             macDisponibile.value = true
-            console.log("Dati ricevuti:", data.value)
+            // console.log("Dati ricevuti:", data.value)
         }
     } catch (e) {
         macDisponibile.value = false

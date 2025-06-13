@@ -5,7 +5,7 @@
                 <Icon name="ion:arrow-back" />
                 <p class="w-fit text-sm">Torna alla lista impianti</p>
             </NuxtLink>
-            <h1 class="w-fit text-2xl text-green-600 font-bold text-center">Inserisci nuovo impianto</h1>
+            <h1 class="title">Inserisci nuovo impianto</h1>
         </div>
         <UContainer>
             <form @submit.prevent="inserisciNuovoImpianto"
@@ -94,8 +94,8 @@
                     </UPopover>
                 </UFormField>
 
-                <UButton type="submit" label="Crea impianto" color="success" variant="subtle" size="xl"
-                    class="justify-center font-semibold lg:col-span-2 lg:mt-5 lg:max-w-40 lg:justify-self-center"
+                <UButton type="submit" label="Crea impianto" color="success" variant="solid" size="xl"
+                    class="btn submit"
                     trailing-icon="ion:checkmark-circle-outline" />
             </form>
         </UContainer>
@@ -105,17 +105,16 @@
 <script setup lang="ts">
 import { onMounted, reactive, watch, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { DateFormatter, getLocalTimeZone, now } from '@internationalized/date'
+import { DateFormatter } from '@internationalized/date'
 
-const df = new DateFormatter('it-IT', {
-    dateStyle: 'medium'
-})
+const df = new DateFormatter('it-IT', { dateStyle: 'medium' })
 
 const modelValue = shallowRef() //shallowRef(now(getLocalTimeZone()))  // Inizializza la data con quella odierna
 
 // Associa la data selezionata a nuovo.scadenzaimpianto
 watch(modelValue, (newDate) => {
     const jsDate = newDate.toDate()
+    jsDate.setHours(jsDate.getHours() + 2) // Add 2 hours
     nuovo.scadenzaimpianto = jsDate.toISOString().split('T')[0] // YYYY-MM-DD
 })
 
