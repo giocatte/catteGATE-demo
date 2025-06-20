@@ -9,12 +9,12 @@
 }
 
 .btn {
-  @apply bg-background-btn font-semibold text-btn hover:bg-background-btn-hover hover:text-btn-hover shadow-2xl hover:shadow-xs cursor-pointer;
+  @apply bg-background-btn text-btn hover:bg-background-btn-hover hover:text-btn-hover font-semibold shadow-2xl hover:shadow-xs cursor-pointer;
   &.submit {
     @apply justify-center lg:col-span-2 lg:mt-5 lg:justify-self-center;
   }
-  &:disabled{
-    @apply bg-gray-600 cursor-not-allowed
+  &:disabled {
+    @apply hover:bg-background-btn cursor-not-allowed;
   }
 }
 
@@ -65,7 +65,8 @@
 }
 
 :root {
-  --background: #649027;
+  --background: #7ba650;
+  --ui-primary: #7ba650;
   --background-top: #ffffff;
   --sidebar: #eaf0e2;
   --ui-text: oklch(13.441% 0.00002 271.152);
@@ -109,7 +110,8 @@
 
 .dark {
   --background: oklch(0.13 0.028 261.692);
-  --background-top: #3c5816;
+  --ui-primary: #78aa32;
+  --background-top: #4a6b1b;
   --foreground: oklch(98.463% 0.00181 249.248);
   --ui-text: oklch(98.463% 0.00181 249.248);
   --color-btn: #3c5816;

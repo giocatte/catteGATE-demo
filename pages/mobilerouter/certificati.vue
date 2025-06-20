@@ -5,27 +5,36 @@
             <h1 class="title">Certificati firmati</h1>
         </div>
 
-        <div class="not-xl:mb-4">
-            <UTabs :items="items" color="info" class="max-w-96" v-on:update:model-value="adminToggle = !adminToggle" />
+        <div class="not-xl:mb-4 flex flex-row justify-between items-center">
+            <UTabs :items="items" color="primary" class="max-w-96"
+                v-on:update:model-value="adminToggle = !adminToggle" />
+
+            <PendingCerts />
         </div>
 
-        <USeparator :label="`Certificati trovati: ${!loading ? adminToggle ? totalAdmin : total : ''}`" color="info" />
+        <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+            { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
+        ]" />
 
-        <UTable v-if="loading" :data="caricamentoItems" :columns="certificatiColumns" loading loading-color="info"
+        <p class="found">{{ `Certificati trovati: ${!loading ? adminToggle ? totalAdmin : total : ''}` }}</p>
+
+        <UTable v-if="loading" :data="caricamentoItems" :columns="certificatiColumns" loading loading-color="primary"
             loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
         <UTable v-if="!loading && certificatiFirmati.length" v-show="!adminToggle" sticky :data="certificatiFirmati"
-            :columns="certificatiColumns" />
+            :columns="certificatiColumns" class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2" />
         <UTable v-if="!loading && certificatiFirmatiAdmin.length" v-show="adminToggle" sticky
-            :data="certificatiFirmatiAdmin" :columns="certificatiColumns" />
+            :data="certificatiFirmatiAdmin" :columns="certificatiColumns"
+            class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2"
+            :ui="{ base: 'rounded-lg', td: 'px-1.5 py-2.5' }" />
 
         <div class="not-xl:mt-4 mb-6 flex items-center justify-center gap-x-5">
-            <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" show-edges :sibling-count="1"
-                color="secondary" variant="soft" active-color="info" />
+            <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
+                :sibling-count="$device.isMobile ? 2 : 1" color="neutral" variant="soft" />
             <div>
-                <UBadge color="secondary" variant="outline">
+                <UBadge color="neutral" variant="outline" class="flex flex-col xl:flex-row">
                     <span class="text-xs text-center">Righe/Pagina</span>
-                    <UInputNumber v-model="pageSize" :min="5" :max="total" orientation="vertical" color="secondary"
-                        variant="soft" class="max-w-16" />
+                    <UInputNumber v-model="pageSize" :min="10" :max="total" orientation="vertical" variant="soft"
+                        class="max-w-16" :ui="{ increment: '*:text-background', decrement: '*:text-background' }" />
                 </UBadge>
             </div>
         </div>
@@ -35,8 +44,11 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, computed } from 'vue'
 import type { TabsItem, TableColumn } from '@nuxt/ui'
+import ConfirModal from '~/components/ConfirModal.vue'
 import { h, resolveComponent } from 'vue'
+import PendingCerts from '~/components/PendingCerts.vue'
 const UButton = resolveComponent('UBadge')
+const toast = useToast()
 
 const items = ref<TabsItem[]>([
     {
@@ -49,9 +61,6 @@ const items = ref<TabsItem[]>([
     }
 ])
 
-const filtro = ref('')
-const selectedStato = ref<string[]>([])
-const selectedSito = ref<string[]>([])
 const page = ref(1)
 const pageSize = ref(10)
 
@@ -92,6 +101,23 @@ async function fetchCertificati() {
     }
 }
 
+const openModal = ref(false)
+const modalTitle = ref('')
+let onCloseModal: (result: boolean) => void
+
+function handleModalClose(val: boolean) {
+    openModal.value = false
+    onCloseModal?.(val)
+}
+
+function chiediConferma(title: string): Promise<boolean> {
+    return new Promise((resolve) => {
+        modalTitle.value = title
+        openModal.value = true
+        onCloseModal = resolve
+    })
+}
+
 function downloadCrt(cert: any) {
     const link = document.createElement('a')
     link.href = `/api/mobilerouter/certificati/${cert.serial}`
@@ -103,7 +129,7 @@ function downloadCrt(cert: any) {
 }
 async function revocaCertificato(cert: any) {
     try {
-        const conferma = confirm(`Confermi la revoca del certificato CN="${cert.cn}"?`)
+        const conferma = await chiediConferma(`Confermi la revoca del certificato CN="${cert.cn}"?`)
         if (!conferma) return
 
         await $fetch('/api/mobilerouter/certificati/revoca', {
@@ -115,10 +141,20 @@ async function revocaCertificato(cert: any) {
             }
         })
         await fetchCertificati()
-        alert('Certificato revocato con successo.')
+        toast.add({
+            title: 'Certificato revocato',
+            description: `Certifiato CN="${cert.cn}" revocato con successo.`,
+            color: 'success',
+            icon: 'ion:checkmark-circle-outline'
+        });
     } catch (e) {
         console.error('Errore durante la revoca:', e)
-        alert('Errore durante la revoca del certificato.')
+        toast.add({
+            title: 'Errore',
+            description: `Errore nella revoca certifiato CN="${cert.cn}", errore: ${e}`,
+            color: 'error',
+            icon: 'ion:warning-outline'
+        });
     }
 }
 
@@ -179,13 +215,15 @@ const certificatiColumns: TableColumn<unknown>[] = [
                 h(UButton, {
                     icon: 'lucide:download',
                     variant: 'soft',
-                    color: 'info',
+                    color: 'primary',
+                    class: 'cursor-pointer',
                     onClick: () => downloadCrt(certificato)
                 }),
                 h(UButton, {
                     icon: 'lucide:ban',
                     variant: 'outline',
-                    color: 'red',
+                    color: 'error',
+                    class: 'cursor-pointer',
                     onClick: () => revocaCertificato(certificato)
                 })
             ])

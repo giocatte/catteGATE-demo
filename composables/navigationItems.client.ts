@@ -63,37 +63,6 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 ]
             },
             {
-                label: user.username,
-                icon: 'lucide:user',
-                class: 'font-bold',
-                defaultOpen: true,
-                children: [
-                    {
-                        label: "Profilo",
-                        to: "/utenti/" + user.username,
-                        icon: 'lucide:user-cog',
-                        onSelect: handleSelect
-                    },
-                    {
-                        label: "Cambio password",
-                        to: "/cambioPassword",
-                        icon: 'lucide:refresh-cw',
-                        onSelect: handleSelect
-                    },
-                    {
-                        label: "Logout",
-                        to: "/login",
-                        icon: 'lucide:log-out',
-                        class: 'hover:text-error',
-                        async onSelect() {
-                            handleSelect
-                            user.clearUser()
-                        }
-                    }
-                ]
-            },
-            { slot: 'separator' as const },
-            {
                 label: 'Mobile Router Manager',
                 icon: 'ion:arrow-graph-up-right',
                 defaultOpen: true,
@@ -118,54 +87,12 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         description: 'Lista certificati firmati',
                         icon: 'lucide:signature',
                         onSelect: handleSelect
-                    },
-                    // {
-                    //     label: 'Utenti',
-                    //     icon: 'lucide:users',
-                    //     children: [
-                    //         {
-                    //             label: 'Lista Utenti',
-                    //             to: "/mobilerouter/utenti",
-                    //             description: 'Visualizza la lista dei dispositivi',
-                    //             icon: 'lucide:list'
-                    //         },
-                    //         {
-                    //             label: 'Nuovo',
-                    //             to: "/mobilerouter/utenti/nuovo",
-                    //             description: 'Crea un nuovo utente',
-                    //             icon: 'lucide:plus'
-                    //         }
-                    //     ]
-                    // }
-                ]
-            }
-        ] satisfies NavigationMenuItem[]
-    }
-    else if (user.isAdmin) {
-        return [
-            {
-                label: "Impianti",
-                icon: 'lucide:network',
-                defaultOpen: true,
-                children: [
-                    {
-                        label: 'Lista impianti',
-                        to: "/impianti",
-                        description: 'Visualizza la lista degli impianti',
-                        icon: 'lucide:list',
-                        onSelect: handleSelect
-                    },
-                    {
-                        label: 'Nuovo impianto',
-                        to: "/impianti/nuovo",
-                        description: 'Crea un nuovo impianto',
-                        icon: 'lucide:plus',
-                        onSelect: handleSelect
                     }
                 ]
             },
+            { slot: 'separator' as const },
             {
-                label: user.username,
+                label: user.email,
                 icon: 'lucide:user',
                 class: 'font-bold',
                 defaultOpen: true,
@@ -186,10 +113,58 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         label: "Logout",
                         to: "/login",
                         icon: 'lucide:log-out',
-                        class: 'text-error',
+                        class: '*:group-hover:text-error mt-5',
                         async onSelect() {
-                            user.clearUser()
                             handleSelect
+                            user.clearUser()
+                        }
+                    }
+                ]
+            }
+        ] satisfies NavigationMenuItem[]
+    }
+    else if (user.isAdmin) {
+        return [
+            {
+                label: "Impianti",
+                icon: 'lucide:network',
+                defaultOpen: true,
+                children: [
+                    {
+                        label: 'Lista impianti',
+                        to: "/impianti",
+                        description: 'Visualizza la lista degli impianti',
+                        icon: 'lucide:list',
+                        onSelect: handleSelect
+                    }
+                ]
+            },
+            {
+                label: user.email,
+                icon: 'lucide:user',
+                class: 'font-bold',
+                defaultOpen: true,
+                children: [
+                    {
+                        label: "Profilo",
+                        to: "/utenti/" + user.username,
+                        icon: 'lucide:user-cog',
+                        onSelect: handleSelect
+                    },
+                    {
+                        label: "Cambio password",
+                        to: "/cambioPassword",
+                        icon: 'lucide:refresh-cw',
+                        onSelect: handleSelect
+                    },
+                    {
+                        label: "Logout",
+                        to: "/login",
+                        icon: 'lucide:log-out',
+                        class: '*:group-hover:text-error mt-5',
+                        async onSelect() {
+                            handleSelect
+                            user.clearUser()
                         }
                     }
                 ]
@@ -212,8 +187,9 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 ]
             },
             {
-                label: "Account - " + user.username,
+                label: user.email,
                 icon: 'lucide:user',
+                class: 'font-bold',
                 defaultOpen: true,
                 children: [
                     {
@@ -232,10 +208,10 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         label: "Logout",
                         to: "/login",
                         icon: 'lucide:log-out',
-                        class: 'text-error',
+                        class: '*:group-hover:text-error mt-5',
                         async onSelect() {
-                            user.clearUser()
                             handleSelect
+                            user.clearUser()
                         }
                     }
                 ]

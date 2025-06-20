@@ -17,7 +17,9 @@
             <img src="/images/spinningball.gif" class="worker mx-auto" />
         </div>
 
-        <USeparator v-if="!loading" :label="`Utenti trovati: ${utentiFiltrati.length}`" color="info" />
+        <!-- <USeparator v-if="!loading" :label="`Utenti trovati: ${utentiFiltrati.length}`" color="info" /> -->
+        <p class="found">{{ `Utenti trovati: ${utentiFiltrati.length}` }}</p>
+
         <div v-if="utentiFiltrati && utentiFiltrati.length"
             class="flex flex-col gap-y-3 xl:grid grid-cols-3 xl:gap-x-2.5">
             <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{

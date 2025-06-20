@@ -4,12 +4,12 @@
             <h1 class="title">Cambio password</h1>
         </div>
         <UContainer>
-            <div class="w-full min-h-20">
-                <UAlert v-show="pwdError" title="Errore" icon="ion:warning-outline" variant="subtle"
+            <div class="w-full min-h-20 my-5">
+                <UAlert v-show="pwdError" title="Errore" icon="ion:warning-outline" variant="solid"
                     :description="pwdError" color="error" />
             </div>
             <form v-if="utente" @submit.prevent="cambioPassword"
-                class="flex flex-col gap-3">
+                class="w-full flex flex-col xl:grid xl:grid-cols-3 gap-y-5 xl:gap-3">
                 <UFormField label="Vecchia password" required class="row-start-1 col-start-1">
                     <UInput required v-model="oldPassword" placeholder="Vecchia password" size="lg" class="w-full"
                         :ui="{ trailing: 'pe-1' }" :type="showOldPassword ? 'text' : 'password'"
@@ -24,7 +24,7 @@
                         </template>
                     </UInput>
                 </UFormField>
-                <UFormField label="Nuova password" required class="row-start-2 col-start-1">
+                <UFormField label="Nuova password" required class="row-start-1 col-start-2">
                     <UInput required v-model="newPassword" placeholder="Nuova password" size="lg" class="w-full"
                         :ui="{ trailing: 'pe-1' }" :type="showNewPassword ? 'text' : 'password'"
                         :disabled="oldPassword === '' || (comparePasswords().verifica === 'oldPwd' && comparePasswords().esito === false)"
@@ -38,7 +38,7 @@
                         </template>
                     </UInput>
                 </UFormField>
-                <UFormField label="Conferma Nuova password" required class="row-start-3 col-start-1">
+                <UFormField label="Conferma Nuova password" required class="row-start-1 col-start-3">
                     <UInput required v-model="confirmPassword" placeholder="Conferma Nuova password" size="lg"
                         class="w-full" :ui="{ trailing: 'pe-1' }" :type="showConfirmPassword ? 'text' : 'password'"
                         :disabled="newPassword === '' || (comparePasswords().verifica === 'newPwd' && comparePasswords().esito === false) || (comparePasswords().verifica === 'oldPwd' && comparePasswords().esito === false)"
@@ -53,8 +53,8 @@
                     </UInput>
                 </UFormField>
                 <UButton :disabled="!enableSubmit" type="submit" label="Salva" color="success" variant="solid" size="xl"
-                    class="btn submit"
-                    trailing-icon="ion:checkmark-circle-outline" />
+                    class="row-start-2 col-start-2 place-self-center btn w-44 mt-5 justify-center"
+                    icon="ion:checkmark-circle-outline" />
             </form>
         </UContainer>
         <p v-if="error" class="text-error font-semibold text-2xl">{{ error }}</p>
@@ -93,8 +93,6 @@ const { data: utente, pending, error } = await useAsyncData(() =>
         password: string
     }>(`/api/remotegate/utenti/${user.username}`)
 )
-// console.log("utente.value.password", utente.value?.password)
-// console.log("compare:", bcrypt.compareSync('123456', utente.value?.password || ''))
 
 const form = reactive({
     username: utente.value?.username,

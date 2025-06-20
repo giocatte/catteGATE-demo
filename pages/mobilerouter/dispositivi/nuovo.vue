@@ -2,8 +2,7 @@
     <div class="contenitore_main">
         <div class="flex flex-col w-fit">
             <NuxtLink to="/mobilerouter/dispositivi" class="backLink">
-                <Icon name="ion:arrow-back" />
-                <p class="w-fit text-sm">Torna alla lista dispositivi</p>
+                <Icon name="ion:arrow-back" />Torna alla lista dispositivi
             </NuxtLink>
             <h1 class="title">Inserisci nuovo dispositivo</h1>
         </div>
@@ -26,7 +25,7 @@
                 placeholder="Stato" />
 
             <UButton type="submit" label="Crea dispositivo" color="success" variant="subtle" size="xl"
-                class="justify-center font-semibold" trailing-icon="ion:checkmark-circle-outline"
+                class="justify-center font-semibold" icon="ion:checkmark-circle-outline"
                 :loading="salvataggio" />
         </form>
     </div>

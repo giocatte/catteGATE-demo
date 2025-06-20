@@ -2,19 +2,20 @@
     <div class="relative contenitore_main">
         <NuxtLink to="/login" class="backLink">
             <Icon name="ion:arrow-back" />
-            Torna alla login
+            Torna alla pagina di Login
         </NuxtLink>
         <div class="flex flex-row items-center justify-between">
-            <h1 class="text-2xl text-green-600 font-bold text-center">Recupero password</h1>
+            <h1 class="title">Recupero password</h1>
         </div>
+
         <div v-if="!token">
             <form @submit.prevent="requestReset"
-                class="max-w-3xl flex flex-col lg:grid xl:grid-cols-3 lg:items-end gap-3">
-                <UFormField description="Inserisci l'email associata al tuo utente:" required class="col-span-2">
+                class="max-w-3xl mx-auto flex flex-col lg:grid xl:grid-cols-3 lg:items-end gap-3">
+                <UFormField label="Inserisci l'email associata al tuo utente" required class="col-span-2">
                     <UInput v-model="email" placeholder="Email" class="w-full" required />
                 </UFormField>
                 <UButton type="submit" label="Richiedi recupero" color="success" variant="subtle" size="xl"
-                    class="max-w-fit flex justify-center" trailing-icon="ion:refresh-circle-sharp" />
+                    class="btn max-w-fit flex justify-center" icon="ion:refresh-circle-sharp" />
             </form>
             <p v-if="message" class="font-semibold text-2xl">{{ message }}</p>
         </div>

@@ -2,43 +2,65 @@
   <div class="contenitore_main">
     <div class="flex flex-row items-center justify-between">
       <h1 class="title">Gestione Impianti</h1>
-      <UButton v-if="user?.categoria !== 'Utente'" to="/impianti/nuovo" label="Nuovo" icon="ion:add-circle-outline"
-        variant="solid" class="btn" />
+      <UButton v-if="user.isSuperAdmin" to="/impianti/nuovo" label="Nuovo" icon="ion:add-circle-outline" variant="solid"
+        class="btn" />
     </div>
-    <USeparator :ui="{ border: 'border-black' }" label="Filtri di ricerca" class="text-default" />
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-      <UInput v-model="filtro" placeholder="Nome o URL" autofocus />
-      <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
+    <!-- <USeparator :ui="{ border: 'border-transparent', label: 'text-background-top' }" label="Filtri di ricerca" /> -->
+    <p class="found">Filtri di ricerca</p>
+
+    <div class="mx-auto flex flex-row items-center gap-x-5" :class="user.isAdmin ? 'xl:w-3/5' : 'xl:w-4/5'">
+      <UInput v-model="filtroNomeUrl" placeholder="Nome o URL" autofocus
+        :class="user.isAdmin ? 'flex-2/3' : 'flex-1/3'" />
+      <USelect placeholder="Stato connessione" :items="onlineStatusOptions" v-model="filtroOnline" color="neutral"
+        class="flex-1/3">
+        <template #content-top>
+          <p class="w-full text-center text-sm">Stato connessione:</p>
+        </template>
+      </USelect>
+      <USelectMenu v-if="user.isUtente" v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
         placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
-        :ui="{ input: 'pl-7' }" />
-      <template v-if="user.isAdmin">
+        class="flex-1/3" :ui="{ input: 'pl-7' }" />
+    </div>
+
+    <UCollapsible v-if="user.isAdmin" class="w-full flex flex-col items-center justify-center"
+      :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4' }">
+      <UButton icon="i-lucide-chevron-down" class="order-1 mb-2.5 p-0 text-white" size="xl" variant="ghost" />
+      <template #content>
+        <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
+          placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
+          :ui="{ input: 'pl-7' }" />
         <USelectMenu v-model="selectedCliente" :items="autocomplete.cliente" multiple placeholder="Seleziona cliente"
           :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
         <USelectMenu v-model="selectedCommessa" :items="autocomplete.commessa" multiple placeholder="Seleziona commessa"
           :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
         <USelect v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato" />
       </template>
-    </div>
+    </UCollapsible>
 
     <div v-if="loading" class="text-center">
       <img src="/images/spinningball.gif" class="worker mx-auto" />
     </div>
 
-    <USeparator v-if="!loading" :ui="{ border: 'border-black' }" :label="`Impianti trovati: ${impianti.length}`" />
-    <div v-if="impianti && impianti.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
-      :class="impianti.length > 3 ? 'xl:grid-cols-4' : impianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
-      <UCard v-for="impianto in impianti" :key="impianto.url" variant="soft"
-        :class="impianto.router?.ip_vpn ? 'border-[#3dbc15] shadow-[0_0_10px_1px_#3dbc15]' : 'border-gray-600 shadow-[0_0_10px_1px_#4a5565]'"
-        :ui="{
-          root: 'rounded-xl border-px',
-          header: 'p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
-          body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
-          footer: 'p-2 sm:px-8 lg:py-4'
-        }">
+    <p class="found mb-10">{{ `Impianti trovati: ${currentImpianti.length}` }}
+    </p>
+
+    <div v-if="currentImpianti && currentImpianti.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
+      :class="currentImpianti.length > 3 ? 'xl:grid-cols-4' : currentImpianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
+      <UCard v-for="impianto in currentImpianti" :key="impianto.url" variant="soft" :ui="{
+        root: 'bg-background-top/90 divide-none rounded-xl border-px',
+        header: 'relative p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+        body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
+        footer: 'p-2 sm:px-8 lg:py-4'
+      }">
         <template #header>
+          <UTooltip text="Stato connessione">
+            <div class="absolute top-2 right-2 rounded-full size-6"
+              :class="impianto.router?.ip_vpn ? 'bg-[#3dbc15]' : 'bg-gray-500'" />
+          </UTooltip>
+          <!-- :class="impianto.router?.ip_vpn ? 'bg-[#3dbc15] shadow-[0_0_10px_1px_#3dbc15]' : 'bg-gray-600 shadow-[0_0_10px_1px_#4a5565]'" /> -->
           <UTooltip :text="impianto.nome">
-            <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1">{{ impianto.nome }}</p>
+            <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-full">{{ impianto.nome }}</p>
           </UTooltip>
           <p class="text-xs xl:text-sm">
             <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
@@ -47,25 +69,21 @@
         </template>
 
         <template #default>
-          <div class="col-span-8 flex flex-col gap-y-0.5">
+          <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly">
             <p v-if="user.isAdmin" class="text-sm">
-              Stato:
-              <!-- <UBadge v-if="impianto.stato" :label="impianto.stato" class="font-semibold py-0.5" variant="subtle"
-                :color="getStatoColor(impianto.stato)" /> -->
-              <span v-if="impianto.stato" class="font-semibold px-1.5 py-0.5 border-[1px] border-transparent rounded-md"
+              Contratto:<span v-if="impianto.stato"
+                class="font-semibold px-1.5 py-0.5 border-[1px] border-transparent rounded-md"
                 :class="getStatoClass(impianto.stato)">
                 {{ impianto.stato }}
               </span>
             </p>
+            <p class="text-sm">Scadenza: <span class="font-semibold" v-if="impianto.scadenzaimpianto">{{ new
+              DateFormatter('it-IT').format(new Date(impianto.scadenzaimpianto)) }}</span></p>
             <p v-if="user.isAdmin" class="text-sm">
               Cliente: <span class="font-semibold" v-if="impianto.cliente">{{ impianto.cliente }}</span></p>
-            <p class="text-sm">
-              Scadenza: <span class="font-semibold" v-if="impianto.scadenzaimpianto">{{ new
-                DateFormatter('it-IT').format(new
-                  Date(impianto.scadenzaimpianto)) }}</span></p>
             <p v-if="user.isAdmin" class="text-sm">
               Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
-            <p v-if="user.isAdmin" class="text-sm">
+            <p class="text-sm">
               <img v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
                 :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block">
               <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
@@ -74,17 +92,18 @@
           <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
             <a v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
               :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
-              <UBadge icon="lucide:external-link" variant="subtle" color="success"
-                class="size-16 rounded-lg p-2 bg-background-top text-background"
+              <UBadge icon="lucide:arrow-up-right" variant="solid"
+                class="size-16 rounded-lg p-2 bg-background text-background-top"
                 :ui="{ leadingIcon: 'w-full h-full' }" />
             </a>
             <div class="flex flex-row gap-x-2 items-center justify-center">
-              <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
+              <ULink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
                 <UBadge icon="lucide:pencil" size="lg" variant="solid" color="warning"
-                  class="bg-background-top text-warning" />
+                  class="bg-yellow-500 text-background-top" />
               </ULink>
-              <ULink v-if="user.isAdmin" :to="`/impianti/${impianto.url}/utenti`" class="cursor-pointer">
-                <UBadge icon="ion:people" size="lg" variant="solid" color="info" class="bg-background-top text-info" />
+              <ULink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.url}/utenti`" class="cursor-pointer">
+                <UBadge icon="lucide:users-round" size="lg" variant="solid" color="info"
+                  class=" bg-blue-400 text-background-top" />
               </ULink>
             </div>
           </div>
@@ -116,7 +135,8 @@ definePageMeta({
 import { UInput, USelectMenu } from '#components'
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
-import { DateFormatter, Time } from '@internationalized/date'
+import { DateFormatter } from '@internationalized/date'
+import { useFiltersStore } from '@/stores/filters'
 
 const user = useUserStore()
 const config = useRuntimeConfig()
@@ -126,6 +146,37 @@ const tipoImpianto = ref('')
 const cliente = ref('')
 const commessa = ref('')
 const stato = ref('')
+
+const filtriImpianti = useFiltersStore().impianti
+
+const filtroNomeUrl = ref(filtriImpianti.nomeUrl)
+const filtroOnline = ref(filtriImpianti.online)
+const selectedTipo = ref(filtriImpianti.tipoImpianto)
+const selectedCliente = ref(filtriImpianti.cliente)
+const selectedCommessa = ref(filtriImpianti.commessa)
+const selectedStato = ref(filtriImpianti.stato)
+
+watch(filtroNomeUrl, (val) => filtriImpianti.nomeUrl = val)
+watch(selectedTipo, (val) => filtriImpianti.tipoImpianto = val)
+watch(selectedCliente, (val) => filtriImpianti.cliente = val)
+watch(selectedCommessa, (val) => filtriImpianti.commessa = val)
+watch(selectedStato, (val) => filtriImpianti.stato = val)
+watch(filtroOnline, (val) => {
+  // fetchImpianti()
+  getCurrentImpianti(val)
+})
+
+enum OnlineStatus {
+  Tutti = "Tutti gli impianti",
+  Connessi = "Connessi",
+  Disconnessi = "Disconnessi"
+}
+
+const onlineStatusOptions = [
+  { label: OnlineStatus.Tutti, value: OnlineStatus.Tutti },
+  { label: OnlineStatus.Connessi, value: OnlineStatus.Connessi },
+  { label: OnlineStatus.Disconnessi, value: OnlineStatus.Disconnessi }
+];
 
 interface Impianto {
   nome: string
@@ -149,17 +200,28 @@ interface Impianto {
 }
 
 const impianti = ref<Impianto[]>([])
+const impiantiOnline = ref<Impianto[]>([])
+const impiantiOffline = ref<Impianto[]>([])
+const currentImpianti = ref(impianti.value)
 const loading = ref(false)
 
-onMounted(() => {
-  fetchImpianti()
-  fetchAutocomplete()
+onMounted(async () => {
+  loading.value = true
+  await Promise.all([
+    fetchImpianti(),
+    fetchAutocomplete()
+  ])
+  loading.value = false
 })
 
-const selectedTipo = ref<string[]>([])
-const selectedCliente = ref<string[]>([])
-const selectedCommessa = ref<string[]>([])
-const selectedStato = ref<string[]>([])
+watch(impianti, () => {
+  getCurrentImpianti(filtroOnline.value)
+})
+
+// const selectedTipo = ref<string[]>([])
+// const selectedCliente = ref<string[]>([])
+// const selectedCommessa = ref<string[]>([])
+// const selectedStato = ref<string[]>([])
 
 const autocomplete = ref<{
   tipoimpianto: string[], cliente: string[], commessa: string[], stato: string[]
@@ -168,7 +230,7 @@ const autocomplete = ref<{
 })
 
 watch(
-  [filtro, tipoImpianto, cliente, commessa, stato, selectedTipo, selectedCliente, selectedCommessa, selectedStato],
+  [filtroNomeUrl, tipoImpianto, cliente, commessa, stato, selectedTipo, selectedCliente, selectedCommessa, selectedStato],
   () => {
     fetchImpianti();
     fetchAutocomplete();
@@ -176,11 +238,10 @@ watch(
 )
 
 async function fetchImpianti() {
-  loading.value = true;
   try {
     const data = await $fetch('/api/remotegate/impianti', {
       params: {
-        filtro: filtro.value,
+        filtro: filtroNomeUrl.value,
         tipoimpianto: selectedTipo.value,
         cliente: selectedCliente.value,
         commessa: selectedCommessa.value,
@@ -190,13 +251,13 @@ async function fetchImpianti() {
 
     if (Array.isArray(data)) {
       impianti.value = data;
-      // user.isSuperAdmin ? getMobileRouters() : null
+      impiantiOnline.value = []//impianti.value.filter(i => i.router?.ip_vpn)
+      impiantiOffline.value = []//impianti.value.filter(i => !i.router?.ip_vpn)
+      getCurrentImpianti(filtroOnline.value)
       getMobileRouters()
     }
   } catch (error) {
     console.error('Error fetching impianti:', error);
-  } finally {
-    loading.value = false;
   }
 }
 
@@ -236,8 +297,27 @@ async function getMobileRouters() {
       }
     })
     impianto.router = router.data[0] ? router.data[0] : {}
+    impianto.router?.ip_vpn ? impiantiOnline.value.push(impianto) : impiantiOffline.value.push(impianto)
   })
 }
+
+const getCurrentImpianti = ((val: OnlineStatus) => {
+  filtriImpianti.online = val
+  switch (val) {
+    case OnlineStatus.Tutti:
+      currentImpianti.value = impianti.value
+      break;
+    case OnlineStatus.Connessi:
+      currentImpianti.value = impiantiOnline.value
+      break;
+    case OnlineStatus.Disconnessi:
+      currentImpianti.value = impiantiOffline.value
+      break;
+
+    default:
+      break;
+  }
+})
 
 const getStatoClass = (stato: string) => {
   let css = '';

@@ -13,10 +13,10 @@ const transporter = nodemailer.createTransport({
 })
 
 
-console.log("config:", {
-  host: config.SMTP_Host,
-  port: config.SMTP_Port,
-})
+// console.log("config:", {
+//   host: config.SMTP_Host,
+//   port: config.SMTP_Port,
+// })
 transporter.verify((error, success) => {
   if (error) {
     console.error('Errore connessione SMTP:', error)

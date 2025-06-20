@@ -2,6 +2,7 @@ import { defineEventHandler, readBody } from "h3";
 import pool from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
+  const user = requireSuperAdmin(event)
   const body = await readBody(event);
   const {
     username,

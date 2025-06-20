@@ -4,10 +4,12 @@
         <div class="flex flex-row items-center justify-between">
             <h1 class="title">Gestione Mobile Router</h1>
         </div>
-        <USeparator :ui="{ border: 'border-black' }" label="Filtri di ricerca" class="text-default" />
+
+        <!-- <USeparator :ui="{ border: 'border-transparent', label: 'text-background-top' }" label="Filtri di ricerca" /> -->
+        <p class="found">Filtri di ricerca</p>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-            <UInput v-model="filtro" placeholder="MAC o Seriale" autofocus color="info" />
+            <UInput v-model="serialeMac" placeholder="MAC o Seriale" autofocus />
             <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
             <USelectMenu v-model="selectedSito" :items="autocomplete.sito" multiple placeholder="Seleziona sito"
@@ -18,11 +20,13 @@
             <img src="/images/spinningball.gif" class="worker mx-auto" />
         </div>
 
-        <USeparator v-if="!loading" :ui="{ border: 'border-black' }" :label="`Dispositivi trovati: ${total}`" />
+        <!-- <USeparator v-if="!loading" :ui="{ border: 'border-transparent', label: 'text-background-top' }"
+            :label="`Dispositivi trovati: ${total}`" /> -->
+        <p class="found">{{ `Dispositivi trovati: ${total}` }}</p>
 
         <div v-if="routerList.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-8">
             <UCard v-for="router in routerList" :key="router.maclaninterna" variant="soft" :ui="{
-                root: 'rounded-xl border-px',
+                root: 'bg-background-top/90 divide-none rounded-xl border-px',
                 header: 'p-1.5 sm:px-8 lg:py-4 flex flex-row items-start justify-between pr-4 bg-background-top text-default rounded-t-xl',
                 body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
                 footer: 'p-2 sm:px-8 lg:py-4'
@@ -30,7 +34,7 @@
                 <template #header>
                     <div>
                         <UTooltip :text="router.maclaninterna">
-                            <p class="text-md xl:text-lg text-ellipsis line-clamp-1">LAN MAC: <span class="font-bold">{{
+                            <p class="text-md xl:text-lg text-ellipsis line-clamp-1 max-w-full">LAN MAC: <span class="font-bold">{{
                                 router.maclaninterna }}</span></p>
                         </UTooltip>
                         <p class="text-xs xl:text-sm">Seriale: {{ router.seriale }}</p>
@@ -49,24 +53,28 @@
                             Sito assegnato: <span class="font-semibold" v-if="router.sito">{{ router.sito }}</span>
                         </p>
                     </div>
-                    <div class="col-start-11 flex flex-col justify-evenly">
+                    <div class="col-start-12 justify-self-end flex flex-col justify-evenly">
                         <ULink :to="`/mobilerouter/dispositivi/${router.maclaninterna}`" class="cursor-pointer">
-                            <UBadge icon="ion:edit" color="success" variant="soft" size="lg" />
+                            <UBadge icon="lucide:pencil" variant="solid" size="lg"
+                                class="bg-background text-background-top" />
                         </ULink>
                     </div>
                 </template>
             </UCard>
         </div>
 
-    <div class="mt-4 mb-6 flex items-center justify-center gap-5" :class="$device.isMobile ? 'flex-col' : 'flex-row'">
-        <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
-            :sibling-count="$device.isMobile ? 2 : 1" variant="soft" active-color="success" />
-        <div class="flex flex-row items-center gap-1">
-            <p>Elementi per Pagina</p>
-            <UInputNumber v-model="pageSize" :step="3" :min="3" :max="total / 2" orientation="vertical"
-                color="secondary" variant="soft" class="max-w-16" />
+        
+        <div class="mt-4 mb-6 xl:mt-8 xl:mb-0 flex items-center justify-center gap-x-5">
+            <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
+                :sibling-count="$device.isMobile ? 2 : 1" color="neutral" variant="soft" />
+            <div>
+                <UBadge color="neutral" variant="outline" class="flex flex-col xl:flex-row">
+                    <span class="text-xs text-center">Righe/Pagina</span>
+                    <UInputNumber v-model="pageSize" :min="10" :max="total" orientation="vertical" variant="soft"
+                        class="max-w-16" :ui="{ increment: '*:text-background', decrement: '*:text-background' }" />
+                </UBadge>
+            </div>
         </div>
-    </div>
     </div>
 </template>
 
@@ -76,12 +84,24 @@
 // })
 
 import { ref, watch, onMounted, computed } from 'vue'
+import { useFiltersStore } from '@/stores/filters'
 
-const filtro = ref('')
-const selectedStato = ref<string[]>([])
-const selectedSito = ref<string[]>([])
-const page = ref(1)
+// const serialeMac = ref('')
+// const selectedStato = ref<string[]>([])
+// const selectedSito = ref<string[]>([])
+// const page = ref(1)
+const filtriDispositivi = useFiltersStore().dispositivi
+
+const serialeMac = ref(filtriDispositivi.serialeMac)
+const selectedStato = ref(filtriDispositivi.stato)
+const selectedSito = ref(filtriDispositivi.sito)
+const page = ref(filtriDispositivi.pagina)
 const pageSize = ref(useDevice().isMobile ? 6 : 15)
+
+watch(serialeMac, (val) => filtriDispositivi.serialeMac = val)
+watch(selectedStato, (val) => filtriDispositivi.stato = val)
+watch(selectedSito, (val) => filtriDispositivi.sito = val)
+watch(page, (val) => filtriDispositivi.pagina = val)
 
 const routerList = ref<any[]>([])
 const total = ref(0)
@@ -94,7 +114,7 @@ const autocomplete = ref({
     sito: [] as string[],
 })
 
-watch([filtro, selectedSito, selectedStato, page, pageSize], fetchRouters)
+watch([serialeMac, selectedSito, selectedStato, page, pageSize], fetchRouters)
 
 onMounted(() => {
     fetchRouters()
@@ -106,7 +126,7 @@ async function fetchRouters() {
     try {
         const data = await $fetch('/api/mobilerouter/dispositivi', {
             params: {
-                filtro: filtro.value,
+                filtro: serialeMac.value,
                 stato: selectedStato.value,
                 sito: selectedSito.value,
                 page: page.value,

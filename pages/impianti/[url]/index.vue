@@ -5,13 +5,20 @@
             Torna alla lista impianti
         </NuxtLink>
         <div class="flex flex-row justify-between">
-            <h1 class="title">Modifica Impianto</h1>
+            <h1 class="title">Modifica Impianto <span class="font-normal italic" v-if="impianto?.nome">{{
+                impianto.nome }}
+                </span></h1>
             <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error"
-                variant="outline" class="p-2" @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
+                variant="solid" class="font-semibold shadow-2xl hover:shadow-xs cursor-pointer p-2" @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
         </div>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
             <UContainer>
+                
+                <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+                    { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
+                ]" />
+
                 <form @submit.prevent="salvaModifiche"
                     class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
                     <UFormField required label="Nome impianto">
@@ -49,22 +56,22 @@
                             @create="createStato" />
                     </UFormField>
 
-                    <UFormField label="Scadenza impianto">
+                    <UFormField label="Imposta scadenza">
                         <div class="flex flex-row items-center gap-x-5">
                             <UPopover>
-                                <UButton label="Scadenza impianto" color="neutral" variant="subtle"
+                                <UButton label="Imposta scadenza" color="neutral" variant="subtle"
                                     icon="i-lucide-calendar" />
                                 <template #content>
                                     <UCalendar v-model="modelValue" class="p-2" />
                                 </template>
                             </UPopover>
-                            <p class="text-base">{{ new DateFormatter('it-IT').format(new Date(form.scadenzaimpianto)) }}</p>
+                            <p class="text-base">Attuale scadenza impianto: {{ new DateFormatter('it-IT').format(new Date(form.scadenzaimpianto))
+                            }}</p>
                         </div>
                     </UFormField>
 
-                    <UButton type="submit" label="Salva impianto" color="success" variant="subtle" size="xl"
-                        class="btn submit"
-                        trailing-icon="ion:checkmark-circle-outline" />
+                    <UButton type="submit" label="Salva impianto" color="success" variant="solid" size="xl"
+                        class="btn submit" icon="ion:checkmark-circle-outline" />
                 </form>
             </UContainer>
         </div>
@@ -75,6 +82,7 @@
 import { useRoute, useRouter } from 'vue-router'
 import { reactive } from 'vue'
 import { DateFormatter } from '@internationalized/date'
+import ConfirModal from '~/components/ConfirModal.vue'
 
 const df = new DateFormatter('it-IT', { dateStyle: 'medium' })
 
@@ -91,7 +99,6 @@ const route = useRoute()
 const router = useRouter()
 const url = route.params.url as string
 const toast = useToast()
-
 
 const statoItems = ref<string[]>([])
 const tipoItems = ref<string[]>([])
@@ -167,33 +174,55 @@ const getAutocompleteFields = (async () => {
     }
 })
 
-async function salvaModifiche() {
-    const { error } = await useFetch(`/api/remotegate/impianti/${url}`, {
-        method: 'PUT' as any,
-        body: form
-    })
+const openModal = ref(false)
+const modalTitle = ref('')
+let onCloseModal: (result: boolean) => void
 
-    if (error.value) {
-        toast.add({
-            title: 'Errore salvataggio',
-            description: `Impianto "${url}" non modificato, errore: ${error.value.message ?? 'errore sconosciuto, riprovare.'}`,
-            color: 'error',
-            icon: 'ion:warning-outline'
-        });
-    } else {
-        router.push('/impianti')
-        toast.add({
-            title: 'Modifiche salvate',
-            description: `Impianto "${url}" modificato con successo.`,
-            color: 'success',
-            icon: 'ion:checkmark-circle-outline'
-        });
-        router.push('/impianti')
+function handleModalClose(val: boolean) {
+    openModal.value = false
+    onCloseModal?.(val)
+}
+
+function chiediConferma(title: string): Promise<boolean> {
+    return new Promise((resolve) => {
+        modalTitle.value = title
+        openModal.value = true
+        onCloseModal = resolve
+    })
+}
+
+
+async function salvaModifiche() {
+    const confermato = await chiediConferma(`Confermi le modifiche apportate a ${impianto.value?.nome}?`)
+    if (confermato) {
+        const { error } = await useFetch(`/api/remotegate/impianti/${url}`, {
+            method: 'PUT' as any,
+            body: form
+        })
+
+        if (error.value) {
+            toast.add({
+                title: 'Errore salvataggio',
+                description: `Impianto "${url}" non modificato, errore: ${error.value.message ?? 'errore sconosciuto, riprovare.'}`,
+                color: 'error',
+                icon: 'ion:warning-outline'
+            });
+        } else {
+            router.push('/impianti')
+            toast.add({
+                title: 'Modifiche salvate',
+                description: `Impianto "${url}" modificato con successo.`,
+                color: 'success',
+                icon: 'ion:checkmark-circle-outline'
+            });
+            router.push('/impianti')
+        }
     }
 }
 
 async function eliminaImpianto(nome: string, url: string) {
-    if (confirm(`Sei sicuro di voler eliminare ${nome}?`)) {
+    const confermaElimina = await chiediConferma(`Sei sicuro di voler eliminare ${nome}?`)
+    if (confermaElimina) {
         try {
             const res = await $fetch(`/api/remotegate/impianti/${url}`, {
                 method: 'DELETE'

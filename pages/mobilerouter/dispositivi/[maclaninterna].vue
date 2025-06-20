@@ -11,7 +11,13 @@
             </div>
             <div v-if="pending">Caricamento...</div>
             <div v-else>
-                <form @submit.prevent="salvaModifiche" class="flex flex-col gap-y-3 justify-center">
+                
+                <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+                    { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
+                ]" />
+
+                <form @submit.prevent="salvaModifiche"
+                    class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
                     <UFormField label="LAN MAC">
                         <UInput type="text" v-model="form.maclaninterna" disabled class="w-full" />
                     </UFormField>
@@ -42,7 +48,7 @@
                     <!-- <UFormField label="Data spedizione"> -->
                         <!-- <UPopover>
                             <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
-                                {{ modelValue ? df.format(new Date(modelValue)) : 'Scadenza impianto' }}
+                                {{ modelValue ? df.format(new Date(modelValue)) : 'Imposta scadenza' }}
                             </UButton>
 
                             <template #content>
@@ -79,12 +85,12 @@
                             </template>
                         </UInput>
                     </UFormField> -->
-                    <UFormField label="Note">
+                    <UFormField label="Note" class="col-span-2">
                         <UTextarea :rows="5" autoresize v-model="form.note" class="w-full" />
                     </UFormField>
                     <!-- <USelect required v-model="form." :items="['DA AVVIARE', 'ATTIVO', 'EXPIRED']" placeholder="Stato" /> -->
-                    <UButton type="submit" label="Salva modifiche" color="success" variant="subtle" size="xl"
-                        class="btn submit" trailing-icon="ion:checkmark-circle-outline" />
+                    <UButton type="submit" label="Salva modifiche" color="success" variant="solid" size="xl"
+                        class="btn submit" icon="ion:checkmark-circle-outline" />
                 </form>
             </div>
         </UContainer>
@@ -99,6 +105,7 @@
 import { useRoute, useRouter } from 'vue-router'
 import { DateFormatter, getLocalTimeZone, now } from '@internationalized/date'
 import bcrypt from 'bcryptjs'
+import ConfirModal from '~/components/ConfirModal.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -170,7 +177,26 @@ watch(modelValue, (newDate) => {
     form.dataspedizione = newDate ? newDate.toString() : ''
 })
 
+const openModal = ref(false)
+const modalTitle = ref('')
+let onCloseModal: (result: boolean) => void
+
+function handleModalClose(val: boolean) {
+    openModal.value = false
+    onCloseModal?.(val)
+}
+
+function chiediConferma(title: string): Promise<boolean> {
+    return new Promise((resolve) => {
+        modalTitle.value = title
+        openModal.value = true
+        onCloseModal = resolve
+    })
+}
+
 async function salvaModifiche() {
+    const confermato = await chiediConferma(`Confermi le modifiche apportate a ${dispositivo.value?.maclaninterna}?`)
+    if (confermato) {
     if (form.root_password != null) {
         showPassword.value = false
         form.root_password = bcrypt.hashSync(form.root_password, 10)
@@ -186,6 +212,6 @@ async function salvaModifiche() {
     }
     finally {
         form.root_password = ''
-    }
+    }}
 }
 </script>

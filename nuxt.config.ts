@@ -19,13 +19,14 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: "it",
       },
-      link: [{ rel: "icon", type: "image/x-icon", href: "/logo.ico" }],
+      link: [{ rel: "icon", type: "image/x-icon", href: "/remotegate_favicon.ico" }],
     },
     pageTransition: { name: 'page', mode: 'out-in' }
   },
   modules: [
     "@nuxt/ui",
-    "@pinia/nuxt", // ✅ questo va bene
+    "@pinia/nuxt",
+    'pinia-plugin-persistedstate/nuxt',
     "@vite-pwa/nuxt",
     "@nuxtjs/device",
     "@nuxtjs/google-fonts",
@@ -37,6 +38,10 @@ export default defineNuxtConfig({
   ui: {
     colorMode: true,
     fonts: false,
+  },
+  colorMode: {
+    preference: 'light', // default value of $colorMode.preference
+    fallback: 'light', // fallback value if not system preference found
   },
   googleFonts: {
     families: {

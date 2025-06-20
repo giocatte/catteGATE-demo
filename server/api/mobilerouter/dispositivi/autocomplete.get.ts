@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
                 .map((r) => r[field])
                 .filter((v) => typeof v === 'string' && v.trim() !== '');
         }
-        console.log("autocomplete dispositivi:", result)
+        // console.log("autocomplete dispositivi:", result)
         return result
     } catch (err) {
         console.error('Errore autocomplete DB:', err)

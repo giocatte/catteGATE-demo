@@ -1,18 +1,18 @@
 <template>
-    <UContainer class="w-full overflow-hidden max-w-full px-0 xl:m-0"
-        :class="!pathsToExclude.includes(route.path) ? 'xl:max-w-full xl:fixed xl:top-0 xl:right-0' : ''">
+    <UContainer class="w-full overflow-hidden xl:fixed lg:px-0"
+        :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
         <Particles v-if="route.path === '/login'" />
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
             <div v-if="user.isAuthenticated">
                 <!-- <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" /> -->
                 <nav
-                    class="w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024]">
+                    class="w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024] h-10">
 
-                    <UButton icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
+                    <UButton v-if="!openSlider" icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
                         class="absolute top-0 left-0 lg:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
-                    <USlideover v-model:open="openSlider" @close="toggleSlider()"
-                        close-icon="lucide:x" side="left"
-                        :ui="{ content: 'bg-sidebar lg:max-w-xs', header: 'min-h-[60px] py-0', close: 'mr-1 cursor-pointer' }">
+                    <USlideover :dismissible="false" :overlay="false" :modal="false" v-model:open="openSlider"
+                        @close="toggleSlider()" close-icon="lucide:x" side="left"
+                        :ui="{ content: 'bg-sidebar lg:max-w-[15vw]', header: 'min-h-10 py-0 items-center', close: 'top-auto mr-1 cursor-pointer', footer: 'block' }">
                         <template #title>
                             <ClientOnly v-if="!colorMode?.forced">
                                 <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral"
@@ -28,16 +28,21 @@
                                 highlight highlight-color="neutral" />
                         </template>
                         <template #footer>
-                            Remotegate v2.0.0
+                            <p class="w-full text-sm">remoteGATE v2.0.0</p>
+                            <div class="flex flex-row w-full h-5">
+                                <img src="/images/poweredbyCZplus.png" alt="" class="dark:bg-foreground">
+                            </div>
                         </template>
                     </USlideover>
-                    <img src="/images/logo_remotegate_orizz.png" alt="Logo Remotegate" class="lg:mr-8">
-                    <!-- <NuxtLink to="/impianti" class="flex items-center justify-center size-fit">
-                        <img src="/images/logo_remotegate_login.png" alt="Logo Remotegate" class="size-10">
-                    </NuxtLink> -->
-                    <!-- <UBadge :label="user.username" icon="lucide:user" color="neutral" size="md" variant="outline" /> -->
+                    <img src="/images/logo_remotegate_top.png" alt="Logo Remotegate" class="max-h-full lg:mr-8 py-1">
+                    <div
+                        class="absolute top-0 right-0 lg:right-18 h-full flex flex-row items-center justify-center gap-x-2">
+                        <p v-if="utenteInSession">{{ utenteInSession }}</p>
+                        <Icon name="lucide:user" />
+                    </div>
                 </nav>
             </div>
+
             <div v-else class="w-full flex items-center bg-background-top px-10">
                 <ClientOnly v-if="!colorMode?.forced">
                     <div class="flex-1/3">
@@ -51,13 +56,14 @@
                 </ClientOnly>
                 <div class="flex-1/3 flex justify-center">
                     <NuxtLink href="https://www.criotherm.com" target="_blank">
-                        <img src="/images/czlogo.png" alt="Logo Remotegate" class="size-10">
+                        <img src="/images/poweredbyCZplus_login.png" alt="Logo Remotegate" class="h-10">
                     </NuxtLink>
                 </div>
-                <NuxtLink href="https://www.criotherm.com/remotegate/" target="_blank"
-                    class="text-green-800 hover:text-green-600 visited:text-purple-400 flex-1/3">
-                    <p class="justify-self-end underline">scopri remoteGATE </p>
-                </NuxtLink>
+                <div class="flex-1/3 flex justify-end">
+                    <UButton label="scopri remoteGATE" to="https://www.criotherm.com/remotegate/" target="_blank"
+                        icon="lucide:circle-help"
+                        class="text-default bg-transparent border not-dark:border-black dark:border-white" />
+                </div>
             </div>
         </div>
         <!-- <USeparator class="bg-accented" size="md" /> -->
@@ -69,6 +75,7 @@
 
 <script setup lang="ts">
 import { useUserStore } from '@/stores/user'
+import { useFiltersStore } from '@/stores/filters'
 import { computed } from 'vue'
 import { getNavigationItems } from '~/composables/navigationItems.client'
 import Particles from '~/components/Particles.vue'
@@ -87,10 +94,12 @@ const route = useRoute()
 const pathsToExclude = ['/login', '/passwordReset']
 
 const user = useUserStore()
+const utenteInSession = ref('')
 
-const openSlider = ref(false)
+const openSlider = ref(true)
 defineShortcuts({
-    s: () => toggleSlider()
+    's': () => toggleSlider(),
+    escape: () => openSlider.value = false
 })
 
 const toggleSlider = (() => openSlider.value = !openSlider.value)
@@ -99,17 +108,41 @@ onMounted(() => {
     if (colorMode.value !== colorMode.preference) {
         colorMode.preference = colorMode.value
     }
+    if (user.username) getUserInfo()
 })
 
 const emit = defineEmits(['close'])
 const navigationItems = computed(() => getNavigationItems((event, ...args) => {
     if (event === 'close') {
-        toggleSlider()
+        // toggleSlider()
     }
 }))
 
 const handleBtnDarkMode = (() => {
     isDark.value = !isDark.value
-    toggleSlider()
+    // toggleSlider()
 })
+
+watch(
+    () => route.fullPath,
+    (newPath, oldPath) => {
+        if (!oldPath) return;
+        const filtri = useFiltersStore()
+        const filterPaths = ['impianti', 'utenti', 'dispositivi', 'logsAccessi']
+
+        const oldSection = filterPaths.find(path => oldPath?.startsWith(`/${path}`) || oldPath?.startsWith(`/mobilerouter/${path}`))
+        const newSection = filterPaths.find(path => newPath.startsWith(`/${path}`) || oldPath?.startsWith(`/mobilerouter/${path}`))
+
+        // Se stai uscendo da una sezione che ha filtri, e andando in una che non è la stessa
+        if (oldSection && oldSection !== newSection) {
+            filtri.resetFilters(oldSection as 'impianti' | 'utenti' | 'dispositivi' | 'logsAccessi')
+        }
+    }
+)
+
+const getUserInfo = (async () => {
+    const data = await $fetch<{ nome: string, cognome: string }>(`/api/remotegate/utenti/${user.username}`)
+    if (data.nome || data.cognome) utenteInSession.value = `${data.nome} ${data.cognome}`
+})
+
 </script>

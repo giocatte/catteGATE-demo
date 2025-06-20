@@ -6,10 +6,8 @@ import pool from '@/server/utils/db';
 export default defineEventHandler(async (event) => {
   
   const user = await requireSuperAdmin(event)
-  const username = user.username
-  const categoria = user.categoria
 
-  const url = getRouterParam(event, 'url');
+  const username = getRouterParam(event, 'username');
 
   if (!user) {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' });
@@ -22,10 +20,10 @@ export default defineEventHandler(async (event) => {
   try {
     const result = await pool.query(
       `DELETE FROM utente WHERE username = $1`,
-      [url]
+      [username]
     );
 
-    return { success: true, message: 'Utente eliminato logicamente' };
+    return { success: true, message: 'Utente eliminato' };
   } catch (err) {
     const errorMessage = err instanceof Error ? err.toString() : 'Errore in eliminazione a DB';
     throw createError({ statusCode: 500, message: 'Errore del server', statusMessage: errorMessage });

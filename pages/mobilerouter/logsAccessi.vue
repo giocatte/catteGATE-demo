@@ -5,35 +5,37 @@
             <h1 class="title">Log Accessi</h1>
         </div>
 
-        <div class="grid grid-cols-1 xl:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
             <USelectMenu v-model="selectedSito" :items="autocomplete.sito" label-key="schema_name"
                 value-key="schema_name" placeholder="Seleziona sito"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
-            <UInput :model-value="table?.tableApi?.getColumn('username')?.getFilterValue() as string" class="max-w-sm"
+            <UInput :model-value="table?.tableApi?.getColumn('username')?.getFilterValue() as string"
                 placeholder="Filtra username..."
                 @update:model-value="table?.tableApi?.getColumn('username')?.setFilterValue($event)" />
             <UInput placeholder="Filtro generale" v-model="globalFilter" icon="i-lucide-search"
                 :ui="{ base: 'pl-8' }" />
         </div>
 
-        <USeparator :label="`Log trovati: ${!loading ? total : ''}`" color="info" />
+        <!-- <USeparator :label="`Log trovati: ${!loading ? total : ''}`"
+            :ui="{ border: 'border-transparent', label: 'text-background-top' }" /> -->
+        <p class="found">{{ `Log trovati: ${!loading ? total : ''}` }}</p>
 
-        <UTable v-if="loading" :data="caricamentoItems" :columns="logColumns" loading loading-color="info"
-            loading-animation="carousel" :ui="{ tr: 'blur-xs' }">
-        </UTable>
-        <UTable v-else-if="logAccessi.length" sticky ref="table" class="max-h-[55svh] xl:max-h-3/4" :data="logAccessi"
+        <UTable v-if="loading" :data="caricamentoItems" :columns="logColumns" loading loading-color="primary"
+            loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
+        <UTable v-else-if="logAccessi.length" sticky ref="table"
+            class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2" :data="logAccessi"
             :columns="logColumns" v-model:global-filter="globalFilter" v-model:column-filters="columnFilters"
-            :ui="{ td: 'px-1.5 py-2.5' }">
-        </UTable>
+            :ui="{ base: 'rounded-lg', td: 'px-1.5 py-2.5' }" />
 
         <div class="not-xl:mt-4 xl:mb-6 flex flex-row items-center justify-center gap-5">
             <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
-                :sibling-count="1" color="secondary" variant="soft" active-color="info" />
+                :sibling-count="1" color="neutral" variant="soft" />
+            <!-- :ui="{ item: 'data-[selected=true]:bg-background' }" -->
             <div>
-                <UBadge color="secondary" variant="outline" class="flex flex-col xl:flex-row">
+                <UBadge color="neutral" variant="outline" class="flex flex-col xl:flex-row">
                     <span class="text-xs text-center">Righe/Pagina</span>
-                    <UInputNumber v-model="pageSize" :min="10" :max="total" orientation="vertical" color="secondary"
-                        variant="soft" class="max-w-16" />
+                    <UInputNumber v-model="pageSize" :min="10" :max="total" orientation="vertical" variant="soft"
+                        class="max-w-16" :ui="{ increment: '*:text-background', decrement: '*:text-background' }" />
                 </UBadge>
             </div>
         </div>
@@ -41,24 +43,24 @@
 </template>
 
 <script setup lang="ts">
+import { useFiltersStore } from '@/stores/filters'
 import { ref, watch, onMounted, computed } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import { h, resolveComponent } from 'vue'
 const UBadge = resolveComponent('UBadge')
 const UButton = resolveComponent('UButton')
 
-const selectedStato = ref<string[]>([])
-const selectedSito = ref('')
-const page = ref(1)
+const filtriLogs = useFiltersStore().logsAccessi
+const selectedSito = ref(filtriLogs.sito)
+const page = ref(filtriLogs.pagina)
+const globalFilter = ref(filtriLogs.generale)
 const pageSize = ref(useDevice().isMobile ? 15 : 15)
-const minPageSize = ref(10)
 
 
 const logAccessi = ref<any[]>([])
 const total = ref(0)
 const loading = ref(false)
 
-const globalFilter = ref('')
 const table = useTemplateRef('table')
 
 const columnFilters = ref([
@@ -72,7 +74,7 @@ const autocomplete = ref({
     sito: [{ schema_name: '' }],
 })
 
-watch([selectedSito, selectedStato, page, pageSize], fetchLogs)
+watch([selectedSito, page, pageSize], fetchLogs)
 
 onMounted(() => {
     fetchLogs()

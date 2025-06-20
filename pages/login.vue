@@ -1,12 +1,10 @@
 <template>
   <div id="contenitore" v-if="loaded" class="flex flex-col items-center justify-center gap-y-5">
-    <h1>I tuoi impianti remoti, <b>sempre con te</b></h1>
-    <img class="size-64" src="/images/logo_remotegate_login.png" alt="Logo Remotegate Login" draggable="false" />
+    <h1 class="mt-8 text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
+    <img class="h-[170px]" src="/images/logo_remotegate_login.png" alt="Logo Remotegate Login"
+      draggable="false" />
 
     <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
-      <!-- <UInput v-model="username" placeholder="Username" size="lg" required class="w-full" type="text"
-        :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
-      </UInput> -->
       <UInput v-model="email" placeholder="Email" size="lg" required class="w-full" type="text"
         :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
       </UInput>
@@ -19,17 +17,19 @@
         </template>
       </UInput>
 
-      <button class="button w-40 rounded-lg">LOGIN</button>
-      <NuxtLink to="/passwordReset" class="underline font-semibold">Recupero password</NuxtLink>
+      <button class="button w-40 rounded-lg flex items-center justify-center gap-x-2" type="submit"><Icon name="lucide:log-in" />LOGIN</button>
     </form>
 
-    <p v-if="error" class="font-semibold text-center px-5 text-error">{{ error }}</p>
+    <p v-if="error" class="text-lg font-semibold bg-red-500 px-3.5 py-2 border-2 border-error rounded-md text-white text-center">{{ error }}</p>
     <div id="tentativiEsauriti" v-if="tentativiEsauriti">
-      <p class="font-semibold text-error text-center">
+      <p class="text-lg font-semibold bg-red-500 p-3.5 border-2 border-error rounded-md text-white text-center">
         Superato il numero di tentativi di login.<br />Riprova tra <b>{{ tempoRimanente }}</b> oppure
         <NuxtLink to="/passwordReset">clicca qui</NuxtLink>.
       </p>
     </div>
+
+    <UButton label="Recupera password" to="/passwordReset" icon="lucide:key-round"
+      class="fixed bottom-10 text-white font-semibold shadow-2xl hover:shadow-xs cursor-pointer bg-transparent border border-white" />
   </div>
 </template>
 
@@ -86,7 +86,7 @@ onMounted(() => {
 async function login() {
   if (tentativiEsauriti.value) return
 
-  const result = await $fetch('/api/remotegate/auth/login', {
+  const result = await $fetch('/api/auth/login', {
     method: 'POST',
     body: { email: email.value, password: password.value }
   })

@@ -9,22 +9,23 @@ export const useUserStore = defineStore("user", {
   }),
 
   actions: {
-  setUser(username: string, email: string, categoria: string) {
-    this.username = username
-    this.email = email
-    this.categoria = categoria
+    setUser(username: string, email: string, categoria: string) {
+      this.username = username
+      this.email = email
+      this.categoria = categoria
+    },
+    async clearUser() {
+      const { data, error } = await useFetch('/api/auth/logout', { method: 'POST', params: { username: this.username } })
+      this.username = ''
+      this.email = ''
+      this.categoria = ''
+      this.token = ''
+      if (typeof window !== 'undefined') {
+        // Non pulire cookie lato client, solo reindirizza
+        useRouter().push('/login')
+      }
+    },
   },
-  clearUser() {
-    this.username = ''
-    this.email = ''
-    this.categoria = ''
-    this.token = ''
-    if (typeof window !== 'undefined') {
-      // Non pulire cookie lato client, solo reindirizza
-      useRouter().push('/login')
-    }
-  },
-},
 
   getters: {
     isAuthenticated: (state) => !!state.username && !!state.email,

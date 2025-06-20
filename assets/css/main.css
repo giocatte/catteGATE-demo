@@ -8,11 +8,15 @@
 
 /* assets/css/main.css */
 .contenitore_main {
-  @apply pt-1.5 pb-20 flex flex-col gap-y-2.5 xl:gap-y-5 xl:px-20 xl:overflow-y-auto xl:max-h-[100vh] xl:pt-8;
+  @apply pt-1.5 pb-20 xl:pb-16 flex flex-col gap-y-2.5 xl:gap-y-2.5 xl:px-20 xl:overflow-y-auto xl:max-h-[100vh] xl:pt-8;
+}
+
+.found{
+  @apply text-sm mx-auto block not-dark:text-white
 }
 
 .backLink {
-  @apply text-lg text-highlighted hover:text-secondary-800 hover:dark:text-primary-600 flex items-center justify-start;
+  @apply text-lg text-highlighted hover:text-secondary-800 hover:dark:text-primary-600 flex items-center justify-start my-2;
 }
 
 .button {

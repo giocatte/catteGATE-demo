@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
     );
 
     if (result.rows.length === 0) {
-      return { success: false, message: "Utente non trovato a DB" };
+      return { success: false, message: "Utente non trovato." };
     }
 
     const utente = result.rows[0];
@@ -79,7 +79,7 @@ export default defineEventHandler(async (event) => {
       path: "/",
       sameSite: "lax",
       secure: config.NODE_ENV === "production",
-      maxAge: 60 * 60,
+      maxAge: 3* 60 * 60,
     });
 
     const token = signUser({
@@ -94,7 +94,7 @@ export default defineEventHandler(async (event) => {
       path: "/",
       sameSite: "lax",
       secure: config.NODE_ENV === "production",
-      maxAge: 60 * 60,
+      maxAge: 3* 60 * 60,
     });
 
     return {

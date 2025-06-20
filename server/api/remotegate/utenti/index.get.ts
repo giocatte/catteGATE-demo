@@ -1,7 +1,10 @@
 import { defineEventHandler } from "h3";
 import pool from "@/server/utils/db";
+import { requireSuperAdmin } from "@/server/utils/auth";
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  const user = await requireSuperAdmin(event)
+
   try {
     const client = await pool.connect();
     const result = await client.query(

@@ -24,6 +24,7 @@
     "nodemailer": "^7.0.2",
     "nuxt": "^3.17.1",
     "pg": "^8.15.6",
+    "pinia-plugin-persistedstate": "^4.3.0",
     "tailwindcss": "^4.1.5",
     "tsparticles": "^3.8.1",
     "tw-animate-css": "^1.2.9",

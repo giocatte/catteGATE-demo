@@ -2,8 +2,7 @@
   <div class="contenitore_main">
     <div class="flex flex-col w-fit gap-y-2">
       <NuxtLink to="/utenti" class="backLink">
-        <Icon name="ion:arrow-back" />
-        <p class="w-fit text-sm">Torna alla lista utenti</p>
+        <Icon name="ion:arrow-back" />Torna alla lista utenti
       </NuxtLink>
       <h1 class="title">Crea Nuovo Utente</h1>
     </div>
@@ -34,7 +33,7 @@
           <UInput v-model="form.cognome" placeholder="Cognome" class="w-full" />
         </UFormField>
         <UFormField required label="Categoria">
-          <USelect required v-model="form.categoria" :items="categorieDisponibili" placeholder="Categoria"
+          <USelect required v-model="form.categoria" :items="categoriaOptions" placeholder="Categoria"
             class="w-full" />
         </UFormField>
         <UFormField label="Società">
@@ -44,9 +43,9 @@
           <UCheckbox v-model="form.valido" label="Valido" color="success" />
         </UFormField>
 
-        <UButton type="submit" label="Crea Utente" color="success" variant="subtle" size="xl"
+        <UButton type="submit" label="Crea Utente" color="success" variant="solid" size="xl"
           class="btn submit"
-          trailing-icon="ion:checkmark-circle-outline" />
+          icon="ion:checkmark-circle-outline" />
       </form>
     </UContainer>
   </div>
@@ -56,6 +55,16 @@
 import bcrypt from 'bcryptjs'
 
 const categorieDisponibili = ["Utente", "Amministratore", "SuperAmministratore"]
+
+const categoriaOptions = computed(() =>
+  categorieDisponibili.map((cat) => ({
+    value: cat,
+    label: cat === "Amministratore"
+      ? 'SuperUtente'
+      : cat // lascio gli altri invariati
+  }))
+)
+
 const user = useUserStore()
 const showPwd = ref(false)
 const toast = useToast()
@@ -84,14 +93,14 @@ async function creaUtente() {
   if (error.value) {
     toast.add({
       title: 'Errore',
-      description: `Errore durante la creazione dell'utente '${form.username}':${error.value.message}`,
+      description: `Errore durante la creazione dell'utente '${form.email}':${error.value.message}`,
       color: 'error',
       icon: 'ion:warning-outline'
     })
   } else {
     toast.add({
       title: 'Creazione',
-      description: `Utente '${form.username}' creato con successo`,
+      description: `Utente '${form.email}' creato con successo`,
       color: 'success',
       icon: 'ion:checkmark-circle-outline'
     })

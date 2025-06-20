@@ -1,6 +1,6 @@
 <template>
     <div class="contenitore_main">
-        <div class="flex flex-col w-fit gap-y-2">
+        <div class="flex flex-col w-fit">
             <NuxtLink to="/impianti" class="backLink">
                 <Icon name="ion:arrow-back" />
                 <p class="w-fit text-sm">Torna alla lista impianti</p>
@@ -82,10 +82,10 @@
                     </UInputMenu>
                 </UFormField>
 
-                <UFormField label="Scadenza impianto">
+                <UFormField label="Imposta scadenza">
                     <UPopover>
                         <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
-                            {{ modelValue ? df.format(modelValue.toDate()) : 'Scadenza impianto' }}
+                            {{ modelValue ? df.format(modelValue.toDate()) : 'Imposta scadenza' }}
                         </UButton>
 
                         <template #content>
@@ -96,7 +96,7 @@
 
                 <UButton type="submit" label="Crea impianto" color="success" variant="solid" size="xl"
                     class="btn submit"
-                    trailing-icon="ion:checkmark-circle-outline" />
+                    icon="ion:checkmark-circle-outline" />
             </form>
         </UContainer>
     </div>
