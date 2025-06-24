@@ -4,6 +4,9 @@
 :root {
   --font-family: "Roboto", sans-serif;
   --default-font-family: "Roboto", sans-serif;
+  button {
+    @apply cursor-pointer;
+  }
 }
 
 /* assets/css/main.css */
@@ -11,16 +14,20 @@
   @apply pt-1.5 pb-20 xl:pb-16 flex flex-col gap-y-2.5 xl:gap-y-2.5 xl:px-20 xl:overflow-y-auto xl:max-h-[100vh] xl:pt-8;
 }
 
-.found{
-  @apply text-sm mx-auto block not-dark:text-white
+.title {
+  @apply text-xl xl:text-2xl text-white font-bold text-left line-clamp-1 overflow-ellipsis break-all;
+}
+
+.found {
+  @apply text-sm mx-auto block not-dark:text-white;
 }
 
 .backLink {
-  @apply text-lg text-highlighted hover:text-secondary-800 hover:dark:text-primary-600 flex items-center justify-start my-2;
+  @apply xl:text-lg text-highlighted hover:text-secondary-800 hover:dark:text-primary-600 flex items-center justify-start my-2;
 }
 
 .button {
-  @apply bg-green-700 text-white p-2 rounded-md cursor-pointer;
+  @apply bg-green-700 text-white p-2 rounded-md;
 }
 
 .tag {

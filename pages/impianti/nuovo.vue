@@ -2,8 +2,7 @@
     <div class="contenitore_main">
         <div class="flex flex-col w-fit">
             <NuxtLink to="/impianti" class="backLink">
-                <Icon name="ion:arrow-back" />
-                <p class="w-fit text-sm">Torna alla lista impianti</p>
+                <Icon name="ion:arrow-back" />Torna alla lista impianti
             </NuxtLink>
             <h1 class="title">Inserisci nuovo impianto</h1>
         </div>
@@ -95,8 +94,7 @@
                 </UFormField>
 
                 <UButton type="submit" label="Crea impianto" color="success" variant="solid" size="xl"
-                    class="btn submit"
-                    icon="ion:checkmark-circle-outline" />
+                    class="btn submit" icon="ion:checkmark-circle-outline" />
             </form>
         </UContainer>
     </div>

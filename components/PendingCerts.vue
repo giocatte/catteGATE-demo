@@ -15,11 +15,16 @@
 const pendingCerts = ref([])
 
 onMounted(async () => {
-    const res = $fetch('/api/mobilerouter/certificati/pending', { params: { cn: '000000' }, method: 'POST' })
+    try {
+    const res = $fetch('/api/mobilerouter/certificati/pending', { params: { cn: '001e4213941e' }, method: 'POST' })
     console.log("res:", res)
+        
+    } catch (error) {
+        console.error("Errore fetch create csr",error)
+    }
 
-    const res2 = await $fetch(`http://172.21.1.7:8080/create-csr/`, { params: { cn: '000000' }, method: 'POST' })
-    console.log("res2:", res2)
+    // const res2 = await $fetch(`http://172.21.1.7:8080/create-csr/`, { params: { cn: '001e4213941e' }, method: 'POST' })
+    // console.log("res2:", res2)
 
 })
 </script>

@@ -9,18 +9,21 @@
     <!-- <USeparator :ui="{ border: 'border-transparent', label: 'text-background-top' }" label="Filtri di ricerca" /> -->
     <p class="found">Filtri di ricerca</p>
 
-    <div class="mx-auto flex flex-row items-center gap-x-5" :class="user.isAdmin ? 'xl:w-3/5' : 'xl:w-4/5'">
-      <UInput v-model="filtroNomeUrl" placeholder="Nome o URL" autofocus
-        :class="user.isAdmin ? 'flex-2/3' : 'flex-1/3'" />
+    <div class="mx-auto flex flex-col xl:flex-row items-center gap-2.5 xl:gap-5 w-full"
+      :class="user.isAdmin ? 'xl:w-3/5' : 'xl:w-4/5'">
+      <UInput v-model="filtroNomeUrl" placeholder="Nome o URL" autofocus class="w-full"
+        :class="user.isAdmin ? 'xl:flex-2/3' : 'xl:flex-1/3'" />
       <USelect placeholder="Stato connessione" :items="onlineStatusOptions" v-model="filtroOnline" color="neutral"
-        class="flex-1/3">
-        <template #content-top>
-          <p class="w-full text-center text-sm">Stato connessione:</p>
-        </template>
+        class="w-full xl:flex-1/3" :ui="{ item: 'text-xs xl:text-sm' }">
+        <!-- <template #default="{ modelValue: item }">
+          <p class="w-full text-left text-sm">
+            Stato connessione: {{ item }}
+          </p>
+        </template> -->
       </USelect>
       <USelectMenu v-if="user.isUtente" v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
         placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
-        class="flex-1/3" :ui="{ input: 'pl-7' }" />
+        class="w-full xl:flex-1/3" :ui="{ input: 'pl-7' }" />
     </div>
 
     <UCollapsible v-if="user.isAdmin" class="w-full flex flex-col items-center justify-center"
@@ -56,9 +59,8 @@
         <template #header>
           <UTooltip text="Stato connessione">
             <div class="absolute top-2 right-2 rounded-full size-6"
-              :class="impianto.router?.ip_vpn ? 'bg-[#3dbc15]' : 'bg-gray-500'" />
+              :class="impianto?.ip_vpn ? 'bg-[#3dbc15]' : 'bg-gray-500'" />
           </UTooltip>
-          <!-- :class="impianto.router?.ip_vpn ? 'bg-[#3dbc15] shadow-[0_0_10px_1px_#3dbc15]' : 'bg-gray-600 shadow-[0_0_10px_1px_#4a5565]'" /> -->
           <UTooltip :text="impianto.nome">
             <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-full">{{ impianto.nome }}</p>
           </UTooltip>
@@ -109,17 +111,13 @@
           </div>
         </template>
 
-        <template #footer v-if="user.isSuperAdmin && (impianto.router?.ip_vpn || impianto.router?.inizio_collegamento)">
+        <template #footer v-if="user.isSuperAdmin && impianto?.ip_vpn">
           <div class="flex flex-row items-center justify-evenly gap-x-2">
-            <!-- <p class="text-md" v-if="impianto.router?.maclaninterna">Lan Mac: <b>{{ impianto.router.maclaninterna }}</b>
-            </p> -->
-            <p class="text-md" v-if="impianto.router?.ip_vpn">IP LAN: <b>{{ impianto.router.ip_vpn }}</b></p>
-            <p class="text-sm" v-if="impianto.router?.inizio_collegamento">
-              Inizio collegamento: {{ new DateFormatter('it-IT').format(new Date(impianto.router.inizio_collegamento))
+            <p class="text-md" v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
+            <p class="text-sm" v-if="impianto?.inizio_collegamento">
+              Inizio collegamento: {{ new DateFormatter('it-IT').format(new Date(impianto.inizio_collegamento))
               }}
             </p>
-            <!-- <p class="text-sm">{{ impianto.router?.stato }}</p>
-            <p class="text-sm">{{ impianto.router?.modello }}</p> -->
           </div>
         </template>
       </UCard>
@@ -188,15 +186,8 @@ interface Impianto {
   stato?: string
   scheme?: string
   percorsoiniziale?: string
-  router?: {
-    seriale?: string
-    maclaninterna?: string
-    stato?: string
-    modello?: string
-    indirizzolan?: string
-    ip_vpn?: string,
-    inizio_collegamento?: string
-  }
+  ip_vpn?: string,
+  inizio_collegamento?: string
 }
 
 const impianti = ref<Impianto[]>([])
@@ -213,15 +204,6 @@ onMounted(async () => {
   ])
   loading.value = false
 })
-
-watch(impianti, () => {
-  getCurrentImpianti(filtroOnline.value)
-})
-
-// const selectedTipo = ref<string[]>([])
-// const selectedCliente = ref<string[]>([])
-// const selectedCommessa = ref<string[]>([])
-// const selectedStato = ref<string[]>([])
 
 const autocomplete = ref<{
   tipoimpianto: string[], cliente: string[], commessa: string[], stato: string[]
@@ -250,11 +232,10 @@ async function fetchImpianti() {
     });
 
     if (Array.isArray(data)) {
+      console.log("fetchImpianti", data)
       impianti.value = data;
-      impiantiOnline.value = []//impianti.value.filter(i => i.router?.ip_vpn)
-      impiantiOffline.value = []//impianti.value.filter(i => !i.router?.ip_vpn)
+      popolaImpianti()
       getCurrentImpianti(filtroOnline.value)
-      getMobileRouters()
     }
   } catch (error) {
     console.error('Error fetching impianti:', error);
@@ -285,23 +266,17 @@ async function fetchAutocomplete() {
   }
 }
 
+const popolaImpianti = (() => {
+  impiantiOnline.value = []
+  impiantiOffline.value = []
 
-async function getMobileRouters() {
-  return impianti.value.map(async (impianto: Impianto) => {
-    if (!impianto.router) {
-      impianto.router = {};
-    }
-    const router = await $fetch('/api/mobilerouter/dispositivi', {
-      params: {
-        maclani: impianto.url
-      }
-    })
-    impianto.router = router.data[0] ? router.data[0] : {}
-    impianto.router?.ip_vpn ? impiantiOnline.value.push(impianto) : impiantiOffline.value.push(impianto)
+  impianti.value.map((impianto) => {
+    impianto?.ip_vpn ? impiantiOnline.value.push(impianto) : impiantiOffline.value.push(impianto)
   })
-}
+})
 
 const getCurrentImpianti = ((val: OnlineStatus) => {
+  console.log("getCurrentImpianti called")
   filtriImpianti.online = val
   switch (val) {
     case OnlineStatus.Tutti:
@@ -375,27 +350,27 @@ const getImgTipoImpianto = (tipo: string) => {
   return imgUrl
 }
 
-const getStatoColor = (stato: string): "error" | "success" | "primary" | "secondary" | "info" | "warning" | "neutral" | undefined => {
-  switch (stato.toUpperCase()) {
-    case 'EXPIRED':
-      return 'neutral'
-    case 'DA AVVIARE':
-      return 'warning'
-    case 'ATTIVO':
-      return 'success'
-    default:
-      return undefined
-  }
-}
+// const getStatoColor = (stato: string): "error" | "success" | "primary" | "secondary" | "info" | "warning" | "neutral" | undefined => {
+//   switch (stato.toUpperCase()) {
+//     case 'EXPIRED':
+//       return 'neutral'
+//     case 'DA AVVIARE':
+//       return 'warning'
+//     case 'ATTIVO':
+//       return 'success'
+//     default:
+//       return undefined
+//   }
+// }
 
-const accediAImpianto = async (url: string) => {
-  const res = await fetch(`/api/remotegate/impianti/grantUrl?url=${encodeURIComponent(url)}`, {
-    credentials: 'include',
-  })
+// const accediAImpianto = async (url: string) => {
+//   const res = await fetch(`/api/remotegate/impianti/grantUrl?url=${encodeURIComponent(url)}`, {
+//     credentials: 'include',
+//   })
 
-  const html = await res.text()
-  // La risposta è HTML con uno script che fa il redirect
-  document.write(html) // forza il redirect come faceva il servlet legacy
-}
+//   const html = await res.text()
+//   // La risposta è HTML con uno script che fa il redirect
+//   document.write(html) // forza il redirect come faceva il servlet legacy
+// }
 
 </script>

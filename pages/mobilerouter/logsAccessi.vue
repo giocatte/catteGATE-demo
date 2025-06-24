@@ -22,15 +22,14 @@
 
         <UTable v-if="loading" :data="caricamentoItems" :columns="logColumns" loading loading-color="primary"
             loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
-        <UTable v-else-if="logAccessi.length" sticky ref="table"
-            class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2" :data="logAccessi"
-            :columns="logColumns" v-model:global-filter="globalFilter" v-model:column-filters="columnFilters"
-            :ui="{ base: 'rounded-lg', td: 'px-1.5 py-2.5' }" />
+        <UTable v-else-if="logAccessi.length" :data="logAccessi" :columns="logColumns"
+            v-model:global-filter="globalFilter" v-model:column-filters="columnFilters" sticky ref="table"
+            class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2"
+            :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
 
         <div class="not-xl:mt-4 xl:mb-6 flex flex-row items-center justify-center gap-5">
             <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
-                :sibling-count="1" color="neutral" variant="soft" />
-            <!-- :ui="{ item: 'data-[selected=true]:bg-background' }" -->
+                :sibling-count="$device.isMobile ? 2 : 1" color="neutral" variant="soft" />
             <div>
                 <UBadge color="neutral" variant="outline" class="flex flex-col xl:flex-row">
                     <span class="text-xs text-center">Righe/Pagina</span>
@@ -47,8 +46,19 @@ import { useFiltersStore } from '@/stores/filters'
 import { ref, watch, onMounted, computed } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import { h, resolveComponent } from 'vue'
+import { useDark } from '@vueuse/core'
 const UBadge = resolveComponent('UBadge')
 const UButton = resolveComponent('UButton')
+
+const colorMode = useColorMode()
+const isDark = computed({
+    get() {
+        return colorMode.value === 'dark'
+    },
+    set(_isDark) {
+        colorMode.preference = _isDark ? 'dark' : 'light'
+    }
+})
 
 const filtriLogs = useFiltersStore().logsAccessi
 const selectedSito = ref(filtriLogs.sito)

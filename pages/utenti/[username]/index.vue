@@ -1,16 +1,16 @@
 <template>
     <div class="contenitore_main">
-        <NuxtLink v-if="utente?.username !== user.username" to="/utenti" class="backLink">
-            <Icon name="ion:arrow-back" />
-            Torna alla lista utenti
-        </NuxtLink>
         <div class="flex flex-row justify-between">
-            <h1 class="title">Modifica Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email
-                    }}</span></h1>
-            <UButton v-if="user.isSuperAdmin && utente" icon="ion:ios-trash-outline" label="Elimina Utente"
-                color="error" variant="solid" class="font-semibold shadow-2xl hover:shadow-xs cursor-pointer p-2"
+            <NuxtLink v-if="utente?.username !== user.username" to="/utenti" class="backLink">
+                <Icon name="ion:arrow-back" />
+                Torna alla lista utenti
+            </NuxtLink>
+            <UButton v-if="user.isSuperAdmin && utente && utente.username != user.username" icon="ion:ios-trash-outline"
+                label="Elimina Utente" color="error" variant="solid" class="font-semibold shadow-2xl hover:shadow-xs"
                 @click="eliminaUtente(utente?.username)" />
         </div>
+        <h1 class="title">Modifica Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email
+        }}</span></h1>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
             <UContainer>
@@ -115,25 +115,25 @@ const { data: utente, pending, error } = await useAsyncData(() =>
 )
 
 const form = reactive<{
-  username?: string
-  nome?: string
-  cognome?: string
-  email?: string
-  categoria?: Categoria
-  societa?: string
-  valido: boolean
-  usernameresponsabile?: string
-  nuovaPassword: string
+    username?: string
+    nome?: string
+    cognome?: string
+    email?: string
+    categoria?: Categoria
+    societa?: string
+    valido: boolean
+    usernameresponsabile?: string
+    nuovaPassword: string
 }>({
-  username: utente.value?.username,
-  nome: utente.value?.nome,
-  cognome: utente.value?.cognome,
-  email: utente.value?.email,
-  categoria: utente.value?.categoria as Categoria, // cast esplicito
-  societa: utente.value?.societa,
-  valido: true,
-  usernameresponsabile: utente.value?.usernameresponsabile,
-  nuovaPassword: ''
+    username: utente.value?.username,
+    nome: utente.value?.nome,
+    cognome: utente.value?.cognome,
+    email: utente.value?.email,
+    categoria: utente.value?.categoria as Categoria, // cast esplicito
+    societa: utente.value?.societa,
+    valido: true,
+    usernameresponsabile: utente.value?.usernameresponsabile,
+    nuovaPassword: ''
 })
 
 
@@ -174,7 +174,7 @@ function chiediConferma(title: string): Promise<boolean> {
 async function salvaModifiche() {
     const confermato = await chiediConferma(`Confermi le modifiche apportate a ${utente.value?.email}?`)
     if (confermato) {
-        if (form.nuovaPassword != null) {
+        if (form.nuovaPassword != null && form.nuovaPassword.length > 0) {
             showPassword.value = false
             form.nuovaPassword = bcrypt.hashSync(form.nuovaPassword, 10)
         }

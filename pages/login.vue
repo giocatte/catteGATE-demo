@@ -1,8 +1,7 @@
 <template>
-  <div id="contenitore" v-if="loaded" class="flex flex-col items-center justify-center gap-y-5">
-    <h1 class="mt-8 text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
-    <img class="h-[170px]" src="/images/logo_remotegate_login.png" alt="Logo Remotegate Login"
-      draggable="false" />
+  <div id="contenitore" v-if="loaded" class="w-full h-full flex flex-col items-center justify-center gap-y-5">
+    <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
+    <img class="xl:h-[170px]" src="/images/logo_remotegate_login.png" alt="Logo Remotegate Login" draggable="false" />
 
     <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
       <UInput v-model="email" placeholder="Email" size="lg" required class="w-full" type="text"
@@ -17,11 +16,14 @@
         </template>
       </UInput>
 
-      <button class="button w-40 rounded-lg flex items-center justify-center gap-x-2" type="submit"><Icon name="lucide:log-in" />LOGIN</button>
+      <!-- <button class="button w-40 flex items-center justify-center gap-x-2 shadow-2xl hover:shadow-xs hover:bg-background-btn-hover hover:text-btn-hover" type="submit">
+        <Icon name="lucide:log-in" />LOGIN
+      </button> -->
+      <UButton label="LOGIN" type="submit" icon="lucide:log-in" size="xl"
+      class="w-40 flex items-center justify-center gap-x-2 bg-green-700 text-white font-semibold shadow-2xl hover:shadow-xs hover:bg-background-btn-hover hover:text-btn-hover" />
     </form>
 
-    <p v-if="error" class="text-lg font-semibold bg-red-500 px-3.5 py-2 border-2 border-error rounded-md text-white text-center">{{ error }}</p>
-    <div id="tentativiEsauriti" v-if="tentativiEsauriti">
+    <div id="tentativiEsauriti" v-if="tentativiEsauriti && tempoRimanente && tempoRimanente !== '00:00'" class="mt-32">
       <p class="text-lg font-semibold bg-red-500 p-3.5 border-2 border-error rounded-md text-white text-center">
         Superato il numero di tentativi di login.<br />Riprova tra <b>{{ tempoRimanente }}</b> oppure
         <NuxtLink to="/passwordReset">clicca qui</NuxtLink>.
@@ -29,7 +31,7 @@
     </div>
 
     <UButton label="Recupera password" to="/passwordReset" icon="lucide:key-round"
-      class="fixed bottom-10 text-white font-semibold shadow-2xl hover:shadow-xs cursor-pointer bg-transparent border border-white" />
+      class="fixed bottom-10 text-white font-semibold bg-transparent border border-white shadow-2xl hover:shadow-xs hover:bg-background-btn-hover hover:text-btn-hover" />
   </div>
 </template>
 
@@ -39,9 +41,9 @@ import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
 import { UButton, UInput } from '#components'
 
+const toast = useToast()
 const email = ref('')
 const password = ref('')
-const error = ref('')
 const tentativiEsauriti = ref(false)
 const router = useRouter()
 const user = useUserStore()
@@ -101,7 +103,12 @@ async function login() {
     let tentativi = Number(localStorage.getItem('tentativiLogin')) || 0
     tentativi++
     localStorage.setItem('tentativiLogin', tentativi)
-    error.value = result.message
+    toast.add({
+      title: 'Errore',
+      description: result.message,
+      color: 'error',
+      icon: 'ion:warning-outline'
+    })
 
     if (tentativi >= maxTentativi && !result.tentativiSuperati) {
       // Blocca login per minutiBlocco

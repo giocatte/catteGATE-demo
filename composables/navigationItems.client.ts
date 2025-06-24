@@ -16,7 +16,10 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
 
     const user = useUserStore()
 
-    const handleSelect = () => emit('close')
+    const handleSelect = (lo: boolean = false) => {
+        emit('close')
+        if (lo === true) user.clearUser()
+    }
 
     if (user.isSuperAdmin) {
         return [
@@ -63,12 +66,12 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 ]
             },
             {
-                label: 'Mobile Router Manager',
+                label: 'mobileROUTER Manager',
                 icon: 'ion:arrow-graph-up-right',
                 defaultOpen: true,
                 children: [
                     {
-                        label: 'Lista Dispositivi',
+                        label: 'Gestione mobileROUTER',
                         to: "/mobilerouter/dispositivi",
                         description: 'Visualizza la lista dei dispositivi',
                         icon: 'lucide:list',
@@ -114,10 +117,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         to: "/login",
                         icon: 'lucide:log-out',
                         class: '*:group-hover:text-error mt-5',
-                        async onSelect() {
-                            handleSelect
-                            user.clearUser()
-                        }
+                        async onSelect() {handleSelect(true)}
                     }
                 ]
             }
@@ -162,10 +162,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         to: "/login",
                         icon: 'lucide:log-out',
                         class: '*:group-hover:text-error mt-5',
-                        async onSelect() {
-                            handleSelect
-                            user.clearUser()
-                        }
+                        async onSelect() {handleSelect(true)}
                     }
                 ]
             },
@@ -209,10 +206,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         to: "/login",
                         icon: 'lucide:log-out',
                         class: '*:group-hover:text-error mt-5',
-                        async onSelect() {
-                            handleSelect
-                            user.clearUser()
-                        }
+                        async onSelect() {handleSelect(true)}
                     }
                 ]
             },

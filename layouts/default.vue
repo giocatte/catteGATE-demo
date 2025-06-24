@@ -1,18 +1,18 @@
 <template>
-    <UContainer class="w-full overflow-hidden xl:fixed lg:px-0"
+    <UContainer class="w-full overflow-x-hidden xl:fixed px-0"
         :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
         <Particles v-if="route.path === '/login'" />
-        <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
+        <div id="Layout" class="bg-background w-full z-20">
             <div v-if="user.isAuthenticated">
                 <!-- <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" /> -->
                 <nav
-                    class="w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024] h-10">
+                    class="sticky top-0 left-0 w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024] h-10">
 
                     <UButton v-if="!openSlider" icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
                         class="absolute top-0 left-0 lg:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
-                    <USlideover :dismissible="false" :overlay="false" :modal="false" v-model:open="openSlider"
-                        @close="toggleSlider()" close-icon="lucide:x" side="left"
-                        :ui="{ content: 'bg-sidebar lg:max-w-[15vw]', header: 'min-h-10 py-0 items-center', close: 'top-auto mr-1 cursor-pointer', footer: 'block' }">
+                    <USlideover :dismissible="$device.isMobile" :overlay="$device.isMobile" :modal="$device.isMobile"
+                        v-model:open="openSlider" @close="toggleSlider()" close-icon="lucide:x" side="left"
+                        :ui="{ content: 'bg-sidebar max-w-[75vw] lg:min-w-2xs lg:max-w-[15vw]', header: 'min-h-10 py-0 items-center', close: 'top-auto mr-1 cursor-pointer', footer: 'block' }">
                         <template #title>
                             <ClientOnly v-if="!colorMode?.forced">
                                 <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral"
@@ -34,16 +34,17 @@
                             </div>
                         </template>
                     </USlideover>
-                    <img src="/images/logo_remotegate_top.png" alt="Logo Remotegate" class="max-h-full lg:mr-8 py-1">
-                    <div
+                    <img :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`" alt="Logo Remotegate"
+                        class="max-h-full lg:mr-8 py-1">
+                    <div v-if="!$device.isMobile && utenteInSession.length"
                         class="absolute top-0 right-0 lg:right-18 h-full flex flex-row items-center justify-center gap-x-2">
-                        <p v-if="utenteInSession">{{ utenteInSession }}</p>
+                        <p>{{ utenteInSession }}</p>
                         <Icon name="lucide:user" />
                     </div>
                 </nav>
             </div>
 
-            <div v-else class="w-full flex items-center bg-background-top px-10">
+            <div v-else class="w-full flex items-center bg-background-top px-1.5 xl:px-10">
                 <ClientOnly v-if="!colorMode?.forced">
                     <div class="flex-1/3">
                         <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral" variant="ghost"
@@ -60,14 +61,14 @@
                     </NuxtLink>
                 </div>
                 <div class="flex-1/3 flex justify-end">
-                    <UButton label="scopri remoteGATE" to="https://www.criotherm.com/remotegate/" target="_blank"
-                        icon="lucide:circle-help"
-                        class="text-default bg-transparent border not-dark:border-black dark:border-white" />
+                    <UButton :label="$device.isMobile ? 'remoteGATE' : 'scopri remoteGATE'"
+                        to="https://www.criotherm.com/remotegate/" target="_blank" icon="lucide:circle-help"
+                        class="text-default bg-transparent border not-dark:border-black dark:border-white px-1.5 py-0.5" />
                 </div>
             </div>
         </div>
         <!-- <USeparator class="bg-accented" size="md" /> -->
-        <UContainer class="lg:max-w-full lg:px-0 lg:mx-0">
+        <UContainer class="max-w-full xl:px-0 xl:mx-0">
             <slot />
         </UContainer>
     </UContainer>
@@ -96,7 +97,7 @@ const pathsToExclude = ['/login', '/passwordReset']
 const user = useUserStore()
 const utenteInSession = ref('')
 
-const openSlider = ref(true)
+const openSlider = ref(!useDevice().isMobile)
 defineShortcuts({
     's': () => toggleSlider(),
     escape: () => openSlider.value = false
@@ -113,14 +114,14 @@ onMounted(() => {
 
 const emit = defineEmits(['close'])
 const navigationItems = computed(() => getNavigationItems((event, ...args) => {
-    if (event === 'close') {
-        // toggleSlider()
+    if (event === 'close' && useDevice().isMobile) {
+        toggleSlider()
     }
 }))
 
 const handleBtnDarkMode = (() => {
     isDark.value = !isDark.value
-    // toggleSlider()
+    useDevice().isMobile ? toggleSlider() : null
 })
 
 watch(
@@ -140,9 +141,15 @@ watch(
     }
 )
 
+watch(() => user.email, () => getUserInfo())
+
 const getUserInfo = (async () => {
+    console.log("getUserInfo", utenteInSession.value)
+    console.log("user.username", user.username)
     const data = await $fetch<{ nome: string, cognome: string }>(`/api/remotegate/utenti/${user.username}`)
+    console.log("data", data)
     if (data.nome || data.cognome) utenteInSession.value = `${data.nome} ${data.cognome}`
+    else utenteInSession.value = user.email
 })
 
 </script>

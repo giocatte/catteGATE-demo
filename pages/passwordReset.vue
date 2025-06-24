@@ -10,12 +10,12 @@
 
         <div v-if="!token">
             <form @submit.prevent="requestReset"
-                class="max-w-3xl mx-auto flex flex-col lg:grid xl:grid-cols-3 lg:items-end gap-3">
+                class="xl:max-w-3xl mx-auto flex flex-col gap-5">
                 <UFormField label="Inserisci l'email associata al tuo utente" required class="col-span-2">
                     <UInput v-model="email" placeholder="Email" class="w-full" required />
                 </UFormField>
                 <UButton type="submit" label="Richiedi recupero" color="success" variant="subtle" size="xl"
-                    class="btn max-w-fit flex justify-center" icon="ion:refresh-circle-sharp" />
+                    class="max-w-fit self-center btn flex justify-center" icon="ion:refresh-circle-sharp" />
             </form>
             <p v-if="message" class="font-semibold text-2xl">{{ message }}</p>
         </div>

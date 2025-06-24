@@ -4,7 +4,7 @@
       <NuxtLink to="/impianti" class="backLink">
         <Icon name="ion:arrow-back" />Torna agli impianti
       </NuxtLink>
-      <h1 v-if="!loading" class="title">Impianto {{ nomeImpianto }}</h1>
+      <h1 v-if="!loading" class="title">Impianto <span class="font-normal italic">{{ nomeImpianto }}</span></h1>
     </div>
 
     <div v-if="loading" class="text-center py-4">
@@ -36,8 +36,9 @@
                   @click="aggiornaAssociazioni(utente.id, false)" />
               </template>
             </UCard>
-            <UButton v-if="utentiAssociatiFiltrati.length > 10" variant="ghost" size="sm"
-              class="mt-2 self-center cursor-pointer" @click="mostraTuttiAssociati = !mostraTuttiAssociati">
+            <UButton v-if="utentiAssociatiFiltrati.length > 10" variant="solid" size="lg"
+              class="max-w-44 col-span-2 mt-5 place-self-center btn"
+              @click="mostraTuttiAssociati = !mostraTuttiAssociati">
               {{ mostraTuttiAssociati ? 'Mostra meno' : 'Mostra tutti' }}
             </UButton>
           </div>
@@ -54,7 +55,7 @@
           </UInput>
           <div class="flex flex-col lg:grid lg:grid-cols-2 gap-1.5 mt-2">
             <UCard
-              v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 12)"
+              v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 10)"
               :key="utente.id"
               :ui="{ root: 'border border-blue-400 shadow-sm xl:min-w-3/5 xl:ml-8', body: 'p-1 xl:py-1.5 xl:px-2.5 flex items-center justify-between' }">
               <template #default>
@@ -66,8 +67,9 @@
                   @click="aggiornaAssociazioni(utente.id, true)" />
               </template>
             </UCard>
-            <UButton v-if="utentiAssociabiliFiltrati.length > 12" variant="ghost" size="sm"
-              class="mt-2 self-center cursor-pointer" @click="mostraTuttiAssociabili = !mostraTuttiAssociabili">
+            <UButton v-if="utentiAssociabiliFiltrati.length > 10" variant="solid" size="lg"
+              class="max-w-44 col-span-2 mt-5 place-self-center btn"
+              @click="mostraTuttiAssociabili = !mostraTuttiAssociabili">
               {{ mostraTuttiAssociabili ? 'Mostra meno' : 'Mostra tutti' }}
             </UButton>
           </div>
@@ -86,7 +88,7 @@
         </UInput>
         <div class="grid grid-cols-2 gap-2.5 mt-5">
           <UCard
-            v-for="utente in utentiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? utentiAssociatiFiltrati.length : 10)"
+            v-for="utente in utentiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? utentiAssociatiFiltrati.length : 15)"
             :key="utente.id" :ui="{ body: 'py-1.5 px-2.5 flex items-center justify-between' }">
             <template #default>
               <p class="font-semibold text-base text-ellipsis line-clamp-1 max-w-full">
@@ -97,7 +99,7 @@
                 @click="aggiornaAssociazioni(utente.id, false)" />
             </template>
           </UCard>
-          <UButton v-if="utentiAssociatiFiltrati.length > 10" variant="solid" size="lg"
+          <UButton v-if="utentiAssociatiFiltrati.length > 15" variant="solid" size="lg"
             class="max-w-44 col-span-2 mt-5 place-self-center btn"
             @click="mostraTuttiAssociati = !mostraTuttiAssociati">
             {{ mostraTuttiAssociati ? 'Mostra meno' : 'Mostra tutti' }}
@@ -116,7 +118,7 @@
         </UInput>
         <div class="grid grid-cols-2 gap-2.5 mt-5">
           <UCard
-            v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 12)"
+            v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 15)"
             :key="utente.id" :ui="{ body: 'py-1.5 px-2.5 flex items-center justify-between' }">
             <template #default>
               <p class="font-semibold text-base text-ellipsis line-clamp-1 max-w-full">
@@ -127,7 +129,7 @@
                 @click="aggiornaAssociazioni(utente.id, true)" />
             </template>
           </UCard>
-          <UButton v-if="utentiAssociabiliFiltrati.length > 12" variant="solid" size="lg"
+          <UButton v-if="utentiAssociabiliFiltrati.length > 15" variant="solid" size="lg"
             class="max-w-44 col-span-2 mt-5 place-self-center btn"
             @click="mostraTuttiAssociabili = !mostraTuttiAssociabili">
             {{ mostraTuttiAssociabili ? 'Mostra meno' : 'Mostra tutti' }}
@@ -197,29 +199,34 @@ onMounted(async () => {
 async function aggiornaAssociazioni(username: string, associare: boolean) {
   const url = route.params.url
   const body = associare ? { add: [username] } : { del: [username] }
+  try {
 
-  const { data, error } = await useFetch(`/api/remotegate/impianti/${url}/utenti`, {
-    method: 'POST',
-    body
-  })
 
-  if (!error.value && data.value?.success) {
-    if (associare) {
-      const utente = utentiAssociabili.value.find(u => u.id === username)
-      if (utente) {
-        utentiAssociati.value.push(utente)
-        utentiAssociabili.value = utentiAssociabili.value.filter(u => u.id !== username)
-        toast.add({ title: 'Associazione riuscita', description: `Utente associato a '${url}'`, color: 'success' })
+    const data = await $fetch(`/api/remotegate/impianti/${url}/utenti`, {
+      method: 'POST',
+      body
+    })
+
+    if (data.success) {
+      if (associare) {
+        const utente = utentiAssociabili.value.find(u => u.id === username)
+        if (utente) {
+          utentiAssociati.value.push(utente)
+          utentiAssociabili.value = utentiAssociabili.value.filter(u => u.id !== username)
+          toast.add({ title: 'Associazione riuscita', description: `Utente associato a '${url}'`, color: 'success' })
+        }
+      } else {
+        const utente = utentiAssociati.value.find(u => u.id === username)
+        if (utente) {
+          utentiAssociabili.value.push(utente)
+          utentiAssociati.value = utentiAssociati.value.filter(u => u.id !== username)
+          toast.add({ title: 'Dissociazione riuscita', description: `Utente dissociato da '${url}'`, color: 'success' })
+        }
       }
     } else {
-      const utente = utentiAssociati.value.find(u => u.id === username)
-      if (utente) {
-        utentiAssociabili.value.push(utente)
-        utentiAssociati.value = utentiAssociati.value.filter(u => u.id !== username)
-        toast.add({ title: 'Dissociazione riuscita', description: `Utente dissociato da '${url}'`, color: 'success' })
-      }
+      // toast.add({ title: 'Operazione fallita', description: `Errore nell'operazione di ${associare ? 'associazione' : 'dissociazione'} utente: ${error.value?.message}`, color: 'error' })
     }
-  } else {
+  } catch (error: any) {
     toast.add({ title: 'Operazione fallita', description: `Errore nell'operazione di ${associare ? 'associazione' : 'dissociazione'} utente: ${error.value?.message}`, color: 'error' })
   }
 }

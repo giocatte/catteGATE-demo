@@ -4,17 +4,17 @@
             <h1 class="title">Cambio password</h1>
         </div>
         <UContainer>
-            <div class="w-full min-h-20 my-5">
+            <!-- <div class="w-full min-h-20 my-5">
                 <UAlert v-show="pwdError" title="Errore" icon="ion:warning-outline" variant="solid"
                     :description="pwdError" color="error" />
-            </div>
+            </div> -->
             <form v-if="utente" @submit.prevent="cambioPassword"
                 class="w-full flex flex-col xl:grid xl:grid-cols-3 gap-y-5 xl:gap-3">
                 <UFormField label="Vecchia password" required class="row-start-1 col-start-1">
                     <UInput required v-model="oldPassword" placeholder="Vecchia password" size="lg" class="w-full"
                         :ui="{ trailing: 'pe-1' }" :type="showOldPassword ? 'text' : 'password'"
-                        :disabled="!utente.password || (comparePasswords().verifica === 'dbPwd' && comparePasswords().esito === false)"
-                        @change="comparePasswords">
+                        :disabled="!utente.password || (callCompare().verifica === 'dbPwd' && callCompare().esito === false)"
+                        @change="callCompare">
                         <template #trailing>
                             <UButton color="neutral" variant="link" size="sm"
                                 :icon="showOldPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
@@ -112,6 +112,13 @@ const confirmPassword = ref("");
 const success = ref(false);
 const toast = useToast()
 
+const callCompare = () => {
+    let res = { verifica: 'general', esito: false }
+    setTimeout(() => {
+        res = comparePasswords()
+    }, 300)
+    return res
+}
 
 const comparePasswords = () => {
     // console.log("comparePasswords")
@@ -151,6 +158,20 @@ const comparePasswords = () => {
     }
     return { verifica: 'general', esito: false }
 }
+
+watch(pwdError, (val) => {
+    if (val.length) {
+        toast.add({
+            title: 'Errore',
+            description: val,
+            color: 'error',
+            icon: 'ion:warning-outline'
+        })
+        setTimeout(() => {
+            pwdError.value = ''
+        }, 5000);
+    } else (toast.clear)
+}, { immediate: true })
 
 const cambioPassword = async () => {
     if (comparePasswords()) {

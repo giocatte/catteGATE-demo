@@ -1,5 +1,5 @@
 import { defineEventHandler, getQuery, createError } from "h3";
-import pool from "@/server/utils/db";
+import pool from "@/server/utils/dbMR";
 import { requireUser } from "@/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
@@ -51,19 +51,25 @@ export default defineEventHandler(async (event) => {
   }
 
   // Condizione per utenti normali
-  let fromClause = "FROM impianto";
+  let fromClause = "FROM remotegate_it.impianto";
   // ✅ Se è Utente normale, filtro per impianti assegnati
   if (categoria === "Utente") {
     fromClause += `
-      INNER JOIN tbr_utente_impianto 
+      INNER JOIN remotegate_it.tbr_utente_impianto 
       ON impianto.url = tbr_utente_impianto.urlimpianto
-      AND tbr_utente_impianto.username = $${idx}`;
+      AND remotegate_it.tbr_utente_impianto.username = $${idx}`;
     values.push(username);
     idx++;
 
     //Esclusione vista Impianti scaduti per gli Utenti non Amministratori
     conditions.push(`(impianto.scadenzaimpianto IS NOT NULL AND impianto.scadenzaimpianto > CURRENT_DATE)`); //impianto.scadenzaimpianto IS NULL OR 
   }
+
+  // MOD: Join con mobilerouter per utenti non 'Utente'
+  fromClause += `
+    LEFT JOIN public.mobilerouter 
+    ON impianto.idmobilerouter = mobilerouter.maclaninterna`;
+
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
@@ -73,7 +79,8 @@ export default defineEventHandler(async (event) => {
     const result = await client.query(
       `SELECT impianto.url, impianto.nome, impianto.percorsoiniziale, impianto.scheme,
               impianto.tipoimpianto, impianto.commessa, impianto.cliente,
-              impianto.stato, impianto.scadenzaimpianto
+              impianto.stato, impianto.scadenzaimpianto,
+              mobilerouter.ip_vpn, mobilerouter.inizio_collegamento
        ${fromClause}
        ${whereClause}
        ORDER BY impianto.nome ASC`,

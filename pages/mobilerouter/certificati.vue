@@ -21,11 +21,12 @@
         <UTable v-if="loading" :data="caricamentoItems" :columns="certificatiColumns" loading loading-color="primary"
             loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
         <UTable v-if="!loading && certificatiFirmati.length" v-show="!adminToggle" sticky :data="certificatiFirmati"
-            :columns="certificatiColumns" class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2" />
-        <UTable v-if="!loading && certificatiFirmatiAdmin.length" v-show="adminToggle" sticky
-            :data="certificatiFirmatiAdmin" :columns="certificatiColumns"
+            :columns="certificatiColumns" class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2"
+            :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
+        <UTable v-if="!loading && certificatiFirmatiAdmin.length" v-show="adminToggle" :data="certificatiFirmatiAdmin"
+            :columns="certificatiColumns" sticky ref="table"
             class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2"
-            :ui="{ base: 'rounded-lg', td: 'px-1.5 py-2.5' }" />
+            :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
 
         <div class="not-xl:mt-4 mb-6 flex items-center justify-center gap-x-5">
             <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
@@ -62,7 +63,7 @@ const items = ref<TabsItem[]>([
 ])
 
 const page = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(useDevice().isMobile ? 15 : 15)
 
 const certificatiFirmati = ref<any[]>([])
 const certificatiFirmatiAdmin = ref<any[]>([])

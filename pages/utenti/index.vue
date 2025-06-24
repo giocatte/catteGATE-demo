@@ -9,7 +9,7 @@
     <!-- <USeparator :ui="{ border: 'border-transparent', label: 'text-background-top' }" label="Filtri di ricerca" /> -->
     <p class="found">Filtri di ricerca</p>
 
-    <div class="xl:w-2/5 mx-auto flex flex-row items-center gap-x-5">
+    <div class="w-full xl:w-2/5 mx-auto flex flex-row items-center gap-x-5">
       <UInput v-model="search.email" placeholder="Email" autofocus class="flex-2/3" />
     </div>
     <UCollapsible class="w-full flex flex-col items-center justify-center"

@@ -2,7 +2,7 @@
 <template>
     <div class="contenitore_main">
         <div class="flex flex-row items-center justify-between">
-            <h1 class="title">Gestione Mobile Router</h1>
+            <h1 class="title">Gestione mobileROUTER</h1>
         </div>
 
         <!-- <USeparator :ui="{ border: 'border-transparent', label: 'text-background-top' }" label="Filtri di ricerca" /> -->
@@ -34,8 +34,9 @@
                 <template #header>
                     <div>
                         <UTooltip :text="router.maclaninterna">
-                            <p class="text-md xl:text-lg text-ellipsis line-clamp-1 max-w-full">LAN MAC: <span class="font-bold">{{
-                                router.maclaninterna }}</span></p>
+                            <p class="text-md xl:text-lg text-ellipsis line-clamp-1 max-w-full">LAN MAC: <span
+                                    class="font-bold">{{
+                                        router.maclaninterna }}</span></p>
                         </UTooltip>
                         <p class="text-xs xl:text-sm">Seriale: {{ router.seriale }}</p>
                     </div>
@@ -55,15 +56,15 @@
                     </div>
                     <div class="col-start-12 justify-self-end flex flex-col justify-evenly">
                         <ULink :to="`/mobilerouter/dispositivi/${router.maclaninterna}`" class="cursor-pointer">
-                            <UBadge icon="lucide:pencil" variant="solid" size="lg"
-                                class="bg-background text-background-top" />
+                            <UBadge icon="lucide:pencil" size="lg" variant="solid" color="warning"
+                                class="bg-yellow-500 text-background-top" />
                         </ULink>
                     </div>
                 </template>
             </UCard>
         </div>
 
-        
+
         <div class="mt-4 mb-6 xl:mt-8 xl:mb-0 flex items-center justify-center gap-x-5">
             <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
                 :sibling-count="$device.isMobile ? 2 : 1" color="neutral" variant="soft" />

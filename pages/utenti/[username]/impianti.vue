@@ -5,7 +5,7 @@
                 <Icon name="ion:arrow-back" />
                 Torna agli utenti
             </NuxtLink>
-            <h1 v-if="!loading && !pending" class="title">Modifica Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email
+            <h1 v-if="!loading && !pending" class="title">Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email
             }}</span></h1>
         </div>
         <div v-if="loading" class="text-center py-4">
@@ -36,10 +36,11 @@
                                     class="cursor-pointer" @click="aggiornaAssociazioni(impianto.id, false)" />
                             </template>
                         </UCard>
-                        <UButton v-if="impiantiAssociatiFiltrati.length > 10" variant="ghost" size="sm"
-                            class="mt-2 self-center" @click="mostraTuttiAssociati = !mostraTuttiAssociati">
-                            {{ mostraTuttiAssociati ? 'Mostra meno' : 'Mostra tutti' }}
-                        </UButton>
+                    <UButton v-if="impiantiAssociatiFiltrati.length > 10" variant="solid" size="lg"
+                        class="max-w-44 col-span-2 mt-5 place-self-center btn"
+                        @click="mostraTuttiAssociati = !mostraTuttiAssociati">
+                        {{ mostraTuttiAssociati ? 'Mostra meno' : 'Mostra tutti' }}
+                    </UButton>
                     </div>
                 </template>
 
@@ -64,10 +65,11 @@
                                     class="cursor-pointer" @click="aggiornaAssociazioni(impianto.id, true)" />
                             </template>
                         </UCard>
-                        <UButton v-if="impiantiAssociabiliFiltrati.length > 12" variant="ghost" size="sm"
-                            class="mt-2 self-center" @click="mostraTuttiAssociabili = !mostraTuttiAssociabili">
-                            {{ mostraTuttiAssociabili ? 'Mostra meno' : 'Mostra tutti' }}
-                        </UButton>
+                    <UButton v-if="impiantiAssociabiliFiltrati.length > 12" variant="solid" size="lg"
+                        class="max-w-44 col-span-2 mt-5 place-self-center btn"
+                        @click="mostraTuttiAssociabili = !mostraTuttiAssociabili">
+                        {{ mostraTuttiAssociabili ? 'Mostra meno' : 'Mostra tutti' }}
+                    </UButton>
                     </div>
                 </template>
             </template>

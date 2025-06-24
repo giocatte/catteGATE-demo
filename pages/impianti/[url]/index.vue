@@ -1,20 +1,21 @@
 <template>
     <div class="contenitore_main">
-        <NuxtLink to="/impianti" class="backLink">
-            <Icon name="ion:arrow-back" />
-            Torna alla lista impianti
-        </NuxtLink>
         <div class="flex flex-row justify-between">
-            <h1 class="title">Modifica Impianto <span class="font-normal italic" v-if="impianto?.nome">{{
-                impianto.nome }}
-                </span></h1>
-            <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error"
-                variant="solid" class="font-semibold shadow-2xl hover:shadow-xs cursor-pointer p-2" @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
+            <NuxtLink to="/impianti" class="backLink">
+                <Icon name="ion:arrow-back" />
+                Torna alla lista impianti
+            </NuxtLink>
+            <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error" variant="solid"
+                class="font-semibold shadow-2xl hover:shadow-xs"
+                @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
         </div>
+        <h1 class="title">Modifica Impianto <span class="font-normal italic" v-if="impianto?.nome">{{
+            impianto.nome }}
+            </span></h1>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
             <UContainer>
-                
+
                 <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
                     { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
                 ]" />
@@ -65,8 +66,9 @@
                                     <UCalendar v-model="modelValue" class="p-2" />
                                 </template>
                             </UPopover>
-                            <p class="text-base">Attuale scadenza impianto: {{ new DateFormatter('it-IT').format(new Date(form.scadenzaimpianto))
-                            }}</p>
+                            <p class="text-sm xl:text-base">Attuale scadenza impianto: {{ new DateFormatter('it-IT').format(new
+                                Date(form.scadenzaimpianto))
+                                }}</p>
                         </div>
                     </UFormField>
 
