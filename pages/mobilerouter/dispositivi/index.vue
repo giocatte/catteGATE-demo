@@ -65,7 +65,7 @@
         </div>
 
 
-        <div class="mt-4 mb-6 xl:mt-8 xl:mb-0 flex items-center justify-center gap-x-5">
+        <div class="mt-4 mb-2.5 xl:mt-8 xl:mb-0 flex items-center justify-center gap-x-5">
             <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
                 :sibling-count="$device.isMobile ? 2 : 1" color="neutral" variant="soft" />
             <div>

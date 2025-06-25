@@ -27,7 +27,7 @@
             class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2"
             :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
 
-        <div class="not-xl:mt-4 xl:mb-6 flex flex-row items-center justify-center gap-5">
+        <div class="mt-4 mb-2.5 xl:mt-8 xl:mb-0 flex items-center justify-center gap-x-5">
             <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
                 :sibling-count="$device.isMobile ? 2 : 1" color="neutral" variant="soft" />
             <div>

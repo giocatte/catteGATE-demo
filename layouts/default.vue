@@ -1,12 +1,12 @@
 <template>
-    <UContainer class="w-full overflow-x-hidden xl:fixed px-0"
+    <UContainer class="w-full overflow-x-hidden xl:fixed px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
         :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
         <Particles v-if="route.path === '/login'" />
-        <div id="Layout" class="bg-background w-full z-20">
+        <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
             <div v-if="user.isAuthenticated">
                 <!-- <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" /> -->
                 <nav
-                    class="sticky top-0 left-0 w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024] h-10">
+                    class="w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024] h-10">
 
                     <UButton v-if="!openSlider" icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
                         class="absolute top-0 left-0 lg:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
@@ -68,7 +68,7 @@
             </div>
         </div>
         <!-- <USeparator class="bg-accented" size="md" /> -->
-        <UContainer class="max-w-full xl:px-0 xl:mx-0">
+        <UContainer class="max-w-full xl:px-0 xl:mx-0 mb-2.5">
             <slot />
         </UContainer>
     </UContainer>
