@@ -13,8 +13,7 @@
                 <UFormField label="Vecchia password" required class="row-start-1 col-start-1">
                     <UInput required v-model="oldPassword" placeholder="Vecchia password" size="lg" class="w-full"
                         :ui="{ trailing: 'pe-1' }" :type="showOldPassword ? 'text' : 'password'"
-                        :disabled="!utente.password || (callCompare().verifica === 'dbPwd' && callCompare().esito === false)"
-                        @change="callCompare">
+                        @blur="comparePasswords">
                         <template #trailing>
                             <UButton color="neutral" variant="link" size="sm"
                                 :icon="showOldPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
@@ -27,7 +26,6 @@
                 <UFormField label="Nuova password" required class="row-start-1 col-start-2">
                     <UInput required v-model="newPassword" placeholder="Nuova password" size="lg" class="w-full"
                         :ui="{ trailing: 'pe-1' }" :type="showNewPassword ? 'text' : 'password'"
-                        :disabled="oldPassword === '' || (comparePasswords().verifica === 'oldPwd' && comparePasswords().esito === false)"
                         @change="comparePasswords">
                         <template #trailing>
                             <UButton color="neutral" variant="link" size="sm"
@@ -41,7 +39,6 @@
                 <UFormField label="Conferma Nuova password" required class="row-start-1 col-start-3">
                     <UInput required v-model="confirmPassword" placeholder="Conferma Nuova password" size="lg"
                         class="w-full" :ui="{ trailing: 'pe-1' }" :type="showConfirmPassword ? 'text' : 'password'"
-                        :disabled="newPassword === '' || (comparePasswords().verifica === 'newPwd' && comparePasswords().esito === false) || (comparePasswords().verifica === 'oldPwd' && comparePasswords().esito === false)"
                         @change="comparePasswords">
                         <template #trailing>
                             <UButton color="neutral" variant="link" size="sm"
@@ -112,51 +109,57 @@ const confirmPassword = ref("");
 const success = ref(false);
 const toast = useToast()
 
-const callCompare = () => {
-    let res = { verifica: 'general', esito: false }
-    setTimeout(() => {
-        res = comparePasswords()
-    }, 300)
-    return res
-}
+const isOldPasswordValid = ref(false)
+const isNewPasswordValid = ref(false)
+const isConfirmPasswordValid = ref(false)
 
 const comparePasswords = () => {
-    // console.log("comparePasswords")
+    enableSubmit.value = false
+    pwdError.value = ''
+
     if (!utente.value?.password) {
-        pwdError.value = 'Errore nel recupero password Utente, eseguire Logout-Login. Se il probelma persiste contattare un amministratore.'
-        return { verifica: 'dbPwd', esito: false }
+        pwdError.value = 'Errore nel recupero password utente.'
+        return
     }
-    else if (oldPassword.value) {
-        // console.log("oldpassword", oldPassword.value)
-        // console.log("utente.value?.password", utente.value?.password)
-        const matchOld = bcrypt.compareSync(oldPassword.value, utente.value?.password || '')
-        // console.log("match", matchOld)
+
+    // Verifica old password
+    if (oldPassword.value) {
+        const matchOld = bcrypt.compareSync(oldPassword.value, utente.value.password)
         if (!matchOld) {
-            pwdError.value = 'Password diversa da quella Corrente.'
-            return { verifica: 'oldPwd', esito: false }
-        }
-        else pwdError.value = ''
-    } if (newPassword.value) {
-        // console.log("newpasswd", newPassword.value)
-        if (newPassword.value === oldPassword.value) {
-            pwdError.value = 'La Nuova Password deve essere diversa da quella Corrente.'
-            return { verifica: 'newPwd', esito: false }
-        }
-        else pwdError.value = ''
-    } if (confirmPassword.value) {
-        // console.log("confpassword", confirmPassword.value)
-        if (confirmPassword.value !== newPassword.value) {
-            pwdError.value = 'Conferma Password diversa dalla Nuova Password.'
-            return { verifica: 'confPwd', esito: false }
-        }
-        else {
-            // console.log("no problem")
-            pwdError.value = ''
-            enableSubmit.value = true
-            return { verifica: 'final', esito: true }
+            pwdError.value = 'Password diversa da quella corrente.'
+            isOldPasswordValid.value = false
+            return
+        } else {
+            isOldPasswordValid.value = true
         }
     }
-    return { verifica: 'general', esito: false }
+
+    // Verifica new password diversa da old
+    if (newPassword.value) {
+        if (newPassword.value === oldPassword.value) {
+            pwdError.value = 'La nuova password deve essere diversa dalla vecchia.'
+            isNewPasswordValid.value = false
+            return
+        } else {
+            isNewPasswordValid.value = true
+        }
+    }
+
+    // Verifica conferma password
+    if (confirmPassword.value) {
+        if (confirmPassword.value !== newPassword.value) {
+            pwdError.value = 'La conferma non coincide con la nuova password.'
+            isConfirmPasswordValid.value = false
+            return
+        } else {
+            isConfirmPasswordValid.value = true
+        }
+    }
+
+    if (isOldPasswordValid.value && isNewPasswordValid.value && isConfirmPasswordValid.value) {
+        enableSubmit.value = true
+        pwdError.value = ''
+    }
 }
 
 watch(pwdError, (val) => {
@@ -167,14 +170,11 @@ watch(pwdError, (val) => {
             color: 'error',
             icon: 'ion:warning-outline'
         })
-        setTimeout(() => {
-            pwdError.value = ''
-        }, 5000);
-    } else (toast.clear)
-}, { immediate: true })
+    } else toast.clear()
+})
 
 const cambioPassword = async () => {
-    if (comparePasswords()) {
+    if (isOldPasswordValid && isNewPasswordValid && isConfirmPasswordValid) {
         try {
             showOldPassword.value = false
             showNewPassword.value = false

@@ -10,7 +10,7 @@
 
                     <UButton v-if="!openSlider" icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
                         class="absolute top-0 left-0 lg:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
-                    <USlideover :dismissible="$device.isMobile" :overlay="$device.isMobile" :modal="$device.isMobile"
+                    <USlideover :dismissible="!$device.isDesktop" :overlay="!$device.isDesktop" :modal="!$device.isDesktop"
                         v-model:open="openSlider" @close="toggleSlider()" close-icon="lucide:x" side="left"
                         :ui="{ content: 'bg-sidebar max-w-[75vw] lg:min-w-2xs lg:max-w-[15vw]', header: 'min-h-10 py-0 items-center', close: 'top-auto mr-1 cursor-pointer', footer: 'block' }">
                         <template #title>
@@ -25,7 +25,7 @@
                         </template>
                         <template #body>
                             <UNavigationMenu v-if="user.username" :items="navigationItems" orientation="vertical"
-                                highlight highlight-color="neutral" />
+                                highlight highlight-color="primary" color="primary" />
                         </template>
                         <template #footer>
                             <p class="w-full text-sm">remoteGATE v2.0.0</p>
@@ -114,7 +114,7 @@ onMounted(() => {
 
 const emit = defineEmits(['close'])
 const navigationItems = computed(() => getNavigationItems((event, ...args) => {
-    if (event === 'close' && useDevice().isMobile) {
+    if (event === 'close' && !useDevice().isDesktop) {
         toggleSlider()
     }
 }))
