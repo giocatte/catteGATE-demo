@@ -3,13 +3,14 @@
     <div class="relative contenitore_main">
         <div class="flex flex-row items-center justify-between mb-2">
             <h1 class="title">Certificati firmati</h1>
+            <NuxtLink to="/mobilerouter/newCertificato">
+                <UButton label="Nuovo" icon="lucide:plus" class="btn" size="lg" />
+            </NuxtLink>
         </div>
 
         <div class="not-xl:mb-4 flex flex-row justify-between items-center">
             <UTabs :items="items" color="primary" class="max-w-96"
                 v-on:update:model-value="adminToggle = !adminToggle" />
-
-            <PendingCerts />
         </div>
 
         <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
@@ -47,8 +48,7 @@ import { ref, watch, onMounted, computed } from 'vue'
 import type { TabsItem, TableColumn } from '@nuxt/ui'
 import ConfirModal from '~/components/ConfirModal.vue'
 import { h, resolveComponent } from 'vue'
-import PendingCerts from '~/components/PendingCerts.vue'
-const UButton = resolveComponent('UBadge')
+const UButton = resolveComponent('UButton')
 const toast = useToast()
 
 const items = ref<TabsItem[]>([
@@ -121,7 +121,7 @@ function chiediConferma(title: string): Promise<boolean> {
 
 function downloadCrt(cert: any) {
     const link = document.createElement('a')
-    link.href = `/api/mobilerouter/certificati/${cert.serial}`
+    link.href = `/api/mobilerouter/certificati/${cert.cn}`
     link.download = ''
     link.target = '_blank'
     document.body.appendChild(link)
@@ -179,33 +179,69 @@ const certificatiColumns: TableColumn<unknown>[] = [
         header: 'Cn'
     },
     {
+        header: ({ column }) => {
+            const isSorted = column.getIsSorted()
+
+            return h(UButton, {
+                color: 'neutral',
+                variant: 'ghost',
+                label: 'Valido da',
+                icon: isSorted
+                    ? isSorted === 'asc'
+                        ? 'i-lucide-arrow-up-narrow-wide'
+                        : 'i-lucide-arrow-down-wide-narrow'
+                    : 'i-lucide-arrow-up-down',
+                class: '-mx-2.5',
+                onClick: () => column.toggleSorting(column.getIsSorted() === 'asc')
+            })
+        },
         accessorKey: 'notbefore',
-        header: 'Valido da',
         cell: ({ row }) => {
-            const data = row.getValue('notbefore')
-            return (typeof data === 'string' || typeof data === 'number' || data instanceof Date)
-                ? new Date(data).toLocaleString('it-IT')
-                : 'Non presente'
+            return new Date(row.getValue('notbefore')).toLocaleString('it-IT')
         }
     },
     {
+        header: ({ column }) => {
+            const isSorted = column.getIsSorted()
+
+            return h(UButton, {
+                color: 'neutral',
+                variant: 'ghost',
+                label: 'Valido fino',
+                icon: isSorted
+                    ? isSorted === 'asc'
+                        ? 'i-lucide-arrow-up-narrow-wide'
+                        : 'i-lucide-arrow-down-wide-narrow'
+                    : 'i-lucide-arrow-up-down',
+                class: '-mx-2.5',
+                onClick: () => column.toggleSorting(column.getIsSorted() === 'asc')
+            })
+        },
         accessorKey: 'notafter',
-        header: 'Valido fino',
         cell: ({ row }) => {
-            const data = row.getValue('notafter')
-            return (typeof data === 'string' || typeof data === 'number' || data instanceof Date)
-                ? new Date(data).toLocaleString('it-IT')
-                : 'Non presente'
+            return new Date(row.getValue('notafter')).toLocaleString('it-IT')
         }
     },
     {
+        header: ({ column }) => {
+            const isSorted = column.getIsSorted()
+
+            return h(UButton, {
+                color: 'neutral',
+                variant: 'ghost',
+                label: 'Data revoca',
+                icon: isSorted
+                    ? isSorted === 'asc'
+                        ? 'i-lucide-arrow-up-narrow-wide'
+                        : 'i-lucide-arrow-down-wide-narrow'
+                    : 'i-lucide-arrow-up-down',
+                class: '-mx-2.5',
+                onClick: () => column.toggleSorting(column.getIsSorted() === 'asc')
+            })
+        },
         accessorKey: 'datarevoca',
-        header: 'Data revoca',
         cell: ({ row }) => {
-            const data = row.getValue('datarevoca')
-            return (typeof data === 'string' || typeof data === 'number' || data instanceof Date)
-                ? new Date(data).toLocaleString('it-IT')
-                : 'Non presente'
+            return new Date(row.getValue('datarevoca')).toLocaleString('it-IT')
         }
     },
     {

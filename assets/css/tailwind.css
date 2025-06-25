@@ -6,7 +6,7 @@
 
 
 .btn {
-  @apply bg-background-btn text-btn hover:bg-background-btn-hover hover:text-btn-hover font-semibold shadow-2xl hover:shadow-xs;
+  @apply cursor-pointer bg-background-btn text-btn hover:bg-background-btn-hover hover:text-btn-hover font-semibold shadow-2xl hover:shadow-xs;
   &.submit {
     @apply justify-center lg:col-span-2 lg:mt-5 lg:justify-self-center;
   }

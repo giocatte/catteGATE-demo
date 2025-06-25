@@ -1,6 +1,6 @@
 // server/api/mobilerouter/certificato/[serial].get.ts
 import { defineEventHandler, getRouterParam, setResponseHeaders, send } from 'h3'
-import dbMR from '@/server/utils/dbMR'
+import pool from '@/server/utils/dbMR'
 import { requireSuperAdmin } from '~/server/utils/auth'
 import { Base64 } from 'js-base64'
 
@@ -11,10 +11,10 @@ export default defineEventHandler(async (event) => {
     if (!serialParam) {
         throw createError({ statusCode: 400, message: 'Serial mancante' })
     }
-
+   
     try {
         const serial = BigInt(serialParam)
-        const client = await dbMR.connect()
+        const client = await pool.connect()
 
         const result = await client.query(
             `SELECT certificate, cn FROM certificatifirmati WHERE serial = $1`,

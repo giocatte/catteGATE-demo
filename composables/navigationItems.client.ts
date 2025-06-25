@@ -85,10 +85,17 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         onSelect: handleSelect
                     },
                     {
-                        label: 'Certificati',
+                        label: 'Certificati firmati',
                         to: "/mobilerouter/certificati",
                         description: 'Lista certificati firmati',
                         icon: 'lucide:signature',
+                        onSelect: handleSelect
+                    },
+                    {
+                        label: 'Nuovo Certificato',
+                        to: "/mobilerouter/newCertificato",
+                        description: 'Crea un nuovo certificato',
+                        icon: 'lucide:plus',
                         onSelect: handleSelect
                     }
                 ]
