@@ -10,7 +10,11 @@
     <p class="found">Filtri di ricerca</p>
 
     <div class="w-full xl:w-2/5 mx-auto flex flex-row items-center gap-x-5">
-      <UInput v-model="search.email" placeholder="Email" autofocus class="flex-2/3" />
+      <UInput v-model="search.email" placeholder="Email" autofocus class="flex-2/3">
+        <template #trailing>
+          <UButton v-if="search.email.length" icon="lucide:x" @click="search.email = ''" class="rounded-full p-0.5" />
+        </template>
+      </UInput>
     </div>
     <UCollapsible class="w-full flex flex-col items-center justify-center"
       :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4' }">

@@ -10,7 +10,7 @@
             <form @submit.prevent="inserisciNuovoImpianto"
                 class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
                 <UFormField required label="Router:">
-                    <USelect :items="availableRouters" v-model="nuovo.idmobilerouter"
+                    <USelectMenu :items="availableRouters" v-model="nuovo.idmobilerouter"
                         @change="nuovo.url = nuovo.idmobilerouter" value-key="maclaninterna" label-key="maclaninterna"
                         class="w-full">
                         <template #item="{ item }">
@@ -29,7 +29,7 @@
                                 </div>
                             </div>
                         </template>
-                    </USelect>
+                    </USelectMenu>
                 </UFormField>
                 <UFormField required label="Nome impianto">
                     <UInput required v-model="nuovo.nome" placeholder="Nome impianto" class="w-full" />

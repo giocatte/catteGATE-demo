@@ -1,7 +1,7 @@
 <template>
   <div id="contenitore" v-if="loaded" class="w-full h-full flex flex-col items-center justify-center gap-y-5">
     <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
-    <img class="xl:h-[170px] select-none" src="/images/logo_remotegate_login.png" alt="Logo Remotegate Login" draggable="false" />
+    <img class="max-h-20 sm:max-h-28 md:max-h-36 lg:max-h-44 select-none" src="/images/logo_remotegate_login.png" alt="Logo Remotegate Login" draggable="false" />
 
     <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
       <UInput v-model="email" placeholder="Email" size="lg" required class="w-full" type="text"
@@ -16,11 +16,8 @@
         </template>
       </UInput>
 
-      <!-- <button class="button w-40 flex items-center justify-center gap-x-2 shadow-2xl hover:shadow-xs hover:bg-background-btn-hover hover:text-btn-hover" type="submit">
-        <Icon name="lucide:log-in" />LOGIN
-      </button> -->
       <UButton label="LOGIN" type="submit" icon="lucide:log-in" size="xl"
-      class="w-40 flex items-center justify-center gap-x-2 bg-green-700 text-white font-semibold shadow-2xl hover:shadow-xs hover:bg-background-btn-hover hover:text-btn-hover" />
+      class="btnLogin" />
     </form>
 
     <div id="tentativiEsauriti" v-if="tentativiEsauriti && tempoRimanente && tempoRimanente !== '00:00'" class="mt-32">

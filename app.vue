@@ -8,20 +8,24 @@
 </template>
 
 <script setup lang="ts">
-//abilitare per buttare l'utente fuori dalla sessione anche se sta ancora navigando
-// onMounted(() => {
-// logoutOutUser
-// });
+const config = useRuntimeConfig()
+const tenantTheme = useState('tenantTheme', () => '')
 
-async function logoutOutUser() {
-  const interval = setInterval(() => {
-    const user = useUserStore();
-    if (!user.isAuthenticated) {
-      clearInterval(interval);
-      navigateTo("/login");
-    }
-  }, 10 * 1000); // ogni 10 secondi
-}
+// solo lato client lo aggiorni (fallback)
+onMounted(() => {
+  const hostname = window.location.hostname
+  if (hostname.startsWith('criomega.')) {
+    tenantTheme.value = 'criomega'
+  } else if (hostname.startsWith('clivet.')) {
+    tenantTheme.value = 'clivet'
+  }
+})
+
+useHead({
+  htmlAttrs: {
+    'data-theme': tenantTheme.value
+  }
+})
 
 </script>
 

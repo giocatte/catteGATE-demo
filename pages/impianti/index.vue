@@ -12,7 +12,11 @@
     <div class="mx-auto flex flex-col xl:flex-row items-center gap-2.5 xl:gap-5 w-full"
       :class="user.isAdmin ? 'xl:w-3/5' : 'xl:w-4/5'">
       <UInput v-model="filtroNomeUrl" placeholder="Nome o URL" autofocus class="w-full"
-        :class="user.isAdmin ? 'xl:flex-2/3' : 'xl:flex-1/3'" />
+        :class="user.isAdmin ? 'xl:flex-2/3' : 'xl:flex-1/3'">
+        <template #trailing>
+          <UButton v-if="filtroNomeUrl.length" icon="lucide:x" @click="filtroNomeUrl = ''" class="rounded-full p-0.5" />
+        </template>
+      </UInput>
       <USelect placeholder="Stato connessione" :items="onlineStatusOptions" v-model="filtroOnline" color="neutral"
         class="w-full xl:flex-1/3" :ui="{ item: 'text-xs xl:text-sm' }">
         <!-- <template #default="{ modelValue: item }">

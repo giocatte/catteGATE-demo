@@ -1,5 +1,6 @@
 // server/api/mobilerouter/certificati/create-csr.post.ts
 import { requireSuperAdmin } from '~/server/utils/auth'
+import pool from '~/server/utils/dbMR'
 
 export default defineEventHandler(async (event) => {
   await requireSuperAdmin(event)
@@ -7,13 +8,34 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event)
   const cn = body.cn
 
+  if (!cn) {
+    throw createError({ statusCode: 400, message: 'Parametro cn mancante!' })
+  }
+
+  const client = await pool.connect()
+
+  const queryRes = await client.query(`
+      SELECT * FROM certificatifirmati
+      WHERE cn = $1;
+  `, [cn])
+
+  client.release()
+
+  if (queryRes.rowCount && queryRes.rowCount > 0) {
+    return { success: false, found: `Certificato firmato già presente per dispositivo con MAC LAN interno '${cn}'` }
+  }
+
   const formData = new FormData()
   formData.append('cn', cn)
 
-  const res = await $fetch('http://172.21.1.7:8080/create-csr/', {
+  const res = await $fetch<{ csr: string, key: string }>('http://172.21.1.7:8080/create-csr/', {
     method: 'POST',
     body: formData
   })
 
-  return res
+  return {
+    success: true,
+    csr: res.csr,
+    key: res.key
+  }
 })

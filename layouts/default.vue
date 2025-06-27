@@ -1,5 +1,6 @@
 <template>
-    <UContainer class="w-full overflow-x-hidden xl:fixed px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
+    <UContainer
+        class="w-full overflow-x-hidden xl:fixed px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
         :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
         <Particles v-if="route.path === '/login'" />
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
@@ -10,8 +11,9 @@
 
                     <UButton v-if="!openSlider" icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
                         class="absolute top-0 left-0 lg:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
-                    <USlideover :dismissible="!$device.isDesktop" :overlay="!$device.isDesktop" :modal="!$device.isDesktop"
-                        v-model:open="openSlider" @close="toggleSlider()" close-icon="lucide:x" side="left"
+                    <USlideover :dismissible="!$device.isDesktop" :overlay="!$device.isDesktop"
+                        :modal="!$device.isDesktop" v-model:open="openSlider" @close="toggleSlider()"
+                        close-icon="lucide:x" side="left"
                         :ui="{ content: 'bg-sidebar max-w-[75vw] lg:min-w-2xs lg:max-w-[15vw]', header: 'min-h-10 py-0 items-center', close: 'top-auto mr-1 cursor-pointer', footer: 'block' }">
                         <template #title>
                             <ClientOnly v-if="!colorMode?.forced">
@@ -110,6 +112,7 @@ onMounted(() => {
         colorMode.preference = colorMode.value
     }
     if (user.username) getUserInfo()
+    // tenantSwitchTheme()
 })
 
 const emit = defineEmits(['close'])

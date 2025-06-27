@@ -3,7 +3,7 @@ import { requireSuperAdmin } from '~/server/utils/auth'
 import pool from '~/server/utils/dbMR'
 
 export default defineEventHandler(async (event) => {
-    const { cn, approve } = await readBody(event)
+    const { approve, cn } = await readBody(event)
     if (!cn) {
         throw createError({ statusCode: 400, statusMessage: 'CN mancante' })
     }
@@ -16,17 +16,33 @@ export default defineEventHandler(async (event) => {
             const formData = new FormData()
             formData.append('cn', cn)
 
-            const res = await $fetch('http://172.21.1.7:8080/sign-csr/', {
+            const res = await $fetch<{ serial: number, status: string }>('http://172.21.1.7:8080/sign-csr/', {
                 method: 'POST',
                 body: formData
             })
 
-            return { success: true, data: res }
+            if (res.status === "ok") {
+                try {
+                    const client = await pool.connect()
+
+                    const res = await client.query(
+                        `INSERT INTO public.mobilerouter (maclaninterna, seriale, stato, client_vpn, server_vpn, modello)
+                    VALUES ($1, $2, $3, $4, $5, $6);`,
+                        [cn, "dainserire", "In Magazzino", true, false, " "]
+                    )
+                    client.release()
+
+                } catch (error: any) {
+                    console.error('Errore inserimento nuovo dispositivo mobileROUTER:', error.message || error)
+                    throw createError({ statusCode: 500, message: `Errore durante inserimento nuovo dispositivo mobileROUTER: ${error.message || error}` })
+                }
+                return { success: true, data: res }
+            } else return { success: false, data: res }
+
         } catch (error: any) {
             console.error('Errore firma certificato pendente:', error.message || error)
-            throw createError({ statusCode: 500, message: 'Errore durante la firma del certificato pendente' })
+            throw createError({ statusCode: 500, message: `Errore durante la firma del certificato pendente: ${error.message || error}` })
         }
-
     } else if (approve === false) {
         try {
             const client = await pool.connect()
@@ -38,7 +54,7 @@ export default defineEventHandler(async (event) => {
             )
             client.release()
 
-            return { success: true }
+            return { success: false, data: res }
 
         } catch (error: any) {
             console.error('Errore rifiuto certificato pendente:', error.message || error)

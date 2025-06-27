@@ -1,7 +1,11 @@
 import { defineEventHandler, readBody } from "h3";
 import pool from "@/server/utils/db";
+import poolMR from "@/server/utils/dbMR";
+import { requireAdmin } from "#imports";
 
 export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
+
   const body = await readBody(event);
 
   const {
@@ -26,6 +30,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const client = await pool.connect();
+  const clientMR = await poolMR.connect();
 
   try {
     await client.query("BEGIN");
@@ -52,6 +57,15 @@ export default defineEventHandler(async (event) => {
         scadenzaimpianto ? new Date(scadenzaimpianto) : null,
       ]
     );
+
+    // 📌 Update stato mobilerouter
+    await clientMR.query(
+      `UPDATE public.mobilerouter
+       SET stato = 'InFunzione' 
+       WHERE maclaninterna = $1`,
+      [idmobilerouter]
+    );
+
 
     //recupero usernameresponsabile, per il caso in cui l'inseritore ne abbia uno
     let usernameresponsabile = '';
@@ -80,10 +94,12 @@ export default defineEventHandler(async (event) => {
     );
 
     await client.query("COMMIT");
+    await clientMR.query("COMMIT");
 
     return { success: true, messaggio: "Impianto e associazione inseriti con successo" };
   } catch (err: any) {
     await client.query("ROLLBACK");
+    await clientMR.query("ROLLBACK");
     console.error("Errore inserimento impianto:", err.message, err.stack);
     throw createError({
       statusCode: 500,
@@ -91,5 +107,6 @@ export default defineEventHandler(async (event) => {
     });
   } finally {
     client.release();
+    clientMR.release();
   }
 });

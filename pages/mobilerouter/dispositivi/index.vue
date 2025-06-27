@@ -9,7 +9,12 @@
         <p class="found">Filtri di ricerca</p>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-            <UInput v-model="serialeMac" placeholder="MAC o Seriale" autofocus />
+            <UInput v-model="serialeMac" placeholder="MAC o Seriale" autofocus>
+                <template #trailing>
+                    <UButton v-if="serialeMac.length" icon="lucide:x" @click="serialeMac = ''"
+                        class="rounded-full p-0.5" />
+                </template>
+            </UInput>
             <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
                 :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
             <USelectMenu v-model="selectedSito" :items="autocomplete.sito" multiple placeholder="Seleziona sito"

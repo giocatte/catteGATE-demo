@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
     const client = await pool.connect()
 
     const result = await client.query(
-      `SELECT certificate, serial FROM certificatifirmati WHERE cn = $1`,
+      `SELECT serial FROM certificatifirmati WHERE cn = $1`,
       [cnParam]
     )
 
