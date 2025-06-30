@@ -11,7 +11,7 @@ export default defineNuxtConfig({
   },
   vite: {
     server: {
-      allowedHosts: ['localgate.net', 'www.localgate.net', 'clivet.localgate.net', 'criomega.localgate.net']
+      allowedHosts: ['.localgate.net', '.remotegate.it']
     }
   },
   devServer: {

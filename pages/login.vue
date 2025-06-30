@@ -1,7 +1,8 @@
 <template>
   <div id="contenitore" v-if="loaded" class="w-full h-full flex flex-col items-center justify-center gap-y-5">
     <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
-    <img class="max-h-20 sm:max-h-28 md:max-h-36 lg:max-h-44 select-none" src="/images/logo_remotegate_login.png" alt="Logo Remotegate Login" draggable="false" />
+    <img class="max-w-xs md:w-1/2 md:max-w-lg select-none" :src="getLoginImg_Tenant()"
+      alt="Logo Remotegate Login" draggable="false" />
 
     <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
       <UInput v-model="email" placeholder="Email" size="lg" required class="w-full" type="text"
@@ -16,8 +17,7 @@
         </template>
       </UInput>
 
-      <UButton label="LOGIN" type="submit" icon="lucide:log-in" size="xl"
-      class="btnLogin" />
+      <UButton label="LOGIN" type="submit" icon="lucide:log-in" size="xl" class="btnLogin" />
     </form>
 
     <div id="tentativiEsauriti" v-if="tentativiEsauriti && tempoRimanente && tempoRimanente !== '00:00'" class="mt-32">
@@ -142,4 +142,10 @@ function aggiornaCountdown() {
   tempoRimanente.value = `${minuti.toString().padStart(2, '0')}:${secondi.toString().padStart(2, '0')}`
 }
 
+const getLoginImg_Tenant = () => {
+  const hostname = window.location.hostname
+  if (hostname.startsWith('criomega')) return '/images/logo_criomega_login.png'
+  else if (hostname.startsWith('clivet')) return '/images/logo_remotegate_login.png'
+  else return '/images/logo_remotegate_login.png'
+}
 </script>

@@ -14,7 +14,7 @@ const tenantTheme = useState('tenantTheme', () => '')
 // solo lato client lo aggiorni (fallback)
 onMounted(() => {
   const hostname = window.location.hostname
-  if (hostname.startsWith('criomega.')) {
+  if (hostname.startsWith('criomega')) {
     tenantTheme.value = 'criomega'
   } else if (hostname.startsWith('clivet.')) {
     tenantTheme.value = 'clivet'
