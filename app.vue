@@ -1,32 +1,34 @@
 <template>
-  <NuxtLoadingIndicator color="#7ba650" :height="5" />
-  <NuxtLayout>
-    <UApp>
-      <NuxtPage />
-    </UApp>
-  </NuxtLayout>
+  <div v-if="isReady">
+    <NuxtLoadingIndicator color="#7ba650" :height="5" />
+    <NuxtLayout>
+      <UApp>
+        <NuxtPage />
+      </UApp>
+    </NuxtLayout>
+  </div>
 </template>
 
-<script setup lang="ts">
-const config = useRuntimeConfig()
-const tenantTheme = useState('tenantTheme', () => '')
 
-// solo lato client lo aggiorni (fallback)
-onMounted(() => {
+<script setup lang="ts">
+const tenantTheme = useState<string>('tenantTheme', () => '')
+const isReady = ref(false)
+
+onBeforeMount(() => {
   const hostname = window.location.hostname
   if (hostname.startsWith('criomega')) {
+    document.documentElement.setAttribute('data-theme', 'criomega')
     tenantTheme.value = 'criomega'
-  } else if (hostname.startsWith('clivet.')) {
+  } else if (hostname.startsWith('clivet')) {
+    document.documentElement.setAttribute('data-theme', 'clivet')
     tenantTheme.value = 'clivet'
+  } else {
+    document.documentElement.removeAttribute('data-theme')
+    tenantTheme.value = ''
   }
-})
 
-useHead({
-  htmlAttrs: {
-    'data-theme': tenantTheme.value
-  }
+  isReady.value = true
 })
-
 </script>
 
 <style>

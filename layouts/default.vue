@@ -147,10 +147,7 @@ watch(
 watch(() => user.email, () => getUserInfo())
 
 const getUserInfo = (async () => {
-    console.log("getUserInfo", utenteInSession.value)
-    console.log("user.username", user.username)
     const data = await $fetch<{ nome: string, cognome: string }>(`/api/remotegate/utenti/${user.username}`)
-    console.log("data", data)
     if (data.nome || data.cognome) utenteInSession.value = `${data.nome} ${data.cognome}`
     else utenteInSession.value = user.email
 })

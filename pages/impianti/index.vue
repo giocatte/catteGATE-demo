@@ -236,7 +236,6 @@ async function fetchImpianti() {
     });
 
     if (Array.isArray(data)) {
-      console.log("fetchImpianti", data)
       impianti.value = data;
       popolaImpianti()
       getCurrentImpianti(filtroOnline.value)
@@ -280,7 +279,6 @@ const popolaImpianti = (() => {
 })
 
 const getCurrentImpianti = ((val: OnlineStatus) => {
-  console.log("getCurrentImpianti called")
   filtriImpianti.online = val
   switch (val) {
     case OnlineStatus.Tutti:

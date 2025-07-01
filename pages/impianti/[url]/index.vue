@@ -231,7 +231,7 @@ async function eliminaImpianto(nome: string, url: string) {
             } as any);
 
             if (res?.success) {
-                console.log(`Impianto "${nome}" eliminato logicamente.`);
+                // console.log(`Impianto "${nome}" eliminato logicamente.`);
                 await navigateTo('/impianti');
                 toast.add({
                     title: 'Impianto eliminato',

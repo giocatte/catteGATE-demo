@@ -1,6 +1,5 @@
 import { requireSuperAdmin } from "~/server/utils/auth"
 import pool from "~/server/utils/dbMR"
-import { Base64 } from 'js-base64'
 
 export default defineEventHandler(async (event) => {
   await requireSuperAdmin(event)
@@ -11,7 +10,6 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    // const cn = BigInt(cnParam)
     const client = await pool.connect()
 
     const result = await client.query(
@@ -28,14 +26,11 @@ export default defineEventHandler(async (event) => {
     const { serial } = result.rows[0]
 
     const res = await fetch(`http://172.21.1.7:8080/get-certificate/${serial}`)
-    // const res = await fetch(`http://172.21.1.7:8080/get-certificate/${serial}`)
-    // const cert = await res.text()
-    // return cert
 
     const certificate = await res.text()
-    const base64Cert = Base64.encode(certificate)
-    const lines = base64Cert.match(/.{1,64}/g)?.join('\n') ?? ''
-    const crtContent = `-----BEGIN CERTIFICATE-----\n${lines}\n-----END CERTIFICATE-----\n`
+    // const base64Cert = Base64.encode(certificate)
+    // const lines = base64Cert.match(/.{1,64}/g)?.join('\n') ?? ''
+    // const crtContent = `-----BEGIN CERTIFICATE-----\n${lines}\n-----END CERTIFICATE-----\n`
 
     // Imposta i corretti header per forzare il download come file .crt
     setResponseHeaders(event, {
@@ -43,7 +38,7 @@ export default defineEventHandler(async (event) => {
       'Content-Disposition': `attachment; filename="${serial} - ${cnParam}.crt"`
     })
 
-    return send(event, crtContent)
+    return send(event, certificate)
 
   } catch (err: any) {
     console.error('Errore scaricamento certificato:', err.message || err)

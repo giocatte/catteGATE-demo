@@ -2,7 +2,7 @@
 // import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
-  compatibilityDate: "2024-11-01",
+  compatibilityDate: "2025-07-01",
   devtools: {
     enabled: true,
     timeline: {
@@ -39,7 +39,8 @@ export default defineNuxtConfig({
   ],
   css: [
     "~/assets/css/main.css",
-    "~/assets/css/tailwind.css"],
+    "~/assets/css/tailwind.css",
+  ],
   ui: {
     colorMode: true,
     fonts: false,

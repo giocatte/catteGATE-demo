@@ -10,6 +10,7 @@ const pool = new pg.Pool({
 const TENANT_SCHEMAS = {
   'default': 'remotegate_it',
   'criomega': 'criomega',
+  'criomega_new': 'criomega',
   // Aggiungi altri tenant qui
 } as const
 
