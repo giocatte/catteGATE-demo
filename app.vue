@@ -1,6 +1,6 @@
 <template>
   <div v-if="isReady">
-    <NuxtLoadingIndicator color="#7ba650" :height="5" />
+    <NuxtLoadingIndicator :height="5" style="background: var(--ui-primary);" />
     <NuxtLayout>
       <UApp>
         <NuxtPage />

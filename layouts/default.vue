@@ -27,7 +27,7 @@
                         </template>
                         <template #body>
                             <UNavigationMenu v-if="user.username" :items="navigationItems" orientation="vertical"
-                                highlight highlight-color="primary" color="primary" />
+                                highlight highlight-color="primary" color="primary" :ui="{link:'not-data-active:text-default/65'}" />
                         </template>
                         <template #footer>
                             <p class="w-full text-sm">remoteGATE v2.0.0</p>
