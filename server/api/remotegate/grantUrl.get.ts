@@ -42,16 +42,16 @@ export default defineEventHandler(async (event) => {
 
     // Se siamo in localhost, usa un pattern diverso
     let rootDomain, urlPattern
-    if (serverName.includes('localhost')) {
-        // In localhost, simula il comportamento con remotegate.it
+    if (process.env.NODE_ENV === 'development') {
         rootDomain = '.remotegate.it'
         urlPattern = /(http:\/\/|https:\/\/)?(.*?)\.remotegate\.it(.*)?/
-        logger.info('Modalità LOCALHOST - usando pattern remotegate.it')
+        logger.info('Modalità DEVELOPMENT - usando pattern remotegate.it')
     } else {
         rootDomain = '.' + serverName.replace(/.*\.(?=.*\.)/, '')
         urlPattern = new RegExp(`(http://|https://)?(.*?)${rootDomain.replace('.', '\\.')}(.*?)`)
         logger.info('Modalità PRODUZIONE')
     }
+
 
     logger.info(`RootDomain calcolato: ${rootDomain}`)
     logger.info(`Pattern regex: ${urlPattern}`)

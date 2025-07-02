@@ -11,6 +11,7 @@
 
 
 <script setup lang="ts">
+import { NuxtPage, NuxtLayout, UApp } from '#components'
 const tenantTheme = useState<string>('tenantTheme', () => '')
 const isReady = ref(false)
 

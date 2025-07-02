@@ -25,7 +25,10 @@ export default defineEventHandler(async (event) => {
 
     const { serial } = result.rows[0]
 
-    const res = await fetch(`http://172.21.1.7:8080/get-certificate/${serial}`)
+
+    const config = useRuntimeConfig()
+    const endpoint = config.NODE_ENV === 'development' ? 'http://localhost:18080' : 'http://172.21.1.7:8080'
+    const res = await fetch(`${endpoint}/get-certificate/${serial}`)
 
     const certificate = await res.text()
     // const base64Cert = Base64.encode(certificate)

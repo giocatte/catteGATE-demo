@@ -134,7 +134,6 @@ definePageMeta({
   layout: 'default',
 })
 
-import { UInput, USelectMenu } from '#components'
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
 import { DateFormatter } from '@internationalized/date'

@@ -28,7 +28,10 @@ export default defineEventHandler(async (event) => {
   const formData = new FormData()
   formData.append('cn', cn)
 
-  const res = await $fetch<{ csr: string, key: string }>('http://172.21.1.7:8080/create-csr/', {
+  const config = useRuntimeConfig()
+  console.log("config.NODE_ENV:", config.NODE_ENV)
+  const endpoint = config.NODE_ENV === 'development' ? 'http://localhost:18080' : 'http://172.21.1.7:8080'
+  const res = await $fetch<{ csr: string, key: string }>(`${endpoint}/create-csr/`, {
     method: 'POST',
     body: formData
   })

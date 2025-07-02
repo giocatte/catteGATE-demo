@@ -6,7 +6,7 @@
                 Torna alla lista impianti
             </NuxtLink>
             <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error" variant="solid"
-                class="font-semibold shadow-2xl hover:shadow-xs"
+                class="font-semibold shadow-2xl hover:shadow-xs dark:text-default"
                 @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
         </div>
         <h1 class="title">Modifica Impianto <span class="font-normal italic" v-if="impianto?.nome">{{
@@ -42,19 +42,38 @@
                     </UFormField>
                     <UFormField label="Tipo impianto">
                         <UInputMenu v-model="form.tipoimpianto" create-item :items="tipoItems" class="w-full"
-                            @create="createTipo" />
+                            @create="createTipo" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                            <template #leading>
+                                <UButton v-if="form.tipoimpianto" variant="ghost" icon="lucide:x"
+                                    @click="form.tipoimpianto = ''" />
+                            </template>
+                        </UInputMenu>
                     </UFormField>
                     <UFormField label="Commessa">
                         <UInputMenu v-model="form.commessa" create-item :items="commessaItems" class="w-full"
-                            @create="createCommessa" />
+                            @create="createCommessa" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                            <template #leading>
+                                <UButton v-if="form.commessa" variant="ghost" icon="lucide:x"
+                                    @click="form.commessa = ''" />
+                            </template>
+                        </UInputMenu>
                     </UFormField>
                     <UFormField label="Cliente">
                         <UInputMenu v-model="form.cliente" create-item :items="clienteItems" class="w-full"
-                            @create="createCliente" />
+                            @create="createCliente" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                            <template #leading>
+                                <UButton v-if="form.cliente" variant="ghost" icon="lucide:x"
+                                    @click="form.cliente = ''" />
+                            </template>
+                        </UInputMenu>
                     </UFormField>
                     <UFormField label="Stato">
                         <UInputMenu v-model="form.stato" create-item :items="statoItems" class="w-full"
-                            @create="createStato" />
+                            @create="createStato" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                            <template #leading>
+                                <UButton v-if="form.stato" variant="ghost" icon="lucide:x" @click="form.stato = ''" />
+                            </template>
+                        </UInputMenu>
                     </UFormField>
 
                     <UFormField label="Imposta scadenza">
@@ -66,9 +85,10 @@
                                     <UCalendar v-model="modelValue" class="p-2" />
                                 </template>
                             </UPopover>
-                            <p class="text-sm xl:text-base">Attuale scadenza impianto: {{ new DateFormatter('it-IT').format(new
-                                Date(form.scadenzaimpianto))
-                                }}</p>
+                            <p class="text-sm xl:text-base">Attuale scadenza impianto: {{ new
+                                DateFormatter('it-IT').format(new
+                                    Date(form.scadenzaimpianto))
+                            }}</p>
                         </div>
                     </UFormField>
 

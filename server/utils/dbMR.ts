@@ -1,15 +1,20 @@
 // server/utils/dbMR.ts
 import pg from "pg"
+import { logger } from "./logger"
 
 const config = useRuntimeConfig()
+
 const pool = new pg.Pool({
   connectionString: config.DATABASE_MR_URL,
 })
 
+logger.info("Pool PostgreSQL creato con connectionString:", config.DATABASE_MR_URL)
+
 // Configurazione schemi tenant
 const TENANT_SCHEMAS = {
-  'default': 'remotegate_it',
-  'criomega': 'criomega',
+  'www': 'remotegate_it',
+  'new': 'remotegate_it',
+  'localgate': 'remotegate_it',
   'criomega_new': 'criomega',
   // Aggiungi altri tenant qui
 } as const
@@ -17,20 +22,25 @@ const TENANT_SCHEMAS = {
 type TenantName = keyof typeof TENANT_SCHEMAS
 
 export async function getTenantDatabaseConnection(event: any) {
+  logger.debug("getTenantDatabaseConnection chiamata con host:", event.node.req.headers.host)
+
   const client = await pool.connect()
+  logger.debug("Connessione al database acquisita dal pool.")
 
   try {
-    // Determina il tenant dal sottodominio
     const tenant = getCurrentTenant(event)
-    const schema = getSchemaForTenant(tenant)
+    logger.info("Tenant rilevato:", tenant)
 
-    // Imposta lo schema per questa connessione
-    console.log(`SET search_path TO ${schema}, public`)
+    const schema = getSchemaForTenant(tenant)
+    logger.info(`Schema da usare per tenant '${tenant}': ${schema}`)
+
+    logger.debug(`Eseguo: SET search_path TO ${schema}, public`)
     await client.query(`SET search_path TO ${schema}, public`)
+    logger.debug(`Schema impostato correttamente a: ${schema}`)
 
     return client
   } catch (error) {
-    // Se c'è un errore, rilascia la connessione
+    logger.error("Errore durante la configurazione della connessione tenant:", error)
     client.release()
     throw error
   }
@@ -38,57 +48,60 @@ export async function getTenantDatabaseConnection(event: any) {
 
 export function getCurrentTenant(event: any): string {
   const host = event.node.req.headers.host || ''
-
-  // Estrai il sottodominio (primo segmento prima del primo punto)
   const subdomain = host.split('.')[0]
 
-  // Se non c'è sottodominio o è www, usa default
+  logger.debug("Estrazione sottodominio da host:", host, "→ sottodominio:", subdomain)
+
   if (!subdomain || subdomain === 'www' || subdomain === host) {
-    return 'default'
+    logger.debug("Sottodominio assente o 'www': uso schema predefinito 'remotegate_it'")
+    return 'remotegate_it'
   }
 
   return subdomain.toLowerCase()
 }
 
 function getSchemaForTenant(tenant: string): string {
-  // Se il tenant è configurato esplicitamente, usa quello
   if (tenant in TENANT_SCHEMAS) {
+    logger.debug(`Tenant '${tenant}' mappato esplicitamente su schema '${TENANT_SCHEMAS[tenant as TenantName]}'`)
     return TENANT_SCHEMAS[tenant as TenantName]
   }
 
-  // Altrimenti, usa il nome del tenant come schema
-  // Questo permette di aggiungere nuovi tenant senza modificare il codice
+  logger.debug(`Tenant '${tenant}' non mappato: uso schema '${tenant}' come fallback`)
   return tenant
 }
 
-// Mantieni l'export del pool per compatibilità
-export default pool
-
-// Utility per validare i nomi degli schemi (sicurezza SQL injection)
 function isValidSchemaName(schema: string): boolean {
-  // Solo lettere, numeri e underscore
-  return /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(schema)
+  const valid = /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(schema)
+  logger.debug(`Validazione schema '${schema}': ${valid ? 'valido' : 'non valido'}`)
+  return valid
 }
 
-// Versione sicura che valida il nome dello schema
 export async function getTenantDatabaseConnectionSecure(event: any) {
+  logger.debug("getTenantDatabaseConnectionSecure chiamata con host:", event.node.req.headers.host)
+
   const client = await pool.connect()
+  logger.debug("Connessione al database acquisita dal pool (secure).")
 
   try {
     const tenant = getCurrentTenant(event)
     const schema = getSchemaForTenant(tenant)
 
-    // Validazione sicurezza
     if (!isValidSchemaName(schema)) {
-      throw new Error(`Nome schema non valido: ${schema}`)
+      const errMsg = `Nome schema non valido: ${schema}`
+      logger.warn(errMsg)
+      throw new Error(errMsg)
     }
 
-    // Usa query parametrizzata per maggiore sicurezza
+    logger.debug(`Eseguo (secure): SET search_path TO "${schema}", public`)
     await client.query(`SET search_path TO "${schema}", public`)
+    logger.debug(`Schema impostato correttamente (secure) a: ${schema}`)
 
     return client
   } catch (error) {
+    logger.error("Errore durante la configurazione sicura della connessione tenant:", error)
     client.release()
     throw error
   }
 }
+
+export default pool

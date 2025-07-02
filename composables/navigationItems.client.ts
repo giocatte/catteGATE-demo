@@ -85,18 +85,24 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         onSelect: handleSelect
                     },
                     {
-                        label: 'Certificati firmati',
-                        to: "/mobilerouter/certificati",
-                        description: 'Lista certificati firmati',
-                        icon: 'lucide:signature',
-                        onSelect: handleSelect
-                    },
-                    {
-                        label: 'Nuovo Certificato',
-                        to: "/mobilerouter/newCertificato",
-                        description: 'Crea un nuovo certificato',
-                        icon: 'lucide:plus',
-                        onSelect: handleSelect
+                        label: 'Certificati',
+                        icon: 'lucide:file-key-2',
+                        defaultOpen: true,
+                        children: [
+                            {
+                                label: 'Certificati firmati',
+                                to: "/mobilerouter/certificati",
+                                description: 'Lista certificati firmati',
+                                icon: 'lucide:signature',
+                                onSelect: handleSelect
+                            },
+                            {
+                                label: 'Nuovo Certificato',
+                                to: "/mobilerouter/newCertificato",
+                                description: 'Crea un nuovo certificato',
+                                icon: 'lucide:plus',
+                                onSelect: handleSelect
+                            }]
                     }
                 ]
             },
@@ -124,7 +130,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         to: "/login",
                         icon: 'lucide:log-out',
                         class: '*:group-hover:text-error mt-5',
-                        async onSelect() {handleSelect(true)}
+                        async onSelect() { handleSelect(true) }
                     }
                 ]
             }
@@ -169,7 +175,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         to: "/login",
                         icon: 'lucide:log-out',
                         class: '*:group-hover:text-error mt-5',
-                        async onSelect() {handleSelect(true)}
+                        async onSelect() { handleSelect(true) }
                     }
                 ]
             },
@@ -213,7 +219,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                         to: "/login",
                         icon: 'lucide:log-out',
                         class: '*:group-hover:text-error mt-5',
-                        async onSelect() {handleSelect(true)}
+                        async onSelect() { handleSelect(true) }
                     }
                 ]
             },

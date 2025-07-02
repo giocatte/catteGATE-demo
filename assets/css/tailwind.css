@@ -164,7 +164,16 @@
   --text-btn-hover: #ec4ffa;
 }
 :root[data-theme="clivet"].dark {
-  --ui-primary: #7e22ce; /* viola scuro */
+  --background: oklch(16.138% 0.04129 260.29);
+  --ui-primary: #78aa32;
+  --background-top: #4a6b1b;
+  --sidebar: oklch(0.21 0.034 264.665);
+  --foreground: oklch(98.463% 0.00181 249.248);
+  --ui-text: oklch(98.463% 0.00181 249.248);
+  --color-btn: #3c5816;
+  --text-btn: #ffffff;
+  --color-btn-hover: #81c522;
+  --text-btn-hover: #ffffff;
 }
 
 :root[data-theme="criomega"] {
@@ -179,9 +188,10 @@
   --text-btn-hover: #0004ff;
 }
 :root[data-theme="criomega"].dark {
-  --background: oklch(0.13 0.028 261.692);
+  --background: oklch(16.138% 0.04129 260.29);
   --ui-primary: #78aa32;
   --background-top: #4a6b1b;
+  --sidebar: oklch(0.21 0.034 264.665);
   --foreground: oklch(98.463% 0.00181 249.248);
   --ui-text: oklch(98.463% 0.00181 249.248);
   --color-btn: #3c5816;

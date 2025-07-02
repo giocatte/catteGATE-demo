@@ -1,5 +1,5 @@
 import { defineEventHandler, getQuery, createError } from "h3";
-import pool from "@/server/utils/dbMR";
+import { getTenantDatabaseConnection } from "@/server/utils/dbMR";
 import { requireUser } from "@/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
@@ -51,13 +51,13 @@ export default defineEventHandler(async (event) => {
   }
 
   // Condizione per utenti normali
-  let fromClause = "FROM remotegate_it.impianto";
+  let fromClause = "FROM impianto";
   // ✅ Se è Utente normale, filtro per impianti assegnati
   if (categoria === "Utente") {
     fromClause += `
-      INNER JOIN remotegate_it.tbr_utente_impianto 
+      INNER JOIN tbr_utente_impianto 
       ON impianto.url = tbr_utente_impianto.urlimpianto
-      AND remotegate_it.tbr_utente_impianto.username = $${idx}`;
+      AND tbr_utente_impianto.username = $${idx}`;
     values.push(username);
     idx++;
 
@@ -73,9 +73,8 @@ export default defineEventHandler(async (event) => {
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
-  let client;
+  const client = await getTenantDatabaseConnection(event)
   try {
-    client = await pool.connect();
     const result = await client.query(
       `SELECT impianto.url, impianto.nome, impianto.percorsoiniziale, impianto.scheme,
               impianto.tipoimpianto, impianto.commessa, impianto.cliente,

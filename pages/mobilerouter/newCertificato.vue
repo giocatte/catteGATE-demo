@@ -39,29 +39,13 @@
 </template>
 
 <script setup lang="ts">
-import { Icon } from '#components'
 import { DateFormatter } from '@internationalized/date'
 const toast = useToast()
 const pendingCerts = ref<Certificato[]>([])
 const maclaninterna = ref('')
-const certCSR = ref<Map<string, string>>(new Map())
-const certKEY = ref<Map<string, string>>(new Map())
 
 onMounted(() => {
     getPendingCerts()
-    for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i)
-        if (key?.startsWith('csr-')) {
-            const cn = key.slice(4)
-            const value = localStorage.getItem(key)
-            if (value) certCSR.value.set(cn, atob(value))
-        }
-        if (key?.startsWith('key-')) {
-            const cn = key.slice(4)
-            const value = localStorage.getItem(key)
-            if (value) certKEY.value.set(cn, atob(value))
-        }
-    }
 })
 
 
@@ -93,13 +77,18 @@ const createCRT = (async () => {
             })
         }
         else if (res.success) {
-            if (res.csr) {
-                certCSR.value.set(maclaninterna.value, res.csr)
-                localStorage.setItem(`csr-${maclaninterna.value}`, btoa(res.csr))
-            }
-            if (res.key) {
-                certKEY.value.set(maclaninterna.value, res.key)
-                localStorage.setItem(`key-${maclaninterna.value}`, btoa(res.key))
+            if (res.csr && res.key) {
+                toast.add({
+                    title: 'Certificato creato',
+                    description: `Il certificato per MAC='${maclaninterna.value}' è stato creato con successo.\nIl download dei file dovrebbe ora cominciare...`,
+                    icon: 'ion:download-outline',
+                    color: 'success',
+                    class: 'whitespace-pre-line'
+                })
+                setTimeout(() => {
+                    downloadTextFile(`${maclaninterna.value}.csr`, res.csr || '')
+                    downloadTextFile(`${maclaninterna.value}.key`, res.key || '')
+                }, 1000);
             }
 
             setTimeout(() => {
@@ -114,9 +103,6 @@ const createCRT = (async () => {
 
 const approveCert = async (cert: Certificato, approve: boolean) => {
     try {
-        const csr = certCSR.value.get(cert.cn)
-        const key = certKEY.value.get(cert.cn)
-
         const res = await $fetch<{ success: boolean, data: { serial: number, status: string } }>('/api/mobilerouter/certificati/sign-csr', {
             method: 'POST',
             body: {
@@ -128,22 +114,14 @@ const approveCert = async (cert: Certificato, approve: boolean) => {
         })
 
         if (res.success === true) {
-            // Scarica i file CSR e KEY
-            if (csr && key) {
-                const serial = res?.data.serial > 0 ? res.data.serial : null
-                toast.add({
-                    title: 'Certificato creato',
-                    description: `Il certificato per MAC='${cert.cn}' è stato creato con successo; Seriale='${serial}'.\nIl download dei file dovrebbe ora cominciare`,
-                    icon: 'ion:download-outline',
-                    color: 'success',
-                    class: 'whitespace-pre-line'
-                })
-                setTimeout(() => {
-                    const serialText = serial && serial > 0 ? `${serial} - ` : ''
-                    downloadTextFile(`${serialText}${cert.cn}.csr`, csr)
-                    downloadTextFile(`${serialText}${cert.cn}.key`, key)
-                }, 1000);
-            }
+            const serial = res?.data.serial > 0 ? res.data.serial : null
+            toast.add({
+                title: 'Certificato creato',
+                description: `Il certificato per MAC='${cert.cn}' è stato approvato con successo.\nE' possibile scaricarlo dalla tabella Certificati Firmati: Seriale='${serial}'.`,
+                icon: 'lucide:thumbs-up',
+                color: 'success',
+                class: 'whitespace-pre-line'
+            })
         }
         setTimeout(() => getPendingCerts(), 250)
 
@@ -156,13 +134,6 @@ const approveCert = async (cert: Certificato, approve: boolean) => {
             color: 'error'
         })
     }
-
-    // Rimuovi dal localStorage e dalla memoria
-    localStorage.removeItem(`csr-${cert.cn}`)
-    localStorage.removeItem(`key-${cert.cn}`)
-    certCSR.value.delete(cert.cn)
-    certKEY.value.delete(cert.cn)
-
 }
 
 function downloadTextFile(filename: string, text: string) {
@@ -174,35 +145,6 @@ function downloadTextFile(filename: string, text: string) {
     link.click()
     document.body.removeChild(link)
     URL.revokeObjectURL(link.href)
-}
-
-const downloadStored = (cn: string) => {
-    const csr = certCSR.value.get(cn)
-    const key = certKEY.value.get(cn)
-    if (csr && key) {
-        downloadTextFile(`${cn}.csr`, csr)
-        downloadTextFile(`${cn}.key`, key)
-
-        // Rimuovi dal localStorage e dalla memoria
-        localStorage.removeItem(`csr-${cn}`)
-        localStorage.removeItem(`key-${cn}`)
-        certCSR.value.delete(cn)
-        certKEY.value.delete(cn)
-
-        toast.add({
-            title: 'Download completato',
-            description: `File CSR e KEY per ${cn} scaricati ed eliminati.`,
-            icon: 'ion:download-outline',
-            color: 'primary'
-        })
-    } else {
-        toast.add({
-            title: 'Errore',
-            description: `File non trovati in memoria.`,
-            icon: 'ion:warning-outline',
-            color: 'error'
-        })
-    }
 }
 
 </script>
