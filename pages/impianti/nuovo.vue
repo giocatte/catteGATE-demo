@@ -35,13 +35,11 @@
                     <UInput required v-model="nuovo.nome" placeholder="Nome impianto" class="w-full" />
                 </UFormField>
                 <UFormField required label="URL impianto">
-                    <div class="flex flex-row">
-                        <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end">
-                            <template #leading>
-                                <p v-if="nuovo.url">{{ nuovo.url }}.remotegate.it</p>
-                            </template>
-                        </UInput>
-                    </div>
+                    <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end">
+                        <template #leading>
+                            <p v-if="nuovo.url"><span class="text-[transparent]">{{ nuovo.url }}</span>.remotegate.it</p>
+                        </template>
+                    </UInput>
                 </UFormField>
                 <UFormField label="Dettaglio URL">
                     <UInput v-model="nuovo.percorsoiniziale" placeholder="Dettaglio URL" class="w-full" />

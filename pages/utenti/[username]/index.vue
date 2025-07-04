@@ -10,7 +10,7 @@
                 @click="eliminaUtente(utente?.username)" />
         </div>
         <h1 class="title">Modifica Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email
-        }}</span></h1>
+                }}</span></h1>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
             <UContainer>
@@ -101,18 +101,45 @@ function createSocieta(item: string) {
     form.societa = item
 }
 
-const { data: utente, pending, error } = await useAsyncData(() =>
-    $fetch<{
-        username: string
-        nome: string
-        cognome: string
-        email: string
-        categoria: string
-        societa: string
-        valido: boolean
-        usernameresponsabile: string
-    }>(`/api/remotegate/utenti/${username}`)
-)
+// const { data: utente, pending, error } = await useAsyncData(() =>
+//     $fetch<{
+//         username: string
+//         nome: string
+//         cognome: string
+//         email: string
+//         categoria: string
+//         societa: string
+//         valido: boolean
+//         usernameresponsabile: string
+//     }>(`/api/remotegate/utenti/${username}`)
+// )
+
+const utente = ref<any>(null)
+const pending = ref(true)
+const error = ref<any>(null)
+
+const fetchUtente = async () => {
+    try {
+        pending.value = true
+        utente.value = await $fetch(`/api/remotegate/utenti/${username}`)
+
+        // Popola il form con i dati aggiornati
+        Object.assign(form, {
+            username: utente.value?.username || '',
+            nome: utente.value?.nome || '',
+            cognome: utente.value?.cognome || '',
+            email: utente.value?.email || '',
+            categoria: utente.value?.categoria || '',
+            societa: utente.value?.societa || '',
+            valido: utente.value?.valido || false,
+            usernameresponsabile: utente.value?.usernameresponsabile || '',
+        })
+    } catch (e) {
+        error.value = e
+    } finally {
+        pending.value = false
+    }
+}
 
 const form = reactive<{
     username?: string
@@ -138,6 +165,7 @@ const form = reactive<{
 
 
 onMounted(() => {
+    fetchUtente()
     user.isAdmin ?? getAutocompleteFields()
 })
 

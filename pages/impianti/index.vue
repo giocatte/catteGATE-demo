@@ -97,7 +97,7 @@
           </div>
           <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
             <a v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
-              :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
+              :href="`/api/remotegate/grantUrl?url=https://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
               <UBadge icon="lucide:arrow-up-right" variant="solid"
                 class="size-16 rounded-lg p-2 bg-background text-background-top"
                 :ui="{ leadingIcon: 'w-full h-full' }" />

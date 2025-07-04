@@ -15,7 +15,7 @@ const TENANT_SCHEMAS = {
   'www': 'remotegate_it',
   // 'new': 'remotegate_it',
   'localgate': 'remotegate_it',
-  'criomega_new': 'criomega',
+  // 'criomega_new': 'criomega',
   // Aggiungi altri tenant qui
 } as const
 

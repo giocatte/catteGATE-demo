@@ -6,12 +6,18 @@ import { getTenantDatabaseConnection } from '~/server/utils/dbMR'
 import { Common } from '~/server/utils/common'
 import { logger } from '~/server/utils/logger'
 import { requireUser } from '~/server/utils/auth'
+import { QueryResult } from 'pg'
 
 const SELECT_VISIBILITA_IMPIANTO = `
   SELECT urlimpianto, impianto.loginuser, impianto.loginpassword, impianto.percorsoiniziale
   FROM tbr_utente_impianto
   INNER JOIN impianto ON impianto.url = tbr_utente_impianto.urlimpianto
   WHERE username = $1 AND urlimpianto = $2
+`
+const SELECT_VISIBILITA_IMPIANTO_ADMIN = `
+  SELECT url, impianto.loginuser, impianto.loginpassword, impianto.percorsoiniziale
+  FROM impianto
+  WHERE url = $1
 `
 
 const SELECT_SESSIONE_ATTIVA = `
@@ -118,7 +124,9 @@ export default defineEventHandler(async (event) => {
 
         // Verifica autorizzazione utente per impianto
         logger.info(`Verifico autorizzazioni per user: ${user.username}, dominio: ${dominio}`)
-        const res = await client.query(SELECT_VISIBILITA_IMPIANTO, [user.username, dominio])
+        let res: QueryResult
+        if (user.categoria === 'Utente') res = await client.query(SELECT_VISIBILITA_IMPIANTO, [user.username, dominio])
+        else res = await client.query(SELECT_VISIBILITA_IMPIANTO_ADMIN, [dominio])
         let row = res.rows[0]
 
         logger.info(`Query autorizzazioni - Righe trovate: ${res.rows.length}`)

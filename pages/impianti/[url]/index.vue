@@ -20,16 +20,16 @@
                     { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
                 ]" />
 
-                <form @submit.prevent="salvaModifiche"
+                <form v-if="impianto" @submit.prevent="salvaModifiche"
                     class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
                     <UFormField required label="Nome impianto">
                         <UInput required v-model="form.nome" placeholder="Nome impianto" class="w-full" />
                     </UFormField>
                     <UFormField label="URL impianto">
                         <UInput disabled v-model="form.url" placeholder="URL impianto"
-                            class="w-full cursor-not-allowed">
+                            class="w-full cursor-not-allowed text-[transparent]">
                             <template #leading>
-                                <p v-if="form.url">{{ form.url }}.remotegate.it</p>
+                                <p v-if="form.url" class="text-default">{{ form.url }}.remotegate.it</p>
                             </template>
                         </UInput>
                     </UFormField>
@@ -144,23 +144,50 @@ function createCommessa(item: string) {
 }
 
 
-const { data: impianto, pending, error } = await useAsyncData(() =>
-    $fetch<{
-        url: string
-        nome: string
-        idmobilerouter: string
-        loginuser: string
-        percorsoiniziale: string
-        scheme: string
-        scadenzaimpianto: string
-        tipoimpianto: string
-        commessa: string
-        cliente: string
-        stato: string
-    }>(`/api/remotegate/impianti/${url}`)
+const impianto = ref<any>(null)
+const pending = ref(true)
+const error = ref<any>(null)
 
-)
-onMounted(() => getAutocompleteFields())
+const fetchImpianto = async () => {
+    try {
+        pending.value = true
+        impianto.value = await $fetch(`/api/remotegate/impianti/${url}`)
+        error.value = null
+
+        // Popola il form con i dati aggiornati
+        Object.assign(form, {
+            nome: impianto.value?.nome || '',
+            url: impianto.value?.url || '',
+            idmobilerouter: impianto.value?.idmobilerouter || '',
+            loginuser: impianto.value?.loginuser || '',
+            percorsoiniziale: impianto.value?.percorsoiniziale || '',
+            scheme: impianto.value?.scheme || 'http',
+            tipoimpianto: impianto.value?.tipoimpianto || '',
+            commessa: impianto.value?.commessa || '',
+            cliente: impianto.value?.cliente || '',
+            stato: impianto.value?.stato || '',
+            scadenzaimpianto: impianto.value?.scadenzaimpianto || ''
+        })
+
+        if (impianto.value?.scadenzaimpianto?.length) {
+            const jsDate = new Date(impianto.value.scadenzaimpianto)
+            jsDate.setHours(jsDate.getHours() + 2)
+            form.scadenzaimpianto = jsDate.toISOString().split('T')[0]
+        }
+
+    } catch (e) {
+        error.value = e
+    } finally {
+        pending.value = false
+    }
+}
+
+onMounted(() => {
+    fetchImpianto()
+    getAutocompleteFields()
+})
+
+
 
 const form = reactive({
     nome: impianto.value?.nome || '',
