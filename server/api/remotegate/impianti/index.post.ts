@@ -1,10 +1,9 @@
-import { defineEventHandler, readBody } from "h3";
-import pool from "@/server/utils/db";
-import poolMR from "@/server/utils/dbMR";
-import { requireAdmin } from "#imports";
+import { defineEventHandler, readBody, createError } from "h3";
+import { getTenantDatabaseConnection } from "@/server/utils/dbMR";
+import { requireAdmin } from "@/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
+  await requireAdmin(event);
 
   const body = await readBody(event);
 
@@ -29,21 +28,20 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const client = await pool.connect();
-  const clientMR = await poolMR.connect();
+  const client = await getTenantDatabaseConnection(event); // ✅ SCHEMA CORRETTO
 
   try {
     await client.query("BEGIN");
 
-    // Inserimento impianto
+    // ✅ Inserimento impianto nel tenant corretto
     await client.query(
       `INSERT INTO impianto (
-          nome, url, idmobilerouter, percorsoiniziale, scheme,
-          tipoimpianto, commessa, cliente, stato, scadenzaimpianto
-        ) VALUES (
-          $1, $2, $3, $4, $5,
-          $6, $7, $8, $9, $10
-        )`,
+        nome, url, idmobilerouter, percorsoiniziale, scheme,
+        tipoimpianto, commessa, cliente, stato, scadenzaimpianto
+      ) VALUES (
+        $1, $2, $3, $4, $5,
+        $6, $7, $8, $9, $10
+      )`,
       [
         nome,
         url,
@@ -58,16 +56,15 @@ export default defineEventHandler(async (event) => {
       ]
     );
 
-    // 📌 Update stato mobilerouter
-    await clientMR.query(
+    // ✅ Update stato mobilerouter nel DB master
+    await client.query(
       `UPDATE public.mobilerouter
        SET stato = 'InFunzione' 
        WHERE maclaninterna = $1`,
       [idmobilerouter]
     );
 
-
-    //recupero usernameresponsabile, per il caso in cui l'inseritore ne abbia uno
+    // Recupero usernameresponsabile, se presente
     let usernameresponsabile = '';
     try {
       const res = await client.query(
@@ -78,28 +75,27 @@ export default defineEventHandler(async (event) => {
     } catch (error) {
       await client.query("ROLLBACK");
       console.error("Errore recupero usernameresponsabile:", error);
+      throw createError({ statusCode: 500, message: "Errore lettura utente." });
     }
 
-
-    // Associazione utente-impianto
+    // Associazioni utente-impianto
     if (usernameresponsabile !== "") {
       await client.query(
         `INSERT INTO tbr_utente_impianto (username, urlimpianto) VALUES ($1, $2)`,
         [usernameresponsabile, url]
       );
     }
+
     await client.query(
       `INSERT INTO tbr_utente_impianto (username, urlimpianto) VALUES ($1, $2)`,
       [username, url]
     );
 
     await client.query("COMMIT");
-    await clientMR.query("COMMIT");
 
     return { success: true, messaggio: "Impianto e associazione inseriti con successo" };
   } catch (err: any) {
     await client.query("ROLLBACK");
-    await clientMR.query("ROLLBACK");
     console.error("Errore inserimento impianto:", err.message, err.stack);
     throw createError({
       statusCode: 500,
@@ -107,6 +103,5 @@ export default defineEventHandler(async (event) => {
     });
   } finally {
     client.release();
-    clientMR.release();
   }
 });

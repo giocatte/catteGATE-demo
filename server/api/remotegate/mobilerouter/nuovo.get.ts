@@ -1,8 +1,13 @@
 // server/api/mobilerouter/nuovo.post.ts
 import { defineEventHandler } from 'h3';
-import pool from '@/server/utils/db';
+import { requireAdmin } from '@/server/utils/auth';
+import { logger } from '@/server/utils/logger'
+import pool from '@/server/utils/dbMR';
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  logger.info("Arrivato in 'server/api/mobilerouter/nuovo.post.ts':", true)
+
+  await requireAdmin(event)
   const client = await pool.connect();
 
   try {
@@ -14,6 +19,8 @@ export default defineEventHandler(async () => {
       AND maclaninterna NOT IN (SELECT i.idmobilerouter FROM remotegate_it.impianto i)
       ORDER BY sito DESC
     `);
+
+    logger.info("result:", result.rows)
 
     if (result.rows.length === 0) {
       throw createError({

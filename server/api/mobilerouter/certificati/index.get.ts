@@ -1,20 +1,28 @@
 // api/mobilerouter/certificati/index.get.ts
-import { defineEventHandler, getRouterParam } from 'h3'
+import { defineEventHandler, getQuery } from 'h3'
 import dbMR from '@/server/utils/dbMR'
 import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
-    const user = await requireSuperAdmin(event)
-    const username = user.username
-    const categoria = user.categoria
-
+    await requireSuperAdmin(event)
     const query = getQuery(event)
 
+    const filtro = query.filtro?.toString() || ""
     const page = parseInt(query.page as string) || 1
     const perPage = parseInt(query.perPage as string) || 20
     const offset = (page - 1) * perPage
 
+    let conditions: string[] = []
+    let values: any[] = []
     let idx = 1
+
+    if (filtro) {
+        conditions.push(`(certificatifirmati.cn::text ILIKE $${idx} OR certificatifirmati.serial::text ILIKE $${idx})`)
+        values.push(`%${filtro}%`)
+        idx++
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
 
     try {
         const client = await dbMR.connect()
@@ -22,26 +30,34 @@ export default defineEventHandler(async (event) => {
         const [certificati, certAdmin, countCerts, countCertsAdmin] = await Promise.all([
             client.query(
                 `SELECT serial, cn, notbefore, notafter, datarevoca
-                FROM certificatifirmati
-                ORDER BY serial
-                LIMIT $1 OFFSET $2`,
-                [perPage, offset]
+                 FROM certificatifirmati
+                 ${whereClause}
+                 ORDER BY serial
+                 LIMIT $${idx} OFFSET $${idx + 1}`,
+                [...values, perPage, offset]
             ),
             client.query(
                 `SELECT serial, cn, notbefore, notafter, datarevoca
-                FROM certificatifirmati_vpnamministrativa
-                ORDER BY serial
-                LIMIT $1 OFFSET $2`,
+                 FROM certificatifirmati_vpnamministrativa
+                 ORDER BY serial
+                 LIMIT $1 OFFSET $2`,
                 [perPage, offset]
             ),
-            client.query(`SELECT COUNT(*) FROM certificatifirmati`),
-            client.query(`SELECT COUNT(*) FROM certificatifirmati_vpnamministrativa`)
+            client.query(
+                `SELECT COUNT(*) FROM certificatifirmati
+                 ${whereClause}`,
+                values
+            ),
+            client.query(
+                `SELECT COUNT(*) FROM certificatifirmati_vpnamministrativa`
+            )
         ])
 
         client.release()
 
         const totalCert = parseInt(countCerts.rows[0].count)
         const totalCertAdmin = parseInt(countCertsAdmin.rows[0].count)
+
         return {
             certificati: certificati.rows,
             certAdmin: certAdmin.rows,
@@ -59,11 +75,7 @@ export default defineEventHandler(async (event) => {
             }
         }
     } catch (err) {
-        if (err instanceof Error) {
-            console.error('Errore query certificatifirmati:', err.message)
-        } else {
-            console.error('Errore query certificatifirmati:', err)
-        }
+        console.error('Errore query certificatifirmati:', err instanceof Error ? err.message : err)
         throw createError({
             statusCode: 500,
             message: 'Errore durante la lettura dei certificatifirmati',

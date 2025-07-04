@@ -13,7 +13,7 @@ logger.info("Pool PostgreSQL creato con connectionString:", config.DATABASE_MR_U
 // Configurazione schemi tenant
 const TENANT_SCHEMAS = {
   'www': 'remotegate_it',
-  'new': 'remotegate_it',
+  // 'new': 'remotegate_it',
   'localgate': 'remotegate_it',
   'criomega_new': 'criomega',
   // Aggiungi altri tenant qui

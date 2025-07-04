@@ -11,7 +11,7 @@
             </div>
             <div v-if="pending">Caricamento...</div>
             <div v-else>
-                
+
                 <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
                     { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
                 ]" />
@@ -21,17 +21,17 @@
                     <UFormField label="LAN MAC">
                         <UInput type="text" v-model="form.maclaninterna" disabled class="w-full" />
                     </UFormField>
-                    <UFormField label="Seriale">
-                        <UInput type="text" v-model="form.seriale" class="w-full" />
+                    <UFormField required label="Seriale">
+                        <UInput required type="text" v-model="form.seriale" class="w-full" />
                     </UFormField>
-                    <UFormField label="Modello">
-                        <USelect type="text" v-model="form.modello" :items="modelli" class="w-full" />
+                    <UFormField required label="Modello">
+                        <USelect required type="text" v-model="form.modello" :items="modelli" class="w-full" />
                     </UFormField>
                     <UFormField label="Stato">
                         <USelect v-model="form.stato" :items="stati" class="w-full" />
                     </UFormField>
-                    <UFormField label="Sito assegnato">
-                        <USelect v-model="form.sito" :items="siti" class="w-full" />
+                    <UFormField required label="Sito assegnato">
+                        <USelect required v-model="form.sito" :items="siti" class="w-full" />
                     </UFormField>
                     <!-- <UFormField label="Mac lan esterna">
                         <UInput type="text" v-model="form.maclanesterna" disabled class="w-full" />
@@ -46,7 +46,7 @@
                         <UInput type="text" v-model="form.numerosim" disabled class="w-full" />
                     </UFormField> -->
                     <!-- <UFormField label="Data spedizione"> -->
-                        <!-- <UPopover>
+                    <!-- <UPopover>
                             <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
                                 {{ modelValue ? df.format(new Date(modelValue)) : 'Imposta scadenza' }}
                             </UButton>
@@ -197,21 +197,22 @@ function chiediConferma(title: string): Promise<boolean> {
 async function salvaModifiche() {
     const confermato = await chiediConferma(`Confermi le modifiche apportate a ${dispositivo.value?.maclaninterna}?`)
     if (confermato) {
-    if (form.root_password != null) {
-        showPassword.value = false
-        form.root_password = bcrypt.hashSync(form.root_password, 10)
+        if (form.root_password != null) {
+            showPassword.value = false
+            form.root_password = bcrypt.hashSync(form.root_password, 10)
+        }
+        try {
+            await $fetch(`/api/mobilerouter/dispositivi/${mac}`, {
+                method: 'PUT' as any,
+                body: form
+            })
+            router.push('/mobilerouter/dispositivi')
+        } catch (e) {
+            console.error('Errore salvataggio:', e)
+        }
+        finally {
+            form.root_password = ''
+        }
     }
-    try {
-        await $fetch(`/api/mobilerouter/dispositivi/${mac}`, {
-            method: 'PUT' as any,
-            body: form
-        })
-        router.push('/mobilerouter/dispositivi')
-    } catch (e) {
-        console.error('Errore salvataggio:', e)
-    }
-    finally {
-        form.root_password = ''
-    }}
 }
 </script>

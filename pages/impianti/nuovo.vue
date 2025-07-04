@@ -167,6 +167,7 @@ interface router {
 const availableRouters = ref(<router[]>[])
 
 onMounted(() => {
+    console.log("onMounted nuovo impianto")
     getMobileRouter()
     getAutocompleteFields()
 })
@@ -174,13 +175,15 @@ onMounted(() => {
 const getMobileRouter = (async () => {
     try {
         const { data, error } = await useFetch<{ routers: router[] }>('/api/remotegate/mobilerouter/nuovo')
+        console.log("data:", data.value)
+        console.log("error:", error.value)
         if (!error.value && data.value?.routers) {
             availableRouters.value = data.value.routers
         } else {
             console.warn('Errore recupero MAC:', error.value)
             toast.add({
                 title: 'Attenzione',
-                description: `Recupero MAC fallito, ricaricare la pagina: ${error.value?.message}`,
+                description: `Recupero MAC fallito, ricaricare la pagina: ${error.value?.message || error.value}`,
                 color: 'warning',
                 icon: 'ion:warning-outline'
             })

@@ -116,12 +116,15 @@ const approveCert = async (cert: Certificato, approve: boolean) => {
         if (res.success === true) {
             const serial = res?.data.serial > 0 ? res.data.serial : null
             toast.add({
-                title: 'Certificato creato',
-                description: `Il certificato per MAC='${cert.cn}' è stato approvato con successo.\nE' possibile scaricarlo dalla tabella Certificati Firmati: Seriale='${serial}'.`,
+                title: 'Certificato approvato',
+                description: `Il certificato per MAC='${cert.cn}' è stato approvato con successo.\nIl download del Certificato Firmato con Seriale='${serial}' dovrebbe ora cominciare...`,
                 icon: 'lucide:thumbs-up',
                 color: 'success',
                 class: 'whitespace-pre-line'
             })
+            setTimeout(() => {
+                downloadCrt(cert)
+            }, 1000);
         }
         setTimeout(() => getPendingCerts(), 250)
 
@@ -145,6 +148,17 @@ function downloadTextFile(filename: string, text: string) {
     link.click()
     document.body.removeChild(link)
     URL.revokeObjectURL(link.href)
+}
+
+
+function downloadCrt(cert: any) {
+    const link = document.createElement('a')
+    link.href = `/api/mobilerouter/certificati/${cert.cn}`
+    link.download = ''
+    link.target = '_blank'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
 }
 
 </script>

@@ -175,7 +175,7 @@ const form = reactive({
     stato: impianto.value?.stato || '',
     scadenzaimpianto: impianto.value?.scadenzaimpianto || ''
 })
-if (impianto.value?.scadenzaimpianto.length) {
+if (impianto.value?.scadenzaimpianto?.length) {
     const jsDate = new Date(impianto.value.scadenzaimpianto)
     jsDate.setHours(jsDate.getHours() + 2) // Add 2 hours
     form.scadenzaimpianto = jsDate.toISOString().split('T')[0] // YYYY-MM-DD

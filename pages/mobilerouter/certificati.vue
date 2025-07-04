@@ -10,9 +10,14 @@
                 v-on:update:model-value="adminToggle = !adminToggle" />
         </div>
 
-        <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
-            { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
-        ]" />
+        <div class="mx-auto flex flex-col xl:flex-row items-start gap-2.5 xl:gap-5 w-full">
+            <UInput v-model="filtroSerialeCN" placeholder="Nome o URL" autofocus class="w-full xl:w-xs">
+                <template #trailing>
+                    <UButton v-if="filtroSerialeCN.length" icon="lucide:x" @click="filtroSerialeCN = ''"
+                        class="rounded-full p-0.5" />
+                </template>
+            </UInput>
+        </div>
 
         <p class="found">{{ `Certificati trovati: ${!loading ? adminToggle ? totalAdmin : total : ''}` }}</p>
 
@@ -37,6 +42,9 @@
                 </UBadge>
             </div>
         </div>
+        <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+            { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
+        ]" />
     </div>
 </template>
 
@@ -46,6 +54,7 @@ import type { TabsItem, TableColumn } from '@nuxt/ui'
 import ConfirModal from '~/components/ConfirModal.vue'
 import { h, resolveComponent } from 'vue'
 const UButton = resolveComponent('UButton')
+const UTooltip = resolveComponent('UTooltip')
 const toast = useToast()
 
 const items = ref<TabsItem[]>([
@@ -59,8 +68,10 @@ const items = ref<TabsItem[]>([
     }
 ])
 
-const page = ref(1)
+const filtriCertificati = useFiltersStore().certificati
+const page = ref(filtriCertificati.pagina)
 const pageSize = ref(useDevice().isMobile ? 15 : 15)
+const filtroSerialeCN = ref(filtriCertificati.serialeCN)
 
 const certificatiFirmati = ref<any[]>([])
 const certificatiFirmatiAdmin = ref<any[]>([])
@@ -76,7 +87,9 @@ const autocomplete = ref({
     sito: [] as string[],
 })
 
-watch([page, pageSize], fetchCertificati)
+watch(filtroSerialeCN, (val) => filtriCertificati.serialeCN = val)
+watch(page, (val) => filtriCertificati.pagina = val)
+watch([filtroSerialeCN, page, pageSize], fetchCertificati)
 
 onMounted(() => {
     fetchCertificati()
@@ -86,7 +99,7 @@ onMounted(() => {
 async function fetchCertificati() {
     loading.value = true
     try {
-        const data = await $fetch('/api/mobilerouter/certificati', { params: { page: page.value, perPage: pageSize.value } })
+        const data = await $fetch('/api/mobilerouter/certificati', { params: { filtro: filtroSerialeCN.value, page: page.value, perPage: pageSize.value } })
         certificatiFirmati.value = data.certificati
         // console.log("certificatiFirmati:", certificatiFirmati.value)
         certificatiFirmatiAdmin.value = data.certAdmin
@@ -246,20 +259,24 @@ const certificatiColumns: TableColumn<unknown>[] = [
         cell: ({ row }) => {
             const certificato = row.original
             return h('div', { class: 'flex gap-2' }, [
-                h(UButton, {
-                    icon: 'lucide:download',
-                    variant: 'soft',
-                    color: 'primary',
-                    class: 'cursor-pointer',
-                    onClick: () => downloadCrt(certificato)
-                }),
-                h(UButton, {
-                    icon: 'lucide:ban',
-                    variant: 'outline',
-                    color: 'error',
-                    class: 'cursor-pointer',
-                    onClick: () => revocaCertificato(certificato)
-                })
+                h(UTooltip, { text: 'Scarica certificato' }, () =>
+                    h(UButton, {
+                        icon: 'lucide:download',
+                        variant: 'soft',
+                        color: 'primary',
+                        class: 'cursor-pointer',
+                        onClick: () => downloadCrt(certificato)
+                    })
+                ),
+                h(UTooltip, { text: 'Revoca certificato' }, () =>
+                    h(UButton, {
+                        icon: 'lucide:ban',
+                        variant: 'outline',
+                        color: 'error',
+                        class: 'cursor-pointer',
+                        onClick: () => revocaCertificato(certificato)
+                    })
+                )
             ])
         }
     }

@@ -15,9 +15,14 @@ export default defineEventHandler(async (event) => {
   const client = await pool.connect()
 
   const queryRes = await client.query(`
-      SELECT * FROM certificatifirmati
-      WHERE cn = $1;
-  `, [cn])
+    SELECT * FROM certificatifirmati
+    WHERE cn = $1
+      AND (
+        (datarevoca IS NULL OR datarevoca > NOW())
+        AND notafter > NOW()
+      );
+`, [cn])
+
 
   client.release()
 

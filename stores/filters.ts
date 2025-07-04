@@ -35,10 +35,14 @@ export const useFiltersStore = defineStore('filters', {
             sito: '',
             generale: '',
             pagina: 1
+        },
+        certificati: {
+            serialeCN: '',
+            pagina: 1
         }
     }),
     actions: {
-        resetFilters(section: 'impianti' | 'utenti' | 'dispositivi' | 'logsAccessi') {
+        resetFilters(section: 'impianti' | 'utenti' | 'dispositivi' | 'logsAccessi' | 'certificati') {
             switch (section) {
                 case 'impianti':
                     this.impianti = { nomeUrl: '', online: OnlineStatus.Tutti, tipoImpianto: [], cliente: [], commessa: [], stato: [] }
@@ -51,6 +55,9 @@ export const useFiltersStore = defineStore('filters', {
                     break;
                 case 'logsAccessi':
                     this.logsAccessi = { sito: '', generale: '', pagina: 1 }
+                    break;
+                case 'certificati':
+                    this.certificati = { serialeCN: '', pagina: 1 }
                     break;
 
                 default:
