@@ -4,18 +4,17 @@ import dbMR from '@/server/utils/dbMR'
 import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
-    const user = await requireSuperAdmin(event)
-    const username = user.username
-    const categoria = user.categoria
+    await requireSuperAdmin(event)
 
     const query = getQuery(event)
     const filtro = query.filtro?.toString().toLowerCase() || ''
 
     const selectedSito = query.sito ? `${query.sito}.logaccessi` : 'public.logaccessi';
 
-    const page = parseInt(query.page as string) || 1
-    const perPage = parseInt(query.perPage as string) || 20
-    const offset = (page - 1) * perPage
+    const all = query.all === 'true'
+    const page = all ? 1 : parseInt(query.page as string) || 1
+    const perPage = all ? 99999 : parseInt(query.perPage as string) || 20
+    const offset = all ? 0 : (page - 1) * perPage
 
     let idx = 1
 

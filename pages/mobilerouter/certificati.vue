@@ -2,13 +2,14 @@
     <div class="contenitore_main">
         <div class="flex flex-row items-center justify-between mb-2">
             <h1 class="title">Certificati firmati</h1>
+            <div class="not-xl:mb-4 flex flex-row justify-between items-center">
+                <UTabs :items="items" color="primary" class="max-w-96"
+                    v-on:update:model-value="adminToggle = !adminToggle" />
+            </div>
+            <UButton icon="i-lucide-download" label="Esporta CSV" class="btn" @click="exportToCSV" />
             <UButton label="Nuovo" icon="ion:add-circle-outline" class="btn" to="/mobilerouter/newCertificato" />
         </div>
 
-        <div class="not-xl:mb-4 flex flex-row justify-between items-center">
-            <UTabs :items="items" color="primary" class="max-w-96"
-                v-on:update:model-value="adminToggle = !adminToggle" />
-        </div>
 
         <div class="mx-auto flex flex-col xl:flex-row items-start gap-2.5 xl:gap-5 w-full">
             <UInput v-model="filtroSerialeCN" placeholder="Nome o URL" autofocus class="w-full xl:w-xs">
@@ -282,5 +283,86 @@ const certificatiColumns: TableColumn<unknown>[] = [
     }
 
 ]
+
+
+async function fetchAllCerts() {
+    let allCerts
+    try {
+        const data = await $fetch('/api/mobilerouter/certificati?all=true')
+        allCerts = data.certificati
+    } catch (e) {
+        console.error('Errore fetch AllCerts:', e)
+    } finally {
+        return allCerts
+    }
+}
+
+const headerMap: Record<string, string> = {
+    serial: 'Seriale',
+    cn: 'Cn',
+    notbefore: 'Valido da',
+    notafter: 'Valido fino',
+    datarevoca: 'Data revoca',
+}
+
+type CertColumn = TableColumn<unknown> & { accessorKey?: string }
+
+const headers = (certificatiColumns as CertColumn[])
+    .filter(col => typeof col.accessorKey === 'string')
+    .map(col => headerMap[col.accessorKey as string] || col.accessorKey)
+
+
+async function exportToCSV() {
+    const allCerts = await fetchAllCerts() // fetch completo, senza paginazione
+    if (!allCerts || !allCerts.length) return
+
+    // Estrai le intestazioni leggibili dalla definizione delle colonne
+    const headers = certificatiColumns
+        .filter(col => typeof (col as CertColumn).accessorKey === 'string')
+        .map(col => (typeof col.header === 'string' ? col.header : (col as CertColumn).accessorKey))
+
+    // Estrai i dati tabellari
+    const rows = allCerts.map(entry => {
+        return certificatiColumns
+            .filter(col => typeof (col as CertColumn).accessorKey === 'string')
+            .map(col => {
+                const key = (col as CertColumn).accessorKey as string
+                let value: any = ''
+
+                // Gestione colonne speciali
+                switch (key) {
+                    case 'notbefore':
+                        value = new Date(entry[key]).toLocaleString('it-IT')
+                        break
+                    case 'notafter':
+                        value = new Date(entry[key]).toLocaleString('it-IT')
+                        break
+                    case 'datarevoca':
+                        value = new Date(entry[key]).toLocaleString('it-IT')
+                        break
+                    default:
+                        value = entry[key]
+                }
+
+                return typeof value === 'string' || typeof value === 'number'
+                    ? `"${String(value).replace(/"/g, '""')}"`
+                    : '""'
+            })
+            .join(',')
+    })
+
+
+    const csvContent = [headers.join(','), ...rows].join('\n')
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'certificati.csv')
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+}
 
 </script>

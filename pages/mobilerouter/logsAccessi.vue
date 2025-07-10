@@ -3,6 +3,7 @@
     <div class="relative contenitore_main">
         <div class="flex flex-row items-center justify-between">
             <h1 class="title">Log Accessi</h1>
+            <UButton icon="i-lucide-download" label="Esporta CSV" class="btn" @click="exportToCSV" />
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
@@ -262,4 +263,93 @@ const logColumns: TableColumn<unknown>[] = [
     //     accessorKey: 'jsessionid'
     // },
 ]
+
+
+async function fetchAllLogs() {
+    let allLogs
+    try {
+        const data = await $fetch('/api/mobilerouter/logs?all=true')
+        allLogs = data.data
+    } catch (e) {
+        console.error('Errore fetch AllLogs:', e)
+    } finally {
+        return allLogs
+    }
+}
+
+const headerMap: Record<string, string> = {
+    dataora: 'Data Accesso',
+    username: 'Username',
+    esito: 'Esito',
+    ip: 'Indirizzo IP',
+    useragent: 'User Agent',
+    username_ok: 'Username OK',
+    password_ok: 'Password OK',
+    bloccato: 'Bloccato'
+}
+
+type LogColumn = TableColumn<unknown> & { accessorKey?: string }
+
+const headers = (logColumns as LogColumn[])
+    .filter(col => typeof col.accessorKey === 'string')
+    .map(col => headerMap[col.accessorKey as string] || col.accessorKey)
+
+
+async function exportToCSV() {
+    const allLogs = await fetchAllLogs() // fetch completo, senza paginazione
+    if (!allLogs || !allLogs.length) return
+
+    // Estrai le intestazioni leggibili dalla definizione delle colonne
+    const headers = logColumns
+        .filter(col => typeof (col as LogColumn).accessorKey === 'string')
+        .map(col => (typeof col.header === 'string' ? col.header : (col as LogColumn).accessorKey))
+
+    // Estrai i dati tabellari
+    const rows = allLogs.map(entry => {
+        return logColumns
+            .filter(col => typeof (col as LogColumn).accessorKey === 'string')
+            .map(col => {
+                const key = (col as LogColumn).accessorKey as string
+                let value: any = ''
+
+                // Gestione colonne speciali
+                switch (key) {
+                    case 'dataora':
+                        value = new Date(entry[key]).toLocaleString('it-IT')
+                        break
+                    case 'esito':
+                        value = entry.username_ok && entry.password_ok ? 'OK' : 'KO'
+                        break
+                    case 'username_ok':
+                    case 'password_ok':
+                        value = entry[key] ? '✔️' : '❌'
+                        break
+                    case 'bloccato':
+                        value = entry[key] ? 'Sì' : 'No'
+                        break
+                    default:
+                        value = entry[key]
+                }
+
+                return typeof value === 'string' || typeof value === 'number'
+                    ? `"${String(value).replace(/"/g, '""')}"`
+                    : '""'
+            })
+            .join(',')
+    })
+
+
+    const csvContent = [headers.join(','), ...rows].join('\n')
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'log_accessi.csv')
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+}
+
 </script>

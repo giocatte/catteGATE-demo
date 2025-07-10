@@ -8,9 +8,10 @@ export default defineEventHandler(async (event) => {
     const query = getQuery(event)
 
     const filtro = query.filtro?.toString() || ""
-    const page = parseInt(query.page as string) || 1
-    const perPage = parseInt(query.perPage as string) || 20
-    const offset = (page - 1) * perPage
+    const all = query.all === 'true'
+    const page = all ? 1 : parseInt(query.page as string) || 1
+    const perPage = all ? 99999 : parseInt(query.perPage as string) || 20
+    const offset = all ? 0 : (page - 1) * perPage
 
     let conditions: string[] = []
     let values: any[] = []
