@@ -37,7 +37,7 @@
                 <UFormField required label="URL impianto">
                     <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end">
                         <template #leading>
-                            <p v-if="nuovo.url"><span class="text-[transparent]">{{ nuovo.url }}</span>.remotegate.it</p>
+                            <p v-if="nuovo.url"><span class="text-transparent">{{ nuovo.url }}</span>.remotegate.it</p>
                         </template>
                     </UInput>
                 </UFormField>

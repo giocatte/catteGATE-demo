@@ -27,7 +27,7 @@
                     </UFormField>
                     <UFormField label="URL impianto">
                         <UInput disabled v-model="form.url" placeholder="URL impianto"
-                            class="w-full cursor-not-allowed text-[transparent]">
+                            class="w-full cursor-not-allowed text-transparent">
                             <template #leading>
                                 <p v-if="form.url" class="text-default">{{ form.url }}.remotegate.it</p>
                             </template>

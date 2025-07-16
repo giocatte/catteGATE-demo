@@ -55,6 +55,7 @@ import type { TabsItem, TableColumn } from '@nuxt/ui'
 import ConfirModal from '~/components/ConfirModal.vue'
 import { h, resolveComponent } from 'vue'
 const UButton = resolveComponent('UButton')
+const UBadge = resolveComponent('UBadge')
 const UTooltip = resolveComponent('UTooltip')
 const toast = useToast()
 
@@ -252,7 +253,14 @@ const certificatiColumns: TableColumn<unknown>[] = [
         },
         accessorKey: 'datarevoca',
         cell: ({ row }) => {
-            return new Date(row.getValue('datarevoca')).toLocaleString('it-IT')
+            const dataval = row.getValue('datarevoca')
+            let result
+            if (dataval) {
+                const date = new Date(row.getValue('datarevoca')).toLocaleString('it-IT')
+                result = h(UBadge, { label: date, icon: 'lucide:calendar-x', variant: 'outline', color: 'error', class:'font-semibold' })
+            }
+            else result = h(UBadge, { label: 'nessuna', icon: 'lucide:calendar-check', variant: 'ghost', color: 'neutral' })
+            return result
         }
     },
     {
