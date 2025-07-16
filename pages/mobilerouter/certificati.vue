@@ -133,7 +133,7 @@ function chiediConferma(title: string): Promise<boolean> {
 
 function downloadCrt(cert: any) {
     const link = document.createElement('a')
-    link.href = `/api/mobilerouter/certificati/${cert.cn}`
+    link.href = `/api/mobilerouter/certificati/${cert.serial}`
     link.download = ''
     link.target = '_blank'
     document.body.appendChild(link)

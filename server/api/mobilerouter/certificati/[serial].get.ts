@@ -4,8 +4,8 @@ import pool from "~/server/utils/dbMR"
 export default defineEventHandler(async (event) => {
   await requireSuperAdmin(event)
 
-  const cnParam = getRouterParam(event, 'cn')
-  if (!cnParam) {
+  const serialParam = getRouterParam(event, 'serial')
+  if (!serialParam) {
     throw createError({ statusCode: 400, message: 'Serial mancante' })
   }
 
@@ -13,8 +13,8 @@ export default defineEventHandler(async (event) => {
     const client = await pool.connect()
 
     const result = await client.query(
-      `SELECT serial FROM certificatifirmati WHERE cn = $1`,
-      [cnParam]
+      `SELECT serial, cn FROM certificatifirmati WHERE serial = $1`,
+      [serialParam]
     )
 
     client.release()
@@ -23,12 +23,12 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: 'Certificato non trovato' })
     }
 
-    const { serial } = result.rows[0]
+    const { cn } = result.rows[0]
 
 
     const config = useRuntimeConfig()
     const endpoint = config.NODE_ENV === 'development' ? 'http://localhost:18080' : 'http://172.21.1.7:8080'
-    const res = await fetch(`${endpoint}/get-certificate/${serial}`)
+    const res = await fetch(`${endpoint}/get-certificate/${serialParam}`)
 
     const certificate = await res.text()
     // const base64Cert = Base64.encode(certificate)
@@ -38,7 +38,7 @@ export default defineEventHandler(async (event) => {
     // Imposta i corretti header per forzare il download come file .crt
     setResponseHeaders(event, {
       'Content-Type': 'application/x-x509-ca-cert',
-      'Content-Disposition': `attachment; filename="${serial} - ${cnParam}.crt"`
+      'Content-Disposition': `attachment; filename="${serialParam} - ${cn}.crt"`
     })
 
     return send(event, certificate)
