@@ -35,7 +35,7 @@
                     <UInput required v-model="nuovo.nome" placeholder="Nome impianto" class="w-full" />
                 </UFormField>
                 <UFormField required label="URL impianto">
-                    <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end">
+                    <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end" :ui="{base:'ps-2.5'}">
                         <template #leading>
                             <p v-if="nuovo.url"><span class="text-transparent">{{ nuovo.url }}</span>.remotegate.it</p>
                         </template>

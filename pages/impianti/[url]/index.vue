@@ -26,10 +26,10 @@
                         <UInput required v-model="form.nome" placeholder="Nome impianto" class="w-full" />
                     </UFormField>
                     <UFormField label="URL impianto">
-                        <UInput disabled v-model="form.url" placeholder="URL impianto"
-                            class="w-full cursor-not-allowed text-transparent">
+                        <UInput disabled placeholder="URL impianto"
+                            class="w-full cursor-not-allowed">
                             <template #leading>
-                                <p v-if="form.url" class="text-default">{{ form.url }}.remotegate.it</p>
+                                <p v-if="form.url">{{ form.url }}.remotegate.it</p>
                             </template>
                         </UInput>
                     </UFormField>

@@ -142,6 +142,7 @@ function downloadCrt(cert: any) {
 }
 async function revocaCertificato(cert: any) {
     try {
+        if (cert.serial === '25') throw createError({ message: 'Non è possibile revocare il certificato generale Server VPN ;)', statusCode: 403 })
         const conferma = await chiediConferma(`Confermi la revoca del certificato CN="${cert.cn}"?`)
         if (!conferma) return
 
@@ -156,7 +157,7 @@ async function revocaCertificato(cert: any) {
         await fetchCertificati()
         toast.add({
             title: 'Certificato revocato',
-            description: `Certifiato CN="${cert.cn}" revocato con successo.`,
+            description: `Certifiato Cn="${cert.cn}" revocato con successo.`,
             color: 'success',
             icon: 'ion:checkmark-circle-outline'
         });
@@ -164,7 +165,7 @@ async function revocaCertificato(cert: any) {
         console.error('Errore durante la revoca:', e)
         toast.add({
             title: 'Errore',
-            description: `Errore nella revoca certifiato CN="${cert.cn}", errore: ${e}`,
+            description: `Errore nella revoca certifiato CN="${cert.cn}", ${e}`,
             color: 'error',
             icon: 'ion:warning-outline'
         });
@@ -257,7 +258,7 @@ const certificatiColumns: TableColumn<unknown>[] = [
             let result
             if (dataval) {
                 const date = new Date(row.getValue('datarevoca')).toLocaleString('it-IT')
-                result = h(UBadge, { label: date, icon: 'lucide:calendar-x', variant: 'outline', color: 'error', class:'font-semibold' })
+                result = h(UBadge, { label: date, icon: 'lucide:calendar-x', variant: 'outline', color: 'error', class: 'font-semibold' })
             }
             else result = h(UBadge, { label: 'nessuna', icon: 'lucide:calendar-check', variant: 'ghost', color: 'neutral' })
             return result
@@ -266,8 +267,8 @@ const certificatiColumns: TableColumn<unknown>[] = [
     {
         header: 'Azioni',
         cell: ({ row }) => {
-            const certificato = row.original
-            return h('div', { class: 'flex gap-2' }, [
+            const certificato = row.original as any
+            return h('div', { class: 'flex gap-2 justify-evenly' }, [
                 h(UTooltip, { text: 'Scarica certificato' }, () =>
                     h(UButton, {
                         icon: 'lucide:download',
@@ -277,7 +278,7 @@ const certificatiColumns: TableColumn<unknown>[] = [
                         onClick: () => downloadCrt(certificato)
                     })
                 ),
-                h(UTooltip, { text: 'Revoca certificato' }, () =>
+                certificato.serial !== '25' ? h(UTooltip, { text: 'Revoca certificato' }, () =>
                     h(UButton, {
                         icon: 'lucide:ban',
                         variant: 'outline',
@@ -285,7 +286,7 @@ const certificatiColumns: TableColumn<unknown>[] = [
                         class: 'cursor-pointer',
                         onClick: () => revocaCertificato(certificato)
                     })
-                )
+                ) : ''
             ])
         }
     }
