@@ -1,12 +1,12 @@
 import { defineEventHandler, getRouterParam } from 'h3';
 import { requireSuperAdmin } from '@/server/utils/auth';
-import pool from '@/server/utils/db';
+import {getTenantDatabaseConnection} from '@/server/utils/db';
 
 export default defineEventHandler(async (event) => {
   const user = await requireSuperAdmin(event); // <-- 1 riga!
 
   const url = getRouterParam(event, 'url');
-  const client = await pool.connect();
+  const client = await getTenantDatabaseConnection(event)
 
   try {
     const check = await client.query(

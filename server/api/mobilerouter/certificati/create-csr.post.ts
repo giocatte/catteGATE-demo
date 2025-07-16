@@ -1,6 +1,6 @@
 // server/api/mobilerouter/certificati/create-csr.post.ts
 import { requireSuperAdmin } from '~/server/utils/auth'
-import pool from '~/server/utils/dbMR'
+import {getTenantDatabaseConnection} from '~/server/utils/db'
 
 export default defineEventHandler(async (event) => {
   await requireSuperAdmin(event)
@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Parametro cn mancante!' })
   }
 
-  const client = await pool.connect()
+  const client = await getTenantDatabaseConnection(event)
 
   const queryRes = await client.query(`
     SELECT * FROM certificatifirmati

@@ -1,5 +1,5 @@
 import { defineEventHandler, getQuery, getRouterParam, H3Event } from "h3";
-import pool from "@/server/utils/db";
+import {getTenantDatabaseConnection} from "@/server/utils/db";
 import { requireAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event: H3Event) => {
@@ -8,6 +8,7 @@ export default defineEventHandler(async (event: H3Event) => {
   const query = getQuery(event);
   const mostraAssociati = query.associati === "true";
 
+  const pool = await getTenantDatabaseConnection(event)
   try {
     let result;
 

@@ -1,6 +1,6 @@
 // server/api/utenti/[username].put.ts
 import { defineEventHandler, getRouterParam, readBody } from "h3";
-import pool from "@/server/utils/db";
+import { getTenantDatabaseConnection } from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
   const username = getRouterParam(event, "username");
@@ -9,6 +9,7 @@ export default defineEventHandler(async (event) => {
   if (!username || !body) {
     throw createError({ statusCode: 400, statusMessage: "Dati mancanti" });
   }
+  const pool = await getTenantDatabaseConnection(event)
 
   try {
     const query = `

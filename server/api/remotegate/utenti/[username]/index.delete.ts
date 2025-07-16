@@ -1,10 +1,10 @@
 // server/api/utenti/[username]/index.delete.ts
 import { defineEventHandler, getRouterParam } from 'h3';
 import { requireSuperAdmin } from '@/server/utils/auth';
-import pool from '@/server/utils/db';
+import { getTenantDatabaseConnection } from '@/server/utils/db';
 
 export default defineEventHandler(async (event) => {
-  
+
   const user = await requireSuperAdmin(event)
 
   const username = getRouterParam(event, 'username');
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
   if (user.categoria !== 'SuperAmministratore') {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden: insufficient permissions' });
   }
-
+  const pool = await getTenantDatabaseConnection(event)
   try {
     const result = await pool.query(
       `DELETE FROM utente WHERE username = $1`,

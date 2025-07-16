@@ -1,5 +1,5 @@
 import { defineEventHandler, readBody, createError } from "h3";
-import { getTenantDatabaseConnection } from "@/server/utils/dbMR";
+import { getTenantDatabaseConnection } from "~/server/utils/db";
 import { requireAdmin } from "@/server/utils/auth";
 
 export default defineEventHandler(async (event) => {

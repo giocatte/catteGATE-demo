@@ -1,6 +1,5 @@
 import { defineEventHandler, readBody, setCookie, getHeader } from "h3";
-import pool from "@/server/utils/db";
-import poolMR from "@/server/utils/dbMR";
+import { getTenantDatabaseConnection } from "@/server/utils/db";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "crypto"; // genera un sessionId
 import { signUser } from "@/server/utils/jwt";
@@ -18,7 +17,8 @@ export default defineEventHandler(async (event) => {
       statusMessage: "Email e password richiesti",
     });
   }
-
+  
+  const pool = await getTenantDatabaseConnection(event)
   try {
     const result = await pool.query(
       "SELECT username, email, password, categoria, passworderrate, valido FROM utente WHERE email = $1",
@@ -65,8 +65,8 @@ export default defineEventHandler(async (event) => {
     const sessionId = randomUUID(); // simula HttpSession.getId()
 
     // Inserisci nella tabella sessione
-    await poolMR.query(
-      `INSERT INTO remotegate_it.sessione (
+    await pool.query(
+      `INSERT INTO sessione (
     cookieid, username, urlimpianto, scadenza, loginstringbase64, jsessionid
   ) VALUES ($1, $2, $3, NOW() + INTERVAL '1 hour', '', '')`,
       [sessionId, utente.username, ''] // o un urlimpianto valido se lo hai
@@ -79,7 +79,7 @@ export default defineEventHandler(async (event) => {
       path: "/",
       sameSite: "lax",
       secure: config.NODE_ENV === "production",
-      maxAge: 3* 60 * 60,
+      maxAge: 3 * 60 * 60,
     });
 
     const token = signUser({
@@ -94,7 +94,7 @@ export default defineEventHandler(async (event) => {
       path: "/",
       sameSite: "lax",
       secure: config.NODE_ENV === "production",
-      maxAge: 3* 60 * 60,
+      maxAge: 3 * 60 * 60,
     });
 
     return {

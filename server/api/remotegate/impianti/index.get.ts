@@ -1,5 +1,5 @@
 import { defineEventHandler, getQuery, createError } from "h3";
-import { getTenantDatabaseConnection } from "@/server/utils/dbMR";
+import { getTenantDatabaseConnection } from "~/server/utils/db";
 import { requireUser } from "@/server/utils/auth";
 
 export default defineEventHandler(async (event) => {

@@ -1,5 +1,5 @@
 import { defineEventHandler } from "h3";
-import pool from "@/server/utils/dbMR";
+import {getTenantDatabaseConnection} from "~/server/utils/db";
 import { requireSuperAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   const categoria = user.categoria
 
   try {
-    const client = await pool.connect();
+    const client = await getTenantDatabaseConnection(event)
     const result = await client.query(
       `SELECT username, nome, cognome, email, ultimoaccesso, passworderrate FROM utenteamministrativo ORDER BY username;`
     );

@@ -1,5 +1,5 @@
 import { defineEventHandler, getCookie } from "h3";
-import pool from "@/server/utils/db";
+import {getTenantDatabaseConnection} from "@/server/utils/db";
 import { requireUser } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   const result: Record<string, string[]> = {};
 
-  const client = await pool.connect();
+  const client = await getTenantDatabaseConnection(event)
 
   try {
     for (const field of fields) {

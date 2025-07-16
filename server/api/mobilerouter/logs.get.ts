@@ -1,6 +1,6 @@
 // api/mobilerouter/dispositivi/[maclaninterna].get.ts
 import { defineEventHandler, getRouterParam } from 'h3'
-import dbMR from '@/server/utils/dbMR'
+import db from '~/server/utils/db'
 import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
             })
         }
 
-        const client = await dbMR.connect()
+        const client = await db.connect()
 
         const [dataResult, sitiResult, countResult] = await Promise.all([
             client.query(

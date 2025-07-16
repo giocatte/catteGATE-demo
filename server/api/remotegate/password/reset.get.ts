@@ -1,4 +1,4 @@
-import pool from '@/server/utils/db';
+import { getTenantDatabaseConnection } from '@/server/utils/db';
 import { defineEventHandler, getQuery, createError } from 'h3';
 
 export default defineEventHandler(async (event) => {
@@ -7,11 +7,11 @@ export default defineEventHandler(async (event) => {
     if (!token || typeof token !== 'string') {
         throw createError({ statusCode: 400, statusMessage: 'Token mancante o non valido' });
     }
-
+    const pool = await getTenantDatabaseConnection(event)
     const result = await pool.query(
         `
     SELECT username, expires_at
-    FROM remotegate_it.reset_token
+    FROM reset_token
     WHERE token = $1
     `,
         [token]

@@ -1,5 +1,5 @@
 import { requireSuperAdmin } from "~/server/utils/auth"
-import pool from "~/server/utils/dbMR"
+import {getTenantDatabaseConnection} from "~/server/utils/db"
 
 export default defineEventHandler(async (event) => {
   await requireSuperAdmin(event)
@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    const client = await pool.connect()
+    const client = await getTenantDatabaseConnection(event)
 
     const result = await client.query(
       `SELECT serial, cn FROM certificatifirmati WHERE serial = $1`,

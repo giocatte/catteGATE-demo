@@ -1,6 +1,6 @@
 // server/api/mobilerouter/certificati/sign-csr.post.ts
 import { requireSuperAdmin } from '~/server/utils/auth'
-import pool from '~/server/utils/dbMR'
+import {getTenantDatabaseConnection} from '~/server/utils/db'
 
 export default defineEventHandler(async (event) => {
     const { approve, cn } = await readBody(event)
@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
             })
 
             if (res.status === "ok") {
-                const client = await pool.connect()
+                const client = await getTenantDatabaseConnection(event)
 
                 try {
                     const checkRes = await client.query(
@@ -72,7 +72,7 @@ export default defineEventHandler(async (event) => {
 
     } else if (approve === false) {
         try {
-            const client = await pool.connect()
+            const client = await getTenantDatabaseConnection(event)
             const res = await client.query(
                 `DELETE FROM public.certificate_request
                  WHERE cn = $1`,

@@ -2,7 +2,7 @@
 import { defineEventHandler, getQuery, getCookie, setCookie, createError, sendRedirect } from 'h3'
 import { v4 as uuidv4 } from 'uuid'
 import { Base64 } from 'js-base64'
-import { getTenantDatabaseConnection } from '~/server/utils/dbMR'
+import { getTenantDatabaseConnection } from '~/server/utils/db'
 import { Common } from '~/server/utils/common'
 import { logger } from '~/server/utils/logger'
 import { requireUser } from '~/server/utils/auth'

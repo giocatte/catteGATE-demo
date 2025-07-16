@@ -1,5 +1,5 @@
 import { defineEventHandler, readBody } from "h3";
-import poolMR from "@/server/utils/dbMR";
+import { getTenantDatabaseConnection } from "~/server/utils/db";
 
 const config = useRuntimeConfig();
 
@@ -17,9 +17,10 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  const pool = await getTenantDatabaseConnection(event)
   try {
-    const result = await poolMR.query(
-      "DELETE FROM remotegate_it.sessione WHERE username = $1",
+    const result = await pool.query(
+      "DELETE FROM sessione WHERE username = $1",
       [username]
     );
 

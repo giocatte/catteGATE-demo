@@ -2,13 +2,13 @@
 import { defineEventHandler } from 'h3';
 import { requireAdmin } from '@/server/utils/auth';
 import { logger } from '@/server/utils/logger'
-import pool from '@/server/utils/dbMR';
+import { getTenantDatabaseConnection } from '~/server/utils/db';
 
 export default defineEventHandler(async (event) => {
   logger.info("Arrivato in 'server/api/mobilerouter/nuovo.post.ts':", true)
 
   await requireAdmin(event)
-  const client = await pool.connect();
+  const client = await getTenantDatabaseConnection(event)
 
   try {
     const result = await client.query(`
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
       FROM public.mobilerouterpronti
       WHERE maclaninterna IS NOT NULL
       AND sito IS NOT NULL AND sito <> ''
-      AND maclaninterna NOT IN (SELECT i.idmobilerouter FROM remotegate_it.impianto i)
+      AND maclaninterna NOT IN (SELECT i.idmobilerouter FROM impianto i)
       ORDER BY sito DESC
     `);
 
@@ -29,12 +29,6 @@ export default defineEventHandler(async (event) => {
       });
     }
 
-    // const row = result.rows[0];
-
-    // if (row.sito && row.sito !== 'remotegate_it' && row.sito !== '') {
-    //   // FUTURO: gestione specifica per altri siti (es. "ferrari")
-    //   console.warn(`Mobilerouter con sito "${row.sito}" escluso dalla selezione.`);
-    // }
     return { routers: result.rows };
   } catch (err: any) {
     console.error('Errore selezione mobilerouter pronti:', err.message);

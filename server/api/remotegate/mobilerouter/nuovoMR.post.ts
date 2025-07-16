@@ -1,9 +1,9 @@
 // server/api/mobilerouter/nuovoMR.post.ts
 import { defineEventHandler } from 'h3'
-import poolMR from '@/server/utils/dbMR'
+import {getTenantDatabaseConnection} from '~/server/utils/db'
 
-export default defineEventHandler(async () => {
-  const clientMR = await poolMR.connect()
+export default defineEventHandler(async (event) => {
+  const clientMR = await getTenantDatabaseConnection(event)
 
   try {
     const result = await clientMR.query(`

@@ -1,5 +1,5 @@
 import { defineEventHandler, readBody } from "h3";
-import pool from "@/server/utils/db";
+import {getTenantDatabaseConnection} from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
   const user = requireSuperAdmin(event)
@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
   // const usernameresponsabile = categoria !== "SuperAmministratore" ? "admin" : null;
 
   try {
-    const client = await pool.connect();
+    const client = await getTenantDatabaseConnection(event)
 
     await client.query(
       `INSERT INTO utente (

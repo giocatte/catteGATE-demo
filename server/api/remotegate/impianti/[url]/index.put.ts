@@ -1,12 +1,12 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from "h3";
-import pool from "@/server/utils/db";
+import { getTenantDatabaseConnection } from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
   const url = getRouterParam(event, "url");
   const body = await readBody(event);
 
   try {
-    const client = await pool.connect();
+    const client = await getTenantDatabaseConnection(event)
 
     const query = `
       UPDATE impianto SET 

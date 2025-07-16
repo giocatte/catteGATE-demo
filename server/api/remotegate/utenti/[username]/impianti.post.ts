@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
-import pool from '@/server/utils/db'
+import {getTenantDatabaseConnection} from '~/server/utils/db'
 import { requireAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Username utente mancante' })
   }
 
-  const client = await pool.connect()
+  const client = await getTenantDatabaseConnection(event)
   try {
     await client.query('BEGIN')
 

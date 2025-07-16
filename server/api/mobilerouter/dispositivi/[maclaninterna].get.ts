@@ -1,6 +1,6 @@
 // api/mobilerouter/dispositivi/[maclaninterna].get.ts
 import { defineEventHandler, getRouterParam } from 'h3'
-import dbMR from '@/server/utils/dbMR'
+import db from '~/server/utils/db'
 import { requireUser } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    const client = await dbMR.connect()
+    const client = await db.connect()
 
     const result = await client.query(
       `SELECT * FROM public.mobilerouter WHERE maclaninterna = $1 LIMIT 1`,

@@ -1,14 +1,14 @@
 import { defineEventHandler } from "h3";
-import pool from "@/server/utils/db";
+import { getTenantDatabaseConnection } from "@/server/utils/db";
 import { requireSuperAdmin } from "@/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
   const user = await requireSuperAdmin(event)
 
   try {
-    const client = await pool.connect();
+    const client = await getTenantDatabaseConnection(event)
     const result = await client.query(
-      `SELECT username, usernameresponsabile, cognome, nome, email, categoria, ultimoaccesso, passworderrate, valido, societa FROM remotegate_it.utente ORDER BY username`
+      `SELECT username, usernameresponsabile, cognome, nome, email, categoria, ultimoaccesso, passworderrate, valido, societa FROM utente ORDER BY username`
     );
     client.release();
 

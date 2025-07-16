@@ -1,12 +1,12 @@
 import { defineEventHandler, getRouterParam, setResponseHeaders, send } from 'h3'
-import pool from '@/server/utils/dbMR'
+import { getTenantDatabaseConnection } from '~/server/utils/db'
 import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
     await requireSuperAdmin(event)
 
     try {
-        const client = await pool.connect()
+        const client = await getTenantDatabaseConnection(event)
 
         const res = await client.query(
             `SELECT cn, datarichiesta

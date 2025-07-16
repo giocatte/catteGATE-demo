@@ -1,6 +1,6 @@
 // server/api/utenti/[username].get.ts
 import { defineEventHandler, getRouterParam } from "h3";
-import pool from "@/server/utils/db";
+import {getTenantDatabaseConnection} from "@/server/utils/db";
 
 export default defineEventHandler(async (event) => {
   const username = getRouterParam(event, "username");
@@ -8,6 +8,8 @@ export default defineEventHandler(async (event) => {
   if (!username) {
     throw createError({ statusCode: 400, statusMessage: "Username mancante" });
   }
+
+  const pool = await getTenantDatabaseConnection(event)
 
   try {
     const { rows } = await pool.query(

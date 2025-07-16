@@ -1,6 +1,6 @@
 // api/mobilerouter/certificati/index.get.ts
 import { defineEventHandler, getQuery } from 'h3'
-import dbMR from '@/server/utils/dbMR'
+import db from '~/server/utils/db'
 import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
 
     try {
-        const client = await dbMR.connect()
+        const client = await db.connect()
 
         const [certificati, certAdmin, countCerts, countCertsAdmin] = await Promise.all([
             client.query(

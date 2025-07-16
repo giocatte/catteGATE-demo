@@ -1,10 +1,10 @@
 import { defineEventHandler, getRouterParam } from "h3";
-import pool from "@/server/utils/db";
+import {getTenantDatabaseConnection} from "~/server/utils/db";
 
 export default defineEventHandler(async (event) => {
   const url = getRouterParam(event, "url");
 
-  const client = await pool.connect();
+  const client = await getTenantDatabaseConnection(event)
 
   try {
     const result = await client.query(
