@@ -4,10 +4,7 @@
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-01",
   devtools: {
-    enabled: true,
-    timeline: {
-      enabled: true,
-    },
+    enabled: true
   },
   vite: {
     server: {
@@ -20,7 +17,7 @@ export default defineNuxtConfig({
   app: {
     baseURL: "/",
     head: {
-      title: "Remotegate", // default fallback title
+      title: "RemoteGATE", // default fallback title
       htmlAttrs: {
         lang: "it",
       },

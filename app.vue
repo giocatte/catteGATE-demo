@@ -1,17 +1,14 @@
 <template>
-  <div v-if="isReady">
-    <NuxtLoadingIndicator :height="5" style="background: var(--ui-primary);" />
+  <NuxtLoadingIndicator :height="5" style="background: var(--ui-primary);" />
+  <UApp>
     <NuxtLayout>
-      <UApp>
-        <NuxtPage />
-      </UApp>
+      <NuxtPage />
     </NuxtLayout>
-  </div>
+  </UApp>
 </template>
 
 
 <script setup lang="ts">
-import { NuxtPage, NuxtLayout, UApp } from '#components'
 const tenantTheme = useState<string>('tenantTheme', () => '')
 const isReady = ref(false)
 

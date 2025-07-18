@@ -1,5 +1,5 @@
 <template>
-    <UContainer
+    <UContainer v-if="route.path"
         class="w-full overflow-x-hidden xl:fixed px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
         :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
         <Particles v-if="route.path === '/login'" />
@@ -27,7 +27,8 @@
                         </template>
                         <template #body>
                             <UNavigationMenu v-if="user.username" :items="navigationItems" orientation="vertical"
-                                highlight highlight-color="primary" color="primary" :ui="{link:'not-data-active:text-default/65'}" />
+                                highlight highlight-color="primary" color="primary"
+                                :ui="{ link: 'not-data-active:text-default/65' }" />
                         </template>
                         <template #footer>
                             <p class="w-full text-sm">remoteGATE v2.0.0</p>
@@ -36,8 +37,10 @@
                             </div>
                         </template>
                     </USlideover>
-                    <img :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`" alt="Logo Remotegate"
-                        class="max-h-full lg:mr-8 py-1">
+                    <ClientOnly>
+                        <img :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`" alt="Logo Remotegate"
+                            class="max-h-full lg:mr-8 py-1">
+                    </ClientOnly>
                     <div v-if="!$device.isMobile && utenteInSession.length"
                         class="absolute top-0 right-0 lg:right-18 h-full flex flex-row items-center justify-center gap-x-2">
                         <p>{{ utenteInSession }}</p>

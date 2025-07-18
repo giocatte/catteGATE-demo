@@ -29,13 +29,13 @@ const options: RecursivePartial<ParticlesOptions> = {
     },
     move: {
       enable: true,
-      speed: 2,
+      speed: 3.5,
       direction: "none" as const,
       outModes: "out"
     },
-    number: { value: 100 },
+    number: { value: 150 },
     opacity: { value: 0.5 },
-    size: { value: { min: 1, max: 3 } },
+    size: { value: { min: 1, max: 5 } },
     shape: { type: "circle" }
   },
   interactivity: {
@@ -55,7 +55,7 @@ const options: RecursivePartial<ParticlesOptions> = {
     },
     modes: {
       grab: {
-        distance: 140,
+        distance: 175,
         links: {
           opacity: 1
         }

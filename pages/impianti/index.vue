@@ -17,14 +17,11 @@
           <UButton v-if="filtroNomeUrl.length" icon="lucide:x" @click="filtroNomeUrl = ''" class="rounded-full p-0.5" />
         </template>
       </UInput>
-      <USelect placeholder="Stato connessione" :items="onlineStatusOptions" v-model="filtroOnline" color="neutral"
-        class="w-full xl:flex-1/3" :ui="{ item: 'text-xs xl:text-sm' }">
-        <!-- <template #default="{ modelValue: item }">
-          <p class="w-full text-left text-sm">
-            Stato connessione: {{ item }}
-          </p>
-        </template> -->
-      </USelect>
+      <ClientOnly>
+        <USelect placeholder="Stato connessione" :items="onlineStatusOptions" v-model="filtroOnline" color="neutral"
+          class="w-full xl:flex-1/3" :ui="{ item: 'text-xs xl:text-sm' }">
+        </USelect>
+      </ClientOnly>
       <USelectMenu v-if="user.isUtente" v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
         placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
         class="w-full xl:flex-1/3" :ui="{ input: 'pl-7' }" />
@@ -97,7 +94,7 @@
           </div>
           <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
             <a v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
-              :href="`/api/remotegate/grantUrl?url=https://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
+              :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
               <UBadge icon="lucide:arrow-up-right" variant="solid"
                 class="size-16 rounded-lg p-2 bg-background text-background-top"
                 :ui="{ leadingIcon: 'w-full h-full' }" />

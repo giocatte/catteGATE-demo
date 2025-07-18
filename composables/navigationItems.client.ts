@@ -1,20 +1,13 @@
-// composables/getNavigationItems.client.ts
+// composables/navigationItems.client.ts
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { useUserStore } from '~/stores/user'
 
 
 export function getNavigationItems(emit: (event: "close", ...args: any[]) => void) {
 
-    // function addOnSelect(items: NavigationMenuItem[]): NavigationMenuItem[] {
-    //     return items.map(item => {
-    //         const newItem = { ...item }
-    //         if (item.to) newItem.onSelect = handleSelect
-    //         if (item.children) newItem.children = addOnSelect(item.children)
-    //         return newItem
-    //     })
-    // }
-
     const user = useUserStore()
+    const route = useRoute()
+    const routeSplits = route.fullPath.split('/')
 
     const handleSelect = (lo: boolean = false) => {
         emit('close')
@@ -27,6 +20,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 label: "Impianti",
                 icon: 'lucide:network',
                 defaultOpen: true,
+                active: route.fullPath.includes('/impianti') && (routeSplits.length >= 3 ? routeSplits[3] !== 'impianti' : true),
                 children: [
                     {
                         label: 'Lista impianti',
@@ -48,6 +42,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 label: "Utenti",
                 icon: 'lucide:users',
                 defaultOpen: true,
+                active: route.fullPath.includes('/utenti') && (routeSplits.length >= 3 ? routeSplits[3] !== 'utenti' : true) && !route.fullPath.includes("/utenti/" + user.username),
                 children: [
                     {
                         label: 'Lista utenti',
@@ -69,6 +64,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 label: 'mobileROUTER Manager',
                 icon: 'ion:arrow-graph-up-right',
                 defaultOpen: true,
+                active: route.fullPath.includes('/mobilerouter'),
                 children: [
                     {
                         label: 'Gestione mobileROUTER',
@@ -87,7 +83,8 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                     {
                         label: 'Certificati',
                         icon: 'lucide:file-key-2',
-                        defaultOpen: true,
+                        defaultOpen: false,
+                        active: route.fullPath.includes('/certificati') || route.fullPath.includes('/newCertificato'),
                         children: [
                             {
                                 label: 'Certificati firmati',
@@ -112,6 +109,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 icon: 'lucide:user',
                 class: 'font-bold',
                 defaultOpen: true,
+                active: route.fullPath.includes("/utenti/" + user.username) || route.fullPath.includes('/cambioPassword') || route.fullPath.includes('/cambioPassword'),
                 children: [
                     {
                         label: "Profilo",
@@ -142,6 +140,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 label: "Impianti",
                 icon: 'lucide:network',
                 defaultOpen: true,
+                active: route.fullPath.includes('/impianti') && (routeSplits.length >= 3 ? routeSplits[3] !== 'impianti' : true),
                 children: [
                     {
                         label: 'Lista impianti',
@@ -157,6 +156,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 icon: 'lucide:user',
                 class: 'font-bold',
                 defaultOpen: true,
+                active: route.fullPath.includes('/utenti') && (routeSplits.length >= 3 ? routeSplits[3] !== 'utenti' : true) && !route.fullPath.includes("/utenti/" + user.username),
                 children: [
                     {
                         label: "Profilo",
@@ -186,6 +186,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 label: "Impianti",
                 icon: 'lucide:network',
                 defaultOpen: true,
+                active: route.fullPath.includes('/impianti'),
                 children: [
                     {
                         label: 'Lista impianti',
@@ -201,6 +202,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 icon: 'lucide:user',
                 class: 'font-bold',
                 defaultOpen: true,
+                active: route.fullPath.includes("/utenti/" + user.username) || route.fullPath.includes('/cambioPassword') || route.fullPath.includes('/cambioPassword'),
                 children: [
                     {
                         label: "Profilo",

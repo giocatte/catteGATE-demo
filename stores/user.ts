@@ -15,7 +15,7 @@ export const useUserStore = defineStore("user", {
       this.categoria = categoria
     },
     async clearUser() {
-      const { data, error } = await useFetch('/api/auth/logout', { method: 'POST', params: { username: this.username } })
+      await $fetch('/api/auth/logout', { method: 'POST', params: { username: this.username } })
       this.username = ''
       this.email = ''
       this.categoria = ''
