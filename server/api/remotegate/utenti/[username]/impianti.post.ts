@@ -6,7 +6,6 @@ export default defineEventHandler(async (event) => {
   const user = await requireAdmin(event)
 
   const username = getRouterParam(event, 'username')
-  console.log('Username param:', username)
 
   const body = await readBody(event)
   const add: string[] = Array.isArray(body.add) ? body.add : []

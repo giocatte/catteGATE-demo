@@ -14,8 +14,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'MAC mancante' })
   }
 
+  const client = await db.connect()
   try {
-    const client = await db.connect()
 
     const result = await client.query(
       `SELECT * FROM public.mobilerouter WHERE maclaninterna = $1 LIMIT 1`,
@@ -30,6 +30,7 @@ export default defineEventHandler(async (event) => {
     // console.log("result getDispositivo:", result.rows[0])
     return result.rows[0]
   } catch (err) {
+    client.release()
     console.error('Errore fetch mobilerouter:', err)
     throw createError({ statusCode: 500, message: 'Errore durante il caricamento del dispositivo' })
   }

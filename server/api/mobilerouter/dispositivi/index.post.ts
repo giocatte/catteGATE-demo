@@ -22,8 +22,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Dati obbligatori mancanti' })
   }
 
+  const client = await db.connect()
   try {
-    const client = await db.connect()
 
     await client.query('BEGIN')
 
@@ -44,6 +44,7 @@ export default defineEventHandler(async (event) => {
 
     return { success: true }
   } catch (err) {
+    client.release()
     console.error('Errore inserimento dispositivo:', err)
     throw createError({ statusCode: 500, message: 'Errore durante la creazione del dispositivo' })
   }

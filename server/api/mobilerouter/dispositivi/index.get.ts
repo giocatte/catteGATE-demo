@@ -51,8 +51,8 @@ export default defineEventHandler(async (event) => {
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
 
+  const client = await db.connect()
   try {
-    const client = await db.connect()
 
     const [dataResult, countResult] = await Promise.all([
       client.query(
@@ -106,6 +106,7 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (err) {
+    client.release()
     console.error('Errore query mobilerouter:', err)
     throw createError({
       statusCode: 500,

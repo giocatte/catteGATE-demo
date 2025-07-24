@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
       statusMessage: "Email e password richiesti",
     });
   }
-  
+
   const pool = await getTenantDatabaseConnection(event)
   try {
     const result = await pool.query(

@@ -15,8 +15,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'MAC mancante' })
   }
 
+  const client = await db.connect()
   try {
-    const client = await db.connect()
 
     // Esempio di aggiornamento base
     await client.query(`
@@ -40,6 +40,7 @@ export default defineEventHandler(async (event) => {
 
     return { success: true }
   } catch (err) {
+    client.release()
     console.error('Errore update mobilerouter:', err)
     throw createError({ statusCode: 500, message: 'Errore durante il salvataggio del dispositivo' })
   }

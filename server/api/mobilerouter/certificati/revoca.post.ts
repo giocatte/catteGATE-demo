@@ -24,8 +24,8 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 400, message: 'Nome tabella non valido.' })
     }
 
+    const client = await db.connect()
     try {
-        const client = await db.connect()
         const res = await client.query(
             `UPDATE ${tableName} SET datarevoca = NOW() WHERE serial = $1 AND cn = $2`,
             [serial, cn]
@@ -36,6 +36,7 @@ export default defineEventHandler(async (event) => {
             message: `${res.rowCount} certificati revocati.`
         }
     } catch (err) {
+        client.release()
         console.error('Errore durante revoca certificato:', err)
         throw createError({
             statusCode: 500,

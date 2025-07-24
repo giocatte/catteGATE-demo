@@ -6,6 +6,8 @@ const config = useRuntimeConfig()
 
 const pool = new pg.Pool({
   connectionString: config.DATABASE_URL,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 5000
 })
 
 logger.info("Pool PostgreSQL creato con connectionString:", config.DATABASE_URL)
@@ -23,25 +25,30 @@ type TenantName = keyof typeof TENANT_SCHEMAS
 export async function getTenantDatabaseConnection(event: any) {
   logger.debug("getTenantDatabaseConnection chiamata con host:", event.node.req.headers.host)
 
-  const client = await pool.connect()
-  logger.debug("Connessione al database acquisita dal pool.")
-
   try {
-    const tenant = getCurrentTenant(event)
-    logger.info("Tenant rilevato:", tenant)
+    const client = await pool.connect()
+    logger.debug("Connessione al database acquisita dal pool.")
 
-    const schema = getSchemaForTenant(tenant)
-    logger.info(`Schema da usare per tenant '${tenant}': ${schema}`)
+    try {
+      const tenant = getCurrentTenant(event)
+      logger.info("Tenant rilevato:", tenant)
 
-    logger.debug(`Eseguo: SET search_path TO ${schema}, public`)
-    await client.query(`SET search_path TO ${schema}, public`)
-    logger.debug(`Schema impostato correttamente a: ${schema}`)
+      const schema = getSchemaForTenant(tenant)
+      logger.info(`Schema da usare per tenant '${tenant}': ${schema}`)
 
-    return client
-  } catch (error) {
-    logger.error("Errore durante la configurazione della connessione tenant:", error)
-    client.release()
-    throw error
+      logger.debug(`Eseguo: SET search_path TO ${schema}, public`)
+      await client.query(`SET search_path TO ${schema}, public`)
+      logger.debug(`Schema impostato correttamente a: ${schema}`)
+
+      return client
+    } catch (error) {
+      logger.error("Errore durante la configurazione della connessione tenant:", error)
+      client.release()
+      throw error
+    }
+  } catch (connectError) {
+    logger.error("Errore durante la connessione db:", connectError)
+    throw connectError
   }
 }
 

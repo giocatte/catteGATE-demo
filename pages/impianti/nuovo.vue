@@ -35,7 +35,8 @@
                     <UInput required v-model="nuovo.nome" placeholder="Nome impianto" class="w-full" />
                 </UFormField>
                 <UFormField required label="URL impianto">
-                    <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end" :ui="{base:'ps-2.5'}">
+                    <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end"
+                        :ui="{ base: 'ps-2.5' }">
                         <template #leading>
                             <p v-if="nuovo.url"><span class="text-transparent">{{ nuovo.url }}</span>.remotegate.it</p>
                         </template>
@@ -165,33 +166,20 @@ interface router {
 const availableRouters = ref(<router[]>[])
 
 onMounted(() => {
-    console.log("onMounted nuovo impianto")
     getMobileRouter()
     getAutocompleteFields()
 })
 
 const getMobileRouter = (async () => {
     try {
-        const { data, error } = await useFetch<{ routers: router[] }>('/api/remotegate/mobilerouter/nuovo')
-        console.log("data:", data.value)
-        console.log("error:", error.value)
-        if (!error.value && data.value?.routers) {
-            availableRouters.value = data.value.routers
-        } else {
-            console.warn('Errore recupero MAC:', error.value)
-            toast.add({
-                title: 'Attenzione',
-                description: `Recupero MAC fallito, ricaricare la pagina: ${error.value?.message || error.value}`,
-                color: 'warning',
-                icon: 'ion:warning-outline'
-            })
-        }
+        const data = await $fetch<{ routers: router[] }>('/api/remotegate/mobilerouter/nuovo')
+        availableRouters.value = data.routers
     } catch (err) {
-        console.error('Errore chiamata API mobilerouter:', err)
+        console.error('Errore recupero MAC:', err)
         toast.add({
-            title: 'Errore',
-            description: `Chiamata API fallita: ${err}`,
-            color: 'error',
+            title: 'Attenzione',
+            description: `Recupero MAC fallito, ricaricare la pagina: ${err}`,
+            color: 'warning',
             icon: 'ion:warning-outline'
         })
     }

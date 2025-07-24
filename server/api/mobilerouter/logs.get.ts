@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
         idx++
     }
 
+    const client = await db.connect()
     try {
         // Sanitize the table name (optional, but safer if it can be user-controlled)
         if (!/^[a-z0-9_.]+$/i.test(from)) {
@@ -33,8 +34,6 @@ export default defineEventHandler(async (event) => {
                 message: 'Nome tabella non valido',
             })
         }
-
-        const client = await db.connect()
 
         const [dataResult, sitiResult, countResult] = await Promise.all([
             client.query(
@@ -62,6 +61,7 @@ export default defineEventHandler(async (event) => {
             }
         }
     } catch (err) {
+        client.release()
         if (err instanceof Error) {
             console.error('Errore query logaccessi:', err.message)
         } else {
