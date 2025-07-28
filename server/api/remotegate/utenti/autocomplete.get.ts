@@ -1,11 +1,10 @@
 import { defineEventHandler } from "h3";
-import {getTenantDatabaseConnection} from "@/server/utils/db";
+import { getTenantDatabaseConnection } from "@/server/utils/db";
 import { requireAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
 
   const user = await requireAdmin(event)
-  const username = user.username
   const categoria = user.categoria;
 
   const fields =

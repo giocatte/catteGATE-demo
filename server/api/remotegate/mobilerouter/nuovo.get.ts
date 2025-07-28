@@ -29,7 +29,6 @@ export default defineEventHandler(async (event) => {
 
     return { routers: result.rows };
   } catch (err: any) {
-    client.release();
     console.error('Errore selezione mobilerouter pronti:', err.message);
     throw createError({
       statusCode: 500,

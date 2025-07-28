@@ -1,6 +1,6 @@
 // server/api/mobilerouter/certificati/sign-csr.post.ts
 import { requireSuperAdmin } from '~/server/utils/auth'
-import {getTenantDatabaseConnection} from '~/server/utils/db'
+import { getTenantDatabaseConnection } from '~/server/utils/db'
 
 export default defineEventHandler(async (event) => {
     const { approve, cn } = await readBody(event)
@@ -71,20 +71,20 @@ export default defineEventHandler(async (event) => {
         }
 
     } else if (approve === false) {
+        const client = await getTenantDatabaseConnection(event)
         try {
-            const client = await getTenantDatabaseConnection(event)
             const res = await client.query(
                 `DELETE FROM public.certificate_request
                  WHERE cn = $1`,
                 [cn]
             )
-            client.release()
-
             return { success: false, data: res }
 
         } catch (error: any) {
             console.error('Errore rifiuto certificato pendente:', error.message || error)
             throw createError({ statusCode: 500, message: 'Errore durante rifiuto certificato pendente' })
+        } finally {
+            client.release()
         }
     }
 })

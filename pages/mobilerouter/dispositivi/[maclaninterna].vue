@@ -98,10 +98,6 @@
 </template>
 
 <script setup lang="ts">
-// definePageMeta({
-//     middleware: 'mobilerouter-auth'
-// })
-
 import { useRoute, useRouter } from 'vue-router'
 import { DateFormatter, getLocalTimeZone, now } from '@internationalized/date'
 import bcrypt from 'bcryptjs'
@@ -116,55 +112,83 @@ const modelli = ref(<string[]>[])
 const stati = ref(<string[]>[])
 const siti = ref(<string[]>[])
 
-const { data: dispositivo, pending, error } = await useAsyncData(() =>
-    $fetch<{
-        maclaninterna: string
-        maclanesterna: string
-        imeimodem: string
-        numerosim: string
-        dataspedizione: string
-        ddtspedizione: string
-        stato: string
-        seriale: string
-        macwirelesslan: string
-        indirizzolan: string
-        range_dhcp: string
-        url_dyndns: string
-        client_vpn: boolean
-        server_vpn: boolean
-        root_password: string
-        note: string
-        sito: string
-        modello: string
-    }>(`/api/mobilerouter/dispositivi/${mac}`)
-)
+const pending = ref(true)
+const dispositivo = ref<any>(null)
 
 const form = reactive({
-    maclaninterna: dispositivo.value?.maclaninterna || '',
-    maclanesterna: dispositivo.value?.maclanesterna || '',
-    imeimodem: dispositivo.value?.imeimodem || '',
-    numerosim: dispositivo.value?.numerosim || '',
-    dataspedizione: dispositivo.value?.dataspedizione || '',
-    ddtspedizione: dispositivo.value?.ddtspedizione || '',
-    stato: dispositivo.value?.stato || '',
-    seriale: dispositivo.value?.seriale || '',
-    macwirelesslan: dispositivo.value?.macwirelesslan || '',
-    indirizzolan: dispositivo.value?.indirizzolan || '',
-    range_dhcp: dispositivo.value?.range_dhcp || '',
-    url_dyndns: dispositivo.value?.url_dyndns || '',
-    client_vpn: dispositivo.value?.client_vpn || false,
-    server_vpn: dispositivo.value?.server_vpn || false,
+    maclaninterna: '',
+    maclanesterna: '',
+    imeimodem: '',
+    numerosim: '',
+    dataspedizione: '',
+    ddtspedizione: '',
+    stato: '',
+    seriale: '',
+    macwirelesslan: '',
+    indirizzolan: '',
+    range_dhcp: '',
+    url_dyndns: '',
+    client_vpn: false,
+    server_vpn: false,
     root_password: '',
-    note: dispositivo.value?.note || '',
-    sito: dispositivo.value?.sito || '',
-    modello: dispositivo.value?.modello || ''
+    note: '',
+    sito: '',
+    modello: ''
 })
 
-const data = await $fetch<{ stato: string[], sito: string[], modello: string[] }>('/api/mobilerouter/dispositivi/autocomplete')
-// console.log("data:", data)
-modelli.value = data.modello || []
-stati.value = data.stato || []
-siti.value = data.sito || []
+
+onMounted(async () => {
+    pending.value = true
+    try {
+        await fetchDispositivo()
+        await fetchAutocomplete()
+    } catch (e) {
+        console.error('Errore nel caricamento:', e)
+    } finally {
+        pending.value = false
+    }
+})
+
+
+async function fetchDispositivo() {
+    const data = await $fetch(`/api/mobilerouter/dispositivi/${mac}`)
+    dispositivo.value = data
+
+    Object.assign(form, {
+        maclaninterna: data.maclaninterna,
+        maclanesterna: data.maclanesterna,
+        imeimodem: data.imeimodem,
+        numerosim: data.numerosim,
+        dataspedizione: data.dataspedizione,
+        ddtspedizione: data.ddtspedizione,
+        stato: data.stato,
+        seriale: data.seriale,
+        macwirelesslan: data.macwirelesslan,
+        indirizzolan: data.indirizzolan,
+        range_dhcp: data.range_dhcp,
+        url_dyndns: data.url_dyndns,
+        client_vpn: data.client_vpn,
+        server_vpn: data.server_vpn,
+        root_password: '',
+        note: data.note,
+        sito: data.sito,
+        modello: data.modello
+    })
+
+    modelValue.value = data.dataspedizione
+}
+
+async function fetchAutocomplete() {
+    try {
+        const data = await $fetch<{ stato: string[], sito: string[], modello: string[] }>('/api/mobilerouter/dispositivi/autocomplete')
+        // console.log("data:", data)
+        modelli.value = data.modello || []
+        stati.value = data.stato || []
+        siti.value = data.sito || []
+    } catch (e) {
+        console.error('Errore fetch autocomplete', e)
+    }
+}
 
 const df = new DateFormatter('it-IT', {
     dateStyle: 'medium'

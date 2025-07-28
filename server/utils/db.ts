@@ -7,8 +7,14 @@ const config = useRuntimeConfig()
 const pool = new pg.Pool({
   connectionString: config.DATABASE_URL,
   idleTimeoutMillis: 10000,
-  connectionTimeoutMillis: 5000
+  connectionTimeoutMillis: 5000,
+  max: 10
 })
+
+pool.on('error', (err) => {
+  logger.error('🔥 Errore nel pool:', err);
+});
+
 
 logger.info("Pool PostgreSQL creato con connectionString:", config.DATABASE_URL)
 

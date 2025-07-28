@@ -1,5 +1,5 @@
 import { requireSuperAdmin } from "~/server/utils/auth"
-import {getTenantDatabaseConnection} from "~/server/utils/db"
+import { getTenantDatabaseConnection } from "~/server/utils/db"
 
 export default defineEventHandler(async (event) => {
   await requireSuperAdmin(event)
@@ -9,15 +9,13 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Serial mancante' })
   }
 
+  const client = await getTenantDatabaseConnection(event)
   try {
-    const client = await getTenantDatabaseConnection(event)
 
     const result = await client.query(
       `SELECT serial, cn FROM certificatifirmati WHERE serial = $1`,
       [serialParam]
     )
-
-    client.release()
 
     if (result.rowCount === 0) {
       throw createError({ statusCode: 404, message: 'Certificato non trovato' })
@@ -46,5 +44,7 @@ export default defineEventHandler(async (event) => {
   } catch (err: any) {
     console.error('Errore scaricamento certificato:', err.message || err)
     throw createError({ statusCode: 500, message: 'Errore durante il download del certificato' })
+  } finally {
+    client.release()
   }
 })

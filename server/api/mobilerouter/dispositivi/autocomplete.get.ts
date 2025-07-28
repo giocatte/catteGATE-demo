@@ -4,9 +4,7 @@ import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
 
-    const user = await requireSuperAdmin(event)
-    const username = user.username
-    const categoria = user.categoria
+    await requireSuperAdmin(event)
 
     const fields = ['stato', 'sito', 'modello']
     const result: Record<string, string[]> = {}

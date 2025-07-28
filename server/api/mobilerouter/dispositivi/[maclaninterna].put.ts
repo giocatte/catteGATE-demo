@@ -36,12 +36,11 @@ export default defineEventHandler(async (event) => {
       mac
     ])
 
-    client.release()
-
     return { success: true }
   } catch (err) {
-    client.release()
     console.error('Errore update mobilerouter:', err)
     throw createError({ statusCode: 500, message: 'Errore durante il salvataggio del dispositivo' })
+  } finally {
+    client.release()
   }
 })

@@ -3,7 +3,7 @@ import {getTenantDatabaseConnection} from '~/server/utils/db'
 import { requireAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  const user = await requireAdmin(event)
+  await requireAdmin(event)
 
   const username = getRouterParam(event, 'username')
 
@@ -17,8 +17,6 @@ export default defineEventHandler(async (event) => {
 
   const client = await getTenantDatabaseConnection(event)
   try {
-    await client.query('BEGIN')
-
     // Rimuovi associazioni
     if (del.length > 0) {
       await client.query(
@@ -37,14 +35,12 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    await client.query('COMMIT')
     return {
       success: true,
       aggiunti: add.length,
       rimossi: del.length,
     }
   } catch (err) {
-    await client.query('ROLLBACK')
     console.error('Errore associazione impianti:', err)
     throw createError({ statusCode: 500, statusMessage: String(err) })
   } finally {

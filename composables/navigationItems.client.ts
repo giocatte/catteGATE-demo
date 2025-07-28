@@ -42,7 +42,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 label: "Utenti",
                 icon: 'lucide:users',
                 defaultOpen: true,
-                active: route.fullPath.includes('/utenti') && (routeSplits.length >= 3 ? routeSplits[3] !== 'utenti' : true) && !route.fullPath.includes("/utenti/" + user.username),
+                active: route.fullPath.includes('/utenti') && (routeSplits.length >= 3 ? routeSplits[3] !== 'utenti' : true) && !route.fullPath.includes("/profile"),
                 children: [
                     {
                         label: 'Lista utenti',
@@ -109,11 +109,11 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 icon: 'lucide:user',
                 class: 'font-bold',
                 defaultOpen: true,
-                active: route.fullPath.includes("/utenti/" + user.username) || route.fullPath.includes('/cambioPassword') || route.fullPath.includes('/cambioPassword'),
+                active: route.fullPath.includes("/profile") || route.fullPath.includes('/cambioPassword'),
                 children: [
                     {
                         label: "Profilo",
-                        to: "/utenti/" + user.username,
+                        to: "/profile",
                         icon: 'lucide:user-cog',
                         onSelect: handleSelect
                     },
@@ -156,11 +156,11 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 icon: 'lucide:user',
                 class: 'font-bold',
                 defaultOpen: true,
-                active: route.fullPath.includes('/utenti') && (routeSplits.length >= 3 ? routeSplits[3] !== 'utenti' : true) && !route.fullPath.includes("/utenti/" + user.username),
+                active: route.fullPath.includes("/profile") || route.fullPath.includes('/cambioPassword'),
                 children: [
                     {
                         label: "Profilo",
-                        to: "/utenti/" + user.username,
+                        to: "/profile",
                         icon: 'lucide:user-cog',
                         onSelect: handleSelect
                     },
@@ -202,11 +202,11 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
                 icon: 'lucide:user',
                 class: 'font-bold',
                 defaultOpen: true,
-                active: route.fullPath.includes("/utenti/" + user.username) || route.fullPath.includes('/cambioPassword') || route.fullPath.includes('/cambioPassword'),
+                active: route.fullPath.includes("/profile") || route.fullPath.includes('/cambioPassword'),
                 children: [
                     {
                         label: "Profilo",
-                        to: "/utenti/" + user.username,
+                        to: "/profile",
                         icon: 'lucide:user-cog',
                         onSelect: handleSelect
                     },

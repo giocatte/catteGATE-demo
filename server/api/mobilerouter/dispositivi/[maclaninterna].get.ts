@@ -22,16 +22,15 @@ export default defineEventHandler(async (event) => {
       [mac]
     )
 
-    client.release()
-
     if (result.rowCount === 0) {
       throw createError({ statusCode: 404, message: 'Dispositivo non trovato' })
     }
     // console.log("result getDispositivo:", result.rows[0])
     return result.rows[0]
   } catch (err) {
-    client.release()
     console.error('Errore fetch mobilerouter:', err)
     throw createError({ statusCode: 500, message: 'Errore durante il caricamento del dispositivo' })
+  } finally {
+    client.release()
   }
 })

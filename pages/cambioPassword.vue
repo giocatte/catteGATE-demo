@@ -55,7 +55,7 @@
             </form>
         </UContainer>
         <p v-if="error" class="text-error font-semibold text-2xl">{{ error }}</p>
-        <p v-if="success" class="text-success font-semibold text-2xl">Password aggiornata con successo! Verrai
+        <p v-if="success" class="text-success font-semibold text-2xl py-5">Password aggiornata con successo! Verrai
             reindirizzato al
             login...
         </p>
@@ -202,6 +202,7 @@ const cambioPassword = async () => {
                 })
                 setTimeout(() => {
                     user.clearUser()
+                    navigateTo('/login')
                 }, 3500);
             }
         } catch (error) {

@@ -18,9 +18,9 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const pool = await getTenantDatabaseConnection(event)
+  const client = await getTenantDatabaseConnection(event)
   try {
-    const result = await pool.query(
+    const result = await client.query(
       "SELECT username, email, password, categoria, passworderrate, valido FROM utente WHERE email = $1",
       [email]
     );
@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
     const match = await bcrypt.compare(password, utente.password);
 
     if (!match) {
-      await pool.query(
+      await client.query(
         "UPDATE utente SET passworderrate = passworderrate + 1 WHERE email = $1",
         [email]
       );
@@ -55,7 +55,7 @@ export default defineEventHandler(async (event) => {
     }
 
     // Login OK
-    await pool.query(
+    await client.query(
       "UPDATE utente SET passworderrate = 0, ultimoaccesso = NOW() WHERE email = $1",
       [email]
     );
@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
     const sessionId = randomUUID(); // simula HttpSession.getId()
 
     // Inserisci nella tabella sessione
-    await pool.query(
+    await client.query(
       `INSERT INTO sessione (
     cookieid, username, urlimpianto, scadenza, loginstringbase64, jsessionid
   ) VALUES ($1, $2, $3, NOW() + INTERVAL '1 hour', '', '')`,
@@ -109,5 +109,5 @@ export default defineEventHandler(async (event) => {
       statusCode: 500,
       statusMessage: `Errore server login: ${err}`,
     });
-  }
+  } finally { client.release() }
 });

@@ -114,7 +114,7 @@ onMounted(() => {
     if (colorMode.value !== colorMode.preference) {
         colorMode.preference = colorMode.value
     }
-    if (user.username) getUserInfo()
+    if (user?.username.length) getUserInfo()
     // tenantSwitchTheme()
 })
 
@@ -147,9 +147,10 @@ watch(
     }
 )
 
-watch(() => user.email, () => getUserInfo())
+watch(() => user.username, () => getUserInfo())
 
 const getUserInfo = (async () => {
+    if (!user.username) return
     const data = await $fetch<{ nome: string, cognome: string }>(`/api/remotegate/utenti/${user.username}`)
     if (data.nome || data.cognome) utenteInSession.value = `${data.nome} ${data.cognome}`
     else utenteInSession.value = user.email

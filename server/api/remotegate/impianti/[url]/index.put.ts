@@ -5,9 +5,8 @@ export default defineEventHandler(async (event) => {
   const url = getRouterParam(event, "url");
   const body = await readBody(event);
 
+  const client = await getTenantDatabaseConnection(event)
   try {
-    const client = await getTenantDatabaseConnection(event)
-
     const query = `
       UPDATE impianto SET 
         nome = $1,
@@ -37,7 +36,6 @@ export default defineEventHandler(async (event) => {
     ];
 
     await client.query(query, values);
-    client.release();
 
     return { success: true, message: "Impianto aggiornato con successo" };
   } catch (err: any) {
@@ -47,5 +45,7 @@ export default defineEventHandler(async (event) => {
       statusMessage: "Errore durante l'aggiornamento nel database.",
       message: err.message,
     });
+  } finally {
+    client.release()
   }
 });

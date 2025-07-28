@@ -1,20 +1,20 @@
 import { defineEventHandler, getQuery, getRouterParam, H3Event } from "h3";
-import {getTenantDatabaseConnection} from "@/server/utils/db";
+import { getTenantDatabaseConnection } from "@/server/utils/db";
 import { requireAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event: H3Event) => {
-  const user = await requireAdmin(event);
+  await requireAdmin(event);
   const username = getRouterParam(event, "username");
   const query = getQuery(event);
   const mostraAssociati = query.associati === "true";
 
-  const pool = await getTenantDatabaseConnection(event)
+  const client = await getTenantDatabaseConnection(event)
   try {
     let result;
 
     if (mostraAssociati) {
       // Solo impianti associati all'utente
-      result = await pool.query(
+      result = await client.query(
         `
         SELECT 
           i.url AS id,
@@ -29,19 +29,17 @@ export default defineEventHandler(async (event: H3Event) => {
       );
     } else {
       // Solo impianti associabili (non ancora associati all'utente)
-      result = await pool.query(
-        `
-        SELECT 
+      result = await client.query(
+        `SELECT 
           i.url AS id,
           '#' AS parent,
           i.nome AS text
         FROM impianto i
         WHERE NOT EXISTS (
-          SELECT 1 FROM tbr_utente_impianto ui 
-          WHERE ui.urlimpianto = i.url AND ui.username = $1
+            SELECT 1 FROM tbr_utente_impianto ui 
+            WHERE ui.urlimpianto = i.url AND ui.username = $1
         )
-        ORDER BY i.nome ASC
-      `,
+        ORDER BY i.nome ASC`,
         [username]
       );
     }
@@ -58,5 +56,7 @@ export default defineEventHandler(async (event: H3Event) => {
       statusCode: 500,
       statusMessage: "Errore durante il recupero degli impianti",
     });
+  } finally {
+    client.release();
   }
 });

@@ -3,6 +3,7 @@ import { parse } from "cookie";
 import { verifyUser } from "@/server/utils/jwt";
 import { useRuntimeConfig } from "#imports"; // solo se fuori da Nuxt context
 
+const config = useRuntimeConfig();
 // Recupera l'utente dalla sessione (cookie)
 export async function getUserFromPiniaSession(event: H3Event) {
   console.log("Richiesta da:", event.node.req.url);
@@ -14,7 +15,6 @@ export async function getUserFromPiniaSession(event: H3Event) {
   const parsed = parse(cookie);
   if (!parsed["user"]) return null;
 
-  const config = useRuntimeConfig();
   return verifyUser(parsed["user"], config.JWT_SECRET);
 }
 
@@ -24,9 +24,8 @@ export async function requireUser(event: H3Event) {
   if (!cookie) {
     throw createError({ statusCode: 401, message: "Non autorizzato" });
   }
-  const config = useRuntimeConfig();
   const user = verifyUser(cookie, config.JWT_SECRET);
-  
+
   if (!user?.username) {
     throw createError({ statusCode: 401, message: 'Non autorizzato' });
   }

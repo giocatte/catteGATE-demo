@@ -3,25 +3,25 @@ import { defineEventHandler } from 'h3'
 import {getTenantDatabaseConnection} from '~/server/utils/db'
 
 export default defineEventHandler(async (event) => {
-  const clientMR = await getTenantDatabaseConnection(event)
+  const client = await getTenantDatabaseConnection(event)
 
   try {
-    const result = await clientMR.query(`
+    const result = await client.query(`
       SELECT maclaninterna, sito, seriale, maclanesterna
       FROM public.mobilerouterpronti
       WHERE maclaninterna IS NOT NULL
       LIMIT 1
     `)
 
-    const stati = await clientMR.query(`
+    const stati = await client.query(`
       SELECT * FROM public.elencostatimobilerouter
     `)
 
-    const modelli = await clientMR.query(`
+    const modelli = await client.query(`
       SELECT * FROM public.modellimobilerouter
     `)
 
-    const siti = await clientMR.query(`
+    const siti = await client.query(`
       SELECT DISTINCT sito FROM public.mobilerouterpronti
       WHERE sito IS NOT NULL AND sito <> ''
       ORDER BY sito
@@ -50,6 +50,6 @@ export default defineEventHandler(async (event) => {
       message: err.message || 'Errore durante il recupero del mobilerouter.',
     })
   } finally {
-    clientMR.release()
+    client.release()
   }
 })

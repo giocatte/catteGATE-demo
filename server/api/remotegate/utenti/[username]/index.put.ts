@@ -1,15 +1,17 @@
 // server/api/utenti/[username].put.ts
 import { defineEventHandler, getRouterParam, readBody } from "h3";
 import { getTenantDatabaseConnection } from "@/server/utils/db";
+import { requireAdmin } from '@/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
+  await requireAdmin(event)
   const username = getRouterParam(event, "username");
   const body = await readBody(event);
 
   if (!username || !body) {
     throw createError({ statusCode: 400, statusMessage: "Dati mancanti" });
   }
-  const pool = await getTenantDatabaseConnection(event)
+  const client = await getTenantDatabaseConnection(event)
 
   try {
     const query = `
@@ -25,7 +27,7 @@ export default defineEventHandler(async (event) => {
       WHERE username = $9
     `;
 
-    await pool.query(query, [
+    await client.query(query, [
       body.nome,
       body.cognome,
       body.email,
@@ -44,5 +46,5 @@ export default defineEventHandler(async (event) => {
       statusCode: 500,
       statusMessage: `Errore durante l'aggiornamento nel database: ${err}`,
     });
-  }
+  } finally { client.release() }
 });

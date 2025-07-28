@@ -47,8 +47,6 @@ export default defineEventHandler(async (event) => {
             client.query(`SELECT COUNT(*) FROM ${from}`)
         ])
 
-        client.release()
-
         const total = parseInt(countResult.rows[0].count)
         return {
             data: dataResult.rows,
@@ -61,7 +59,6 @@ export default defineEventHandler(async (event) => {
             }
         }
     } catch (err) {
-        client.release()
         if (err instanceof Error) {
             console.error('Errore query logaccessi:', err.message)
         } else {
@@ -71,5 +68,7 @@ export default defineEventHandler(async (event) => {
             statusCode: 500,
             message: 'Errore durante la lettura dei logaccessi',
         })
+    } finally {
+        client.release()
     }
 })

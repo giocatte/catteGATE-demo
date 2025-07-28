@@ -30,17 +30,17 @@ export default defineEventHandler(async (event) => {
             `UPDATE ${tableName} SET datarevoca = NOW() WHERE serial = $1 AND cn = $2`,
             [serial, cn]
         )
-        client.release()
 
         return {
             message: `${res.rowCount} certificati revocati.`
         }
     } catch (err) {
-        client.release()
         console.error('Errore durante revoca certificato:', err)
         throw createError({
             statusCode: 500,
             message: 'Errore durante la revoca del certificato.'
         })
+    } finally {
+        client.release()
     }
 })

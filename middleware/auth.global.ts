@@ -5,7 +5,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (publicPages.includes(to.path)) return
 
   const user = useUserStore()
+  const superadminOnlyPages = ['/utenti', '/mobilerouter/']
 
+  // 🌐 SERVER SIDE
   if (import.meta.server) {
     const event = useRequestEvent()
     if (!event) return
@@ -17,22 +19,24 @@ export default defineNuxtRouteMiddleware(async (to) => {
     const decoded = token ? verifyUser(token, config.JWT_SECRET) : null
 
     if (decoded?.username) {
-      // Popola Pinia SSR
       user.$patch({
         username: decoded.username,
         email: decoded.email,
         categoria: decoded.categoria,
       })
-      // Puoi salvare anche in event.context.auth se serve
       event.context.auth = decoded
+
+      // 🔒 BLOCCO PAGINE RISERVATE AI SUPERAMMINISTRATORI
+      if (superadminOnlyPages.some(p => to.path.startsWith(p)) && decoded.categoria !== 'SuperAmministratore') {
+        return navigateTo('/impianti')
+      }
     } else {
-      // Token mancante o non valido, redirect
       return navigateTo('/login')
     }
   }
 
+  // 🌐 CLIENT SIDE
   if (import.meta.client) {
-    // Se al primo caricamento Pinia è vuoto, chiama API /api/me
     if (!user.isAuthenticated) {
       try {
         const me = await $fetch('/api/me')
@@ -42,11 +46,21 @@ export default defineNuxtRouteMiddleware(async (to) => {
             email: me.email,
             categoria: me.categoria,
           })
+
+          // 🔒 BLOCCO PAGINE RISERVATE AI SUPERAMMINISTRATORI
+          if (superadminOnlyPages.some(p => to.path.startsWith(p)) && me.categoria !== 'SuperAmministratore') {
+            return navigateTo('/impianti')
+          }
         } else {
           return navigateTo('/login')
         }
       } catch {
         return navigateTo('/login')
+      }
+    } else {
+      // 🔒 Se già loggato e client-side, controlla il ruolo direttamente da Pinia
+      if (superadminOnlyPages.some(p => to.path.startsWith(p)) && user.categoria !== 'SuperAmministratore') {
+        return navigateTo('/impianti')
       }
     }
   }

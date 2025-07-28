@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam, getQuery } from "h3";
-import {getTenantDatabaseConnection} from "~/server/utils/db";
+import { getTenantDatabaseConnection } from "~/server/utils/db";
 import { requireAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
@@ -13,12 +13,12 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event);
   const mostraAssociati = query.associati === "true";
 
+  const client = await getTenantDatabaseConnection(event)
   try {
     let result;
-    const pool = await getTenantDatabaseConnection(event)
 
     if (mostraAssociati) {
-      result = await pool.query(
+      result = await client.query(
         `SELECT u.username AS id, u.nome, u.cognome, u.categoria, u.valido, u.email
          FROM tbr_utente_impianto t
          JOIN utente u ON t.username = u.username
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
         [url]
       );
     } else {
-      result = await pool.query(
+      result = await client.query(
         `SELECT u.username AS id, u.nome, u.cognome, u.categoria, u.valido, u.email
          FROM utente u
          WHERE u.valido = true
@@ -65,5 +65,5 @@ export default defineEventHandler(async (event) => {
       statusCode: 500,
       statusMessage: "Errore durante il recupero utenti",
     });
-  }
+  } finally { client.release() }
 });

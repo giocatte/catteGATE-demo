@@ -91,6 +91,6 @@ export default defineEventHandler(async (event) => {
     console.error("Errore DB:", err);
     throw createError({ statusCode: 500, message: "Errore database" });
   } finally {
-    client?.release();
+    client.release();
   }
 });

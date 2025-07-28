@@ -22,9 +22,9 @@ export async function sendResetPasswordEmail(to: string, link: string) {
         to,
         subject: 'Recupero password',
         html: `
-      <p>Hai richiesto il recupero della password.</p>
-      <p>Clicca sul link per continuare: <a href="${link}">${link}</a></p>
-      <p>Il link è valido per 1 ora.</p>
-    `,
+        <p>Hai richiesto il recupero della password.</p>
+        <p>Clicca sul link per continuare: <a href="${link}">${link}</a></p>
+        <p>Il link è valido per 1 ora.</p>
+        `,
     })
 }

@@ -40,12 +40,12 @@ export default defineEventHandler(async (event) => {
     `, [mac])
 
     await client.query('COMMIT')
-    client.release()
 
     return { success: true }
   } catch (err) {
-    client.release()
     console.error('Errore inserimento dispositivo:', err)
     throw createError({ statusCode: 500, message: 'Errore durante la creazione del dispositivo' })
-  }
+  } finally {
+        client.release()
+    }
 })

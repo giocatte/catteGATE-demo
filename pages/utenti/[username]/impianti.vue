@@ -179,10 +179,10 @@ const { data: utente, pending, error } = await useAsyncData(() =>
 onMounted(async () => {
     const username = route.params.username
     try {
-        const { data: associati } = await useFetch(`/api/remotegate/utenti/${username}/impianti`, { params: { associati: true } })
+        const associati = await $fetch(`/api/remotegate/utenti/${username}/impianti`, { params: { associati: true } })
         const { data: associabili } = await useFetch(`/api/remotegate/utenti/${username}/impianti`, { params: { associati: false } })
 
-        if (Array.isArray(associati.value)) impiantiAssociati.value = associati.value
+        if (Array.isArray(associati)) impiantiAssociati.value = associati
         if (Array.isArray(associabili.value)) impiantiAssociabili.value = associabili.value
     } finally {
         loading.value = false

@@ -54,8 +54,6 @@ export default defineEventHandler(async (event) => {
             )
         ])
 
-        client.release()
-
         const totalCert = parseInt(countCerts.rows[0].count)
         const totalCertAdmin = parseInt(countCertsAdmin.rows[0].count)
 
@@ -76,11 +74,12 @@ export default defineEventHandler(async (event) => {
             }
         }
     } catch (err) {
-        client.release()
         console.error('Errore query certificatifirmati:', err instanceof Error ? err.message : err)
         throw createError({
             statusCode: 500,
             message: 'Errore durante la lettura dei certificatifirmati',
         })
+    } finally {
+        client.release()
     }
 })

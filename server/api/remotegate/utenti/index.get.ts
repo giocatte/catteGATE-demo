@@ -3,14 +3,13 @@ import { getTenantDatabaseConnection } from "@/server/utils/db";
 import { requireSuperAdmin } from "@/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  const user = await requireSuperAdmin(event)
+  await requireSuperAdmin(event)
 
+  const client = await getTenantDatabaseConnection(event)
   try {
-    const client = await getTenantDatabaseConnection(event)
     const result = await client.query(
       `SELECT username, usernameresponsabile, cognome, nome, email, categoria, ultimoaccesso, passworderrate, valido, societa FROM utente ORDER BY username`
     );
-    client.release();
 
     return result.rows;
   } catch (err) {
@@ -19,5 +18,7 @@ export default defineEventHandler(async (event) => {
       statusCode: 500,
       statusMessage: "Errore durante il caricamento degli utenti.",
     });
+  } finally {
+    client.release();
   }
 });

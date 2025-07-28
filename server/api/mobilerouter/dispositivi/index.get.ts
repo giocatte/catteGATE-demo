@@ -92,8 +92,6 @@ export default defineEventHandler(async (event) => {
       ),
     ])
 
-    client.release()
-
     const total = parseInt(countResult.rows[0].count)
 
     return {
@@ -106,11 +104,12 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (err) {
-    client.release()
     console.error('Errore query mobilerouter:', err)
     throw createError({
       statusCode: 500,
       message: 'Errore durante la lettura dei mobile router',
     })
+  } finally {
+    client.release()
   }
 })

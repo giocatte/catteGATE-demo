@@ -1,8 +1,9 @@
 import { defineEventHandler, readBody } from "h3";
-import {getTenantDatabaseConnection} from "@/server/utils/db";
+import { getTenantDatabaseConnection } from "@/server/utils/db";
+import { requireSuperAdmin } from "@/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  const user = requireSuperAdmin(event)
+  await requireSuperAdmin(event)
   const body = await readBody(event);
   const {
     username,
@@ -19,9 +20,8 @@ export default defineEventHandler(async (event) => {
   // Mock temporaneo del responsabile
   // const usernameresponsabile = categoria !== "SuperAmministratore" ? "admin" : null;
 
+  const client = await getTenantDatabaseConnection(event)
   try {
-    const client = await getTenantDatabaseConnection(event)
-
     await client.query(
       `INSERT INTO utente (
         username, password, nome, cognome, email, categoria, societa,
@@ -41,7 +41,6 @@ export default defineEventHandler(async (event) => {
       ]
     );
 
-    client.release();
     return { success: true, message: "Utente creato con successo" };
   } catch (err) {
     console.error("Errore inserimento utente:", err);
@@ -50,5 +49,7 @@ export default defineEventHandler(async (event) => {
       statusMessage: `Errore inserimento utente: ${err instanceof Error ? err.message.includes('duplicate key') ? `Utente gia' presente con la stessa email!` : `${err}` : `${err}`}`,
       message: err instanceof Error ? err.message : String(err) || "Errore sconosciuto",
     });
+  } finally {
+    client.release()
   }
 });
