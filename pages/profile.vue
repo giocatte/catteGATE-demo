@@ -60,16 +60,13 @@
 
 <script setup lang="ts">
 import { Categoria, categoriaOptions } from '@/server/utils/roles'
-import { useRoute, useRouter } from 'vue-router'
 import { ref, reactive, onMounted } from 'vue'
 import bcrypt from 'bcryptjs'
 
-const route = useRoute()
-const router = useRouter()
 const toast = useToast()
-const username = route.params.username as string
 const showPassword = ref(false)
 const user = useUserStore()
+const username = user.username
 
 const categorieDisponibili = computed(() => {
     switch (user.categoria) {
