@@ -29,7 +29,8 @@
 
     <UCollapsible v-if="user.isAdmin" class="w-full flex flex-col items-center justify-center"
       :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4' }">
-      <UButton icon="i-lucide-chevron-down" class="order-1 mb-2.5 p-0 text-white" size="xl" variant="ghost" />
+      <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5"
+        :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }" />
       <template #content>
         <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
           placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
