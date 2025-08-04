@@ -139,8 +139,9 @@ import { useFiltersStore } from '@/stores/filters'
 
 const user = useUserStore()
 const config = useRuntimeConfig()
+const route = useRoute()
+const toast = useToast()
 
-const filtro = ref('')
 const tipoImpianto = ref('')
 const cliente = ref('')
 const commessa = ref('')
@@ -199,6 +200,12 @@ const loading = ref(false)
 
 onMounted(async () => {
   loading.value = true
+  const cookie = useCookie<string>('redirect-from')
+  if (cookie.value) {
+    toast.add({ title: 'Non autorizzato', description: `Il tuo account non dispone dei permessi necessari per accedere alla pagina "${cookie.value}"`, icon: 'ion:warning-outline', color: 'error' })
+    cookie.value = '' // elimina il cookie
+  }
+
   await Promise.all([
     fetchImpianti(),
     fetchAutocomplete()

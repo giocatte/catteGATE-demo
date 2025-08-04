@@ -1,11 +1,11 @@
-import { getCookie } from 'h3'
+import { getCookie, setCookie } from 'h3'
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const publicPages = ['/login', '/passwordReset']
   if (publicPages.includes(to.path)) return
 
   const user = useUserStore()
-  const superadminOnlyPages = ['/utenti', '/mobilerouter/']
+  const superadminOnlyPages = ['/impianti/nuovo', '/utenti', '/mobilerouter/']
 
   // 🌐 SERVER SIDE
   if (import.meta.server) {
@@ -28,6 +28,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
       // 🔒 BLOCCO PAGINE RISERVATE AI SUPERAMMINISTRATORI
       if (superadminOnlyPages.some(p => to.path.startsWith(p)) && decoded.categoria !== 'SuperAmministratore') {
+        setCookie(event, 'redirect-from', to.fullPath, { path: '/', maxAge: 5 }) // cookie temporaneo
         return navigateTo('/impianti')
       }
     } else {
