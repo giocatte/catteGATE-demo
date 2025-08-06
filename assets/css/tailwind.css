@@ -18,6 +18,10 @@
   @apply w-40 flex items-center justify-center gap-x-2 bg-green-700 text-white font-semibold hover:bg-background-btn-hover hover:text-btn-hover;
 }
 
+span.ring-0.bg-inverted{
+  @apply bg-gray-500;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-background-top: var(--background-top);
