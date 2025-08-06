@@ -34,11 +34,16 @@ export const useFiltersStore = defineStore('filters', {
         logsAccessi: {
             sito: '',
             generale: '',
-            pagina: 1
+            pagina: 1,
+            pageSize: useDevice().isMobile ? 15 : 15,
+            dateRange: { start: '', end: '' },
         },
         certificati: {
             serialeCN: '',
-            pagina: 1
+            pagina: 1,
+            pageSize: useDevice().isMobile ? 15 : 15,
+            paginaAdmin: 1,
+            pageSizeAdmin: 5
         }
     }),
     actions: {
@@ -54,10 +59,10 @@ export const useFiltersStore = defineStore('filters', {
                     this.dispositivi = { serialeMac: '', stato: [], sito: [], pagina: 1 }
                     break;
                 case 'logsAccessi':
-                    this.logsAccessi = { sito: '', generale: '', pagina: 1 }
+                    this.logsAccessi = { sito: '', generale: '', pagina: 1, pageSize: useDevice().isMobile ? 15 : 15, dateRange: { start: '', end: '' } }
                     break;
                 case 'certificati':
-                    this.certificati = { serialeCN: '', pagina: 1 }
+                    this.certificati = { serialeCN: '', pagina: 1, pageSize: useDevice().isMobile ? 15 : 15, paginaAdmin: 1, pageSizeAdmin: 5 }
                     break;
 
                 default:

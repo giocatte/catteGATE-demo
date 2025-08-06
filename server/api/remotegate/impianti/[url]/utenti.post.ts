@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
-import {getTenantDatabaseConnection} from '~/server/utils/db'
+import { getTenantDatabaseConnection } from '~/server/utils/db'
 import { requireAdmin } from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
@@ -42,10 +42,12 @@ export default defineEventHandler(async (event) => {
       aggiunti: add.length,
       rimossi: del.length,
     }
-  } catch (err) {
+  } catch (err: any) {
     await client.query('ROLLBACK')
-    console.error('Errore associazione utenti:', err)
-    throw createError({ statusCode: 500, statusMessage: String(err) })
+    if (String(err).includes('Utente non può essere associato ad un impianto se non lo è il suo amministratore!')) {
+      throw createError({ statusCode: 500, message: 'Utente non può essere associato ad un impianto se non lo è il suo amministratore!' })
+    }
+    throw createError({ statusCode: 500, message: String(err) })
   } finally {
     client.release()
   }

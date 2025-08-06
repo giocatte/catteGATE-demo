@@ -14,7 +14,7 @@
       <UInput v-model="filtroNomeUrl" placeholder="Nome o URL" autofocus class="w-full"
         :class="user.isAdmin ? 'xl:flex-2/3' : 'xl:flex-1/3'">
         <template #trailing>
-          <UButton v-if="filtroNomeUrl.length" icon="lucide:x" @click="filtroNomeUrl = ''" class="rounded-full p-0.5" />
+          <UButton v-if="filtroNomeUrl.length" icon="lucide:circle-x" @click="filtroNomeUrl = ''" variant="ghost" class="rounded-full" />
         </template>
       </UInput>
       <ClientOnly>
@@ -27,19 +27,39 @@
         class="w-full xl:flex-1/3" :ui="{ input: 'pl-7' }" />
     </div>
 
-    <UCollapsible v-if="user.isAdmin" class="w-full flex flex-col items-center justify-center"
+    <UCollapsible v-if="user.isAdmin" :default-open="filtriAttiviCheck()" class="w-full flex flex-col items-center justify-center"
       :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4' }">
       <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5"
         :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }" />
       <template #content>
         <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
           placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
-          :ui="{ input: 'pl-7' }" />
+          :ui="{ input: 'pl-7', leading: 'p-0', base: 'pl-8' }">
+          <template #leading>
+            <UButton v-if="selectedTipo.length > 0" variant="ghost" icon="lucide:circle-x" @click="selectedTipo = []" />
+          </template>
+        </USelectMenu>
         <USelectMenu v-model="selectedCliente" :items="autocomplete.cliente" multiple placeholder="Seleziona cliente"
-          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
+          :ui="{ input: 'pl-7', leading: 'p-0', base: 'pl-8' }">
+          <template #leading>
+            <UButton v-if="selectedCliente.length > 0" variant="ghost" icon="lucide:circle-x" @click="selectedCliente = []" />
+          </template>
+        </USelectMenu>
         <USelectMenu v-model="selectedCommessa" :items="autocomplete.commessa" multiple placeholder="Seleziona commessa"
-          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
-        <USelect v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato" />
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
+          :ui="{ input: 'pl-7', leading: 'p-0', base: 'pl-8' }">
+          <template #leading>
+            <UButton v-if="selectedCommessa.length > 0" variant="ghost" icon="lucide:circle-x"
+              @click="selectedCommessa = []" />
+          </template>
+        </USelectMenu>
+        <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
+          :ui="{ leading: 'p-0', base: 'pl-8' }">
+          <template #leading>
+            <UButton v-if="selectedStato.length > 0" variant="ghost" icon="lucide:circle-x" @click="selectedStato = []" />
+          </template>
+        </USelectMenu>
       </template>
     </UCollapsible>
 
@@ -300,6 +320,11 @@ const getCurrentImpianti = ((val: OnlineStatus) => {
   }
 })
 
+const filtriAttiviCheck = () => {
+  if (filtriImpianti.tipoImpianto.length || filtriImpianti.cliente.length || filtriImpianti.commessa.length || filtriImpianti.stato.length) return true
+  else return false
+}
+
 const getStatoClass = (stato: string) => {
   let css = '';
   switch (stato.toUpperCase()) {
@@ -355,28 +380,4 @@ const getImgTipoImpianto = (tipo: string) => {
   }
   return imgUrl
 }
-
-// const getStatoColor = (stato: string): "error" | "success" | "primary" | "secondary" | "info" | "warning" | "neutral" | undefined => {
-//   switch (stato.toUpperCase()) {
-//     case 'EXPIRED':
-//       return 'neutral'
-//     case 'DA AVVIARE':
-//       return 'warning'
-//     case 'ATTIVO':
-//       return 'success'
-//     default:
-//       return undefined
-//   }
-// }
-
-// const accediAImpianto = async (url: string) => {
-//   const res = await fetch(`/api/remotegate/impianti/grantUrl?url=${encodeURIComponent(url)}`, {
-//     credentials: 'include',
-//   })
-
-//   const html = await res.text()
-//   // La risposta è HTML con uno script che fa il redirect
-//   document.write(html) // forza il redirect come faceva il servlet legacy
-// }
-
 </script>

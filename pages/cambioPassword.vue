@@ -100,7 +100,8 @@ const form = reactive({
     societa: utente.value?.societa,
     valido: true,
     usernameresponsabile: utente.value?.usernameresponsabile,
-    nuovaPassword: ''
+    nuovaPassword: '',
+    cambioPassword: true
 })
 
 const oldPassword = ref("");

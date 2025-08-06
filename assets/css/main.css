@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+@layer utilities {
+  .no-edge-eye::-ms-reveal,
+  .no-edge-eye::-ms-clear {
+    display: none;
+  }
+}
+
 :root {
   --font-family: "Roboto", sans-serif;
   --default-font-family: "Roboto", sans-serif;

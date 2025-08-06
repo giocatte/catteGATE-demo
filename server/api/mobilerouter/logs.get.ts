@@ -1,6 +1,6 @@
 // api/mobilerouter/dispositivi/[maclaninterna].get.ts
 import { defineEventHandler, getRouterParam } from 'h3'
-import db from '~/server/utils/db'
+import pool from '~/server/utils/db'
 import { requireSuperAdmin } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
@@ -10,6 +10,8 @@ export default defineEventHandler(async (event) => {
     const filtro = query.filtro?.toString().toLowerCase() || ''
 
     const selectedSito = query.sito ? `${query.sito}.logaccessi` : 'public.logaccessi';
+    const startDate = query.startDate as string
+    const endDate = query.endDate as string
 
     const all = query.all === 'true'
     const page = all ? 1 : parseInt(query.page as string) || 1
@@ -25,7 +27,7 @@ export default defineEventHandler(async (event) => {
         idx++
     }
 
-    const client = await db.connect()
+    const client = await pool.connect()
     try {
         // Sanitize the table name (optional, but safer if it can be user-controlled)
         if (!/^[a-z0-9_.]+$/i.test(from)) {
@@ -39,15 +41,16 @@ export default defineEventHandler(async (event) => {
             client.query(
                 `SELECT id, username, esito, ip, useragent, username_ok, password_ok, bloccato, jsessionid, dataora
                 FROM ${from}
+                WHERE dataora <= $3 AND dataora >= $4
                 ORDER BY dataora DESC
                 LIMIT $1 OFFSET $2`,
-                [perPage, offset]
+                [perPage, offset, endDate, startDate]
             ),
             client.query(`SELECT * FROM elencositi`),
             client.query(`SELECT COUNT(*) FROM ${from}`)
         ])
 
-        const total = parseInt(countResult.rows[0].count)
+        const total = dataResult.rowCount //parseInt(countResult.rows[0].count)
         return {
             data: dataResult.rows,
             siti: sitiResult.rows,
@@ -55,7 +58,7 @@ export default defineEventHandler(async (event) => {
                 page,
                 perPage,
                 total,
-                totalPages: Math.ceil(total / perPage)
+                totalPages: Math.ceil(total || perPage / perPage)
             }
         }
     } catch (err) {

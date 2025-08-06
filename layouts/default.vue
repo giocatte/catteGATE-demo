@@ -135,14 +135,14 @@ watch(
     (newPath, oldPath) => {
         if (!oldPath) return;
         const filtri = useFiltersStore()
-        const filterPaths = ['impianti', 'utenti', 'dispositivi', 'logsAccessi']
+        const filterPaths = ['impianti', 'utenti', 'dispositivi', 'certificati', 'logsAccessi']
 
         const oldSection = filterPaths.find(path => oldPath?.startsWith(`/${path}`) || oldPath?.startsWith(`/mobilerouter/${path}`))
         const newSection = filterPaths.find(path => newPath.startsWith(`/${path}`) || oldPath?.startsWith(`/mobilerouter/${path}`))
 
         // Se stai uscendo da una sezione che ha filtri, e andando in una che non è la stessa
         if (oldSection && oldSection !== newSection) {
-            filtri.resetFilters(oldSection as 'impianti' | 'utenti' | 'dispositivi' | 'logsAccessi')
+            filtri.resetFilters(oldSection as 'impianti' | 'utenti' | 'dispositivi' | 'certificati' | 'logsAccessi')
         }
     }
 )
@@ -151,9 +151,14 @@ watch(() => user.username, () => getUserInfo())
 
 const getUserInfo = (async () => {
     if (!user.username) return
-    const data = await $fetch<{ nome: string, cognome: string }>(`/api/remotegate/utenti/${user.username}`)
-    if (data.nome || data.cognome) utenteInSession.value = `${data.nome} ${data.cognome}`
-    else utenteInSession.value = user.email
+    const userInfo = localStorage.getItem('userinfo')
+    if (userInfo?.length) utenteInSession.value = userInfo || ''
+    else {
+        const data = await $fetch<{ nome: string, cognome: string }>(`/api/remotegate/utenti/${user.username}`)
+        if (data.nome || data.cognome) utenteInSession.value = `${data.nome} ${data.cognome}`
+        else utenteInSession.value = user.email
+        localStorage.setItem('userinfo', utenteInSession.value)
+    }
 })
 
 </script>

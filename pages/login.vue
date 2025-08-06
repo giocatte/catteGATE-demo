@@ -9,7 +9,7 @@
         :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
       </UInput>
       <UInput v-model="password" placeholder="Password" size="lg" required :type="showPassword ? 'text' : 'password'"
-        class="w-full" autocomplete="current-password" :ui="{ trailing: 'pe-1' }">
+        class="w-full" autocomplete="current-password" :ui="{ trailing: 'pe-1', base:'no-edge-eye' }">
         <template #trailing>
           <UButton color="neutral" variant="link" size="sm" :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
             :aria-label="showPassword ? 'Hide password' : 'Show password'" :aria-pressed="showPassword"
