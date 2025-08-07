@@ -24,27 +24,13 @@
                         <UInput v-model="form.cognome" placeholder="Cognome" class="w-full" />
                     </UFormField>
                     <UFormField label="Categoria" v-if="user.isAdmin">
-                        <USelect
-                            :disabled="utente?.email === user.email || utente?.categoria === Categoria.SuperAmministratore"
-                            v-model="form.categoria" :items="categorieDisponibili" placeholder="Categoria"
-                            class="w-full" />
+                        <UInput disabled v-model="form.categoria" placeholder="Categoria"
+                            class="w-full cursor-not-allowed" />
                     </UFormField>
                     <UFormField label="Società">
-                        <UInputMenu v-if="user.isSuperAdmin" v-model="form.societa" create-item :items="societaItems"
+                        <UInputMenu v-if="user.isAdmin" v-model="form.societa" create-item :items="societaItems"
                             class="w-full" @create="createSocieta" />
                         <UInput v-else v-model="form.societa" class="w-full" />
-                    </UFormField>
-                    <UFormField label="Password" v-if="user.isSuperAdmin && user.username != username">
-                        <UInput v-model="form.nuovaPassword" placeholder="Password" size="lg"
-                            :type="showPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
-                            <template #trailing>
-                                <UButton ref="showPasswordBtn" color="neutral" variant="link" size="sm"
-                                    :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                                    :aria-label="showPassword ? 'Hide password' : 'Show password'"
-                                    :aria-pressed="showPassword" aria-controls="password"
-                                    @click="showPassword = !showPassword" />
-                            </template>
-                        </UInput>
                     </UFormField>
                     <UFormField label="Responsabile" v-if="user.isAdmin">
                         <UInput v-model="form.usernameresponsabile" placeholder="Responsabile" disabled
@@ -141,8 +127,9 @@ const form = reactive<{
 
 
 onMounted(() => {
+    console.log("onMounted")
     fetchUtente()
-    user.isAdmin ?? getAutocompleteFields()
+    if (user.isAdmin) getAutocompleteFields()
 })
 
 

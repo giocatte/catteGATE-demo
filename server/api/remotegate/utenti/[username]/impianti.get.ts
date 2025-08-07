@@ -19,9 +19,13 @@ export default defineEventHandler(async (event: H3Event) => {
         SELECT 
           i.url AS id,
           '#' AS parent,
-          i.nome AS text
+          i.nome AS text,
+          i.commessa,
+          i.tipoimpianto AS tipo,
+          mr.ip_vpn
         FROM impianto i
         INNER JOIN tbr_utente_impianto ui ON ui.urlimpianto = i.url
+        LEFT JOIN public.mobilerouter mr ON i.idmobilerouter = mr.maclaninterna
         WHERE ui.username = $1
         ORDER BY i.nome ASC
       `,
@@ -33,8 +37,12 @@ export default defineEventHandler(async (event: H3Event) => {
         `SELECT 
           i.url AS id,
           '#' AS parent,
-          i.nome AS text
+          i.nome AS text,
+          i.commessa,
+          i.tipoimpianto AS tipo,
+          mr.ip_vpn
         FROM impianto i
+        LEFT JOIN public.mobilerouter mr ON i.idmobilerouter = mr.maclaninterna
         WHERE NOT EXISTS (
             SELECT 1 FROM tbr_utente_impianto ui 
             WHERE ui.urlimpianto = i.url AND ui.username = $1
@@ -48,6 +56,9 @@ export default defineEventHandler(async (event: H3Event) => {
       id: row.id,
       parent: "#",
       text: row.text,
+      commessa: row.commessa,
+      online: (row.ip_vpn && String(row.ip_vpn).length > 0) ? true : false,
+      tipo: row.tipo,
       state: { opened: true },
     }));
   } catch (e) {

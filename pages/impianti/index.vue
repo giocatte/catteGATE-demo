@@ -14,7 +14,8 @@
       <UInput v-model="filtroNomeUrl" placeholder="Nome o URL" autofocus class="w-full"
         :class="user.isAdmin ? 'xl:flex-2/3' : 'xl:flex-1/3'">
         <template #trailing>
-          <UButton v-if="filtroNomeUrl.length" icon="lucide:x" @click="filtroNomeUrl = ''" class="rounded-full p-0.5" />
+          <UButton v-if="filtroNomeUrl.length" icon="lucide:circle-x" @click="filtroNomeUrl = ''" variant="ghost"
+            class="rounded-full" />
         </template>
       </UInput>
       <ClientOnly>
@@ -27,24 +28,47 @@
         class="w-full xl:flex-1/3" :ui="{ input: 'pl-7' }" />
     </div>
 
-    <UCollapsible v-if="user.isAdmin" class="w-full flex flex-col items-center justify-center"
+    <UCollapsible v-if="user.isAdmin" :default-open="filtriAttiviCheck()"
+      class="w-full flex flex-col items-center justify-center"
       :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4' }">
       <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5"
         :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }" />
       <template #content>
         <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
           placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
-          :ui="{ input: 'pl-7' }" />
+          :ui="{ input: 'pl-7', leading: 'p-0', base: 'pl-8' }">
+          <template #leading>
+            <UButton v-if="selectedTipo.length > 0" variant="ghost" icon="lucide:circle-x" @click="selectedTipo = []" />
+          </template>
+        </USelectMenu>
         <USelectMenu v-model="selectedCliente" :items="autocomplete.cliente" multiple placeholder="Seleziona cliente"
-          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
+          :ui="{ input: 'pl-7', leading: 'p-0', base: 'pl-8' }">
+          <template #leading>
+            <UButton v-if="selectedCliente.length > 0" variant="ghost" icon="lucide:circle-x"
+              @click="selectedCliente = []" />
+          </template>
+        </USelectMenu>
         <USelectMenu v-model="selectedCommessa" :items="autocomplete.commessa" multiple placeholder="Seleziona commessa"
-          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" :ui="{ input: 'pl-7' }" />
-        <USelect v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato" />
+          :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
+          :ui="{ input: 'pl-7', leading: 'p-0', base: 'pl-8' }">
+          <template #leading>
+            <UButton v-if="selectedCommessa.length > 0" variant="ghost" icon="lucide:circle-x"
+              @click="selectedCommessa = []" />
+          </template>
+        </USelectMenu>
+        <USelectMenu v-model="selectedStato" :items="autocomplete.stato" multiple placeholder="Seleziona stato"
+          :ui="{ leading: 'p-0', base: 'pl-8' }">
+          <template #leading>
+            <UButton v-if="selectedStato.length > 0" variant="ghost" icon="lucide:circle-x"
+              @click="selectedStato = []" />
+          </template>
+        </USelectMenu>
       </template>
     </UCollapsible>
 
     <div v-if="loading" class="text-center">
-      <img src="/images/spinningball.gif" class="worker mx-auto" />
+      <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
     </div>
 
     <p class="found mb-10">{{ `Impianti trovati: ${currentImpianti.length}` }}
@@ -52,77 +76,76 @@
 
     <div v-if="currentImpianti && currentImpianti.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
       :class="currentImpianti.length > 3 ? 'xl:grid-cols-4' : currentImpianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
-      <UCard v-for="impianto in currentImpianti" :key="impianto.url" variant="soft" :ui="{
-        root: 'bg-background-top/90 divide-none rounded-xl border-px',
-        header: 'relative p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
-        body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
-        footer: 'p-2 sm:px-8 lg:py-4'
-      }">
-        <template #header>
-          <UTooltip text="Stato connessione">
-            <div class="absolute top-2 right-2 rounded-full size-6"
-              :class="impianto?.ip_vpn ? 'bg-[#3dbc15]' : 'bg-gray-500'" />
-          </UTooltip>
-          <UTooltip :text="impianto.nome">
-            <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-full">{{ impianto.nome }}</p>
-          </UTooltip>
-          <p class="text-xs xl:text-sm">
-            <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
-            {{ impianto.url }}.remotegate.it
-          </p>
-        </template>
+      <UChip v-for="impianto in currentImpianti" :key="impianto.url" :color="impianto.ip_vpn ? 'success' : 'neutral'"
+        inset :ui="{ base: 'ring-0 top-2.5 right-2.5 size-4 xl:size-6' }">
+        <UCard variant="soft" :ui="{
+          root: 'w-full h-full bg-background-top/90 divide-none rounded-xl border-px',
+          header: 'relative p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+          body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
+          footer: 'p-2 sm:px-8 lg:py-4'
+        }">
+          <template #header>
+            <UTooltip :text="impianto.nome">
+              <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-full">{{ impianto.nome }}</p>
+            </UTooltip>
+            <p class="text-xs xl:text-sm">
+              <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
+              {{ impianto.url }}.remotegate.it
+            </p>
+          </template>
 
-        <template #default>
-          <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly">
-            <p v-if="user.isAdmin" class="text-sm">
-              Contratto:<span v-if="impianto.stato"
-                class="font-semibold px-1.5 py-0.5 border-[1px] border-transparent rounded-md"
-                :class="getStatoClass(impianto.stato)">
-                {{ impianto.stato }}
-              </span>
-            </p>
-            <p class="text-sm">Scadenza: <span class="font-semibold" v-if="impianto.scadenzaimpianto">{{ new
-              DateFormatter('it-IT').format(new Date(impianto.scadenzaimpianto)) }}</span></p>
-            <p v-if="user.isAdmin" class="text-sm">
-              Cliente: <span class="font-semibold" v-if="impianto.cliente">{{ impianto.cliente }}</span></p>
-            <p v-if="user.isAdmin" class="text-sm">
-              Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
-            <p class="text-sm">
-              <img v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
-                :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block">
-              <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
-            </p>
-          </div>
-          <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
-            <a v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
-              :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
-              <UBadge icon="lucide:arrow-up-right" variant="solid"
-                class="size-16 rounded-lg p-2 bg-background text-background-top"
-                :ui="{ leadingIcon: 'w-full h-full' }" />
-            </a>
-            <div class="flex flex-row gap-x-2 items-center justify-center">
-              <ULink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
-                <UBadge icon="lucide:pencil" size="lg" variant="solid" color="warning"
-                  class="bg-yellow-500 text-background-top" />
-              </ULink>
-              <ULink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.url}/utenti`" class="cursor-pointer">
-                <UBadge icon="lucide:users-round" size="lg" variant="solid" color="info"
-                  class=" bg-blue-400 text-background-top" />
-              </ULink>
+          <template #default>
+            <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly">
+              <p v-if="user.isAdmin" class="text-sm">
+                Contratto:<span v-if="impianto.stato"
+                  class="font-semibold px-1.5 py-0.5 border-[1px] border-transparent rounded-md"
+                  :class="getStatoClass(impianto.stato)">
+                  {{ impianto.stato }}
+                </span>
+              </p>
+              <p class="text-sm">Scadenza: <span class="font-semibold" v-if="impianto.scadenzaimpianto">{{ new
+                DateFormatter('it-IT').format(new Date(impianto.scadenzaimpianto)) }}</span></p>
+              <p v-if="user.isAdmin" class="text-sm">
+                Cliente: <span class="font-semibold" v-if="impianto.cliente">{{ impianto.cliente }}</span></p>
+              <p v-if="user.isAdmin" class="text-sm">
+                Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
+              <p class="text-sm">
+                <NuxtImg v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
+                  :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block" format="webp"/>
+                <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
+              </p>
             </div>
-          </div>
-        </template>
+            <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
+              <a v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
+                :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
+                <UBadge icon="lucide:arrow-up-right" variant="solid"
+                  class="size-16 rounded-lg p-2 bg-background text-background-top"
+                  :ui="{ leadingIcon: 'w-full h-full' }" />
+              </a>
+              <div class="flex flex-row gap-x-2 items-center justify-center">
+                <ULink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
+                  <UBadge icon="lucide:pencil" size="lg" variant="solid" color="warning"
+                    class="bg-yellow-500 text-background-top" />
+                </ULink>
+                <ULink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.url}/utenti`" class="cursor-pointer">
+                  <UBadge icon="lucide:users-round" size="lg" variant="solid" color="info"
+                    class=" bg-blue-400 text-background-top" />
+                </ULink>
+              </div>
+            </div>
+          </template>
 
-        <template #footer v-if="user.isSuperAdmin && impianto?.ip_vpn">
-          <div class="flex flex-row items-center justify-evenly gap-x-2">
-            <p class="text-md" v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
-            <p class="text-sm" v-if="impianto?.inizio_collegamento">
-              Inizio collegamento: {{ new DateFormatter('it-IT').format(new Date(impianto.inizio_collegamento))
-              }}
-            </p>
-          </div>
-        </template>
-      </UCard>
+          <template #footer v-if="user.isSuperAdmin && impianto?.ip_vpn">
+            <div class="flex flex-row items-center justify-evenly gap-x-2">
+              <p class="text-md" v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
+              <p class="text-sm" v-if="impianto?.inizio_collegamento">
+                Inizio collegamento: {{ new DateFormatter('it-IT').format(new Date(impianto.inizio_collegamento))
+                }}
+              </p>
+            </div>
+          </template>
+        </UCard>
+      </UChip>
     </div>
   </div>
 </template>
@@ -300,6 +323,11 @@ const getCurrentImpianti = ((val: OnlineStatus) => {
   }
 })
 
+const filtriAttiviCheck = () => {
+  if (filtriImpianti.tipoImpianto.length || filtriImpianti.cliente.length || filtriImpianti.commessa.length || filtriImpianti.stato.length) return true
+  else return false
+}
+
 const getStatoClass = (stato: string) => {
   let css = '';
   switch (stato.toUpperCase()) {
@@ -355,28 +383,4 @@ const getImgTipoImpianto = (tipo: string) => {
   }
   return imgUrl
 }
-
-// const getStatoColor = (stato: string): "error" | "success" | "primary" | "secondary" | "info" | "warning" | "neutral" | undefined => {
-//   switch (stato.toUpperCase()) {
-//     case 'EXPIRED':
-//       return 'neutral'
-//     case 'DA AVVIARE':
-//       return 'warning'
-//     case 'ATTIVO':
-//       return 'success'
-//     default:
-//       return undefined
-//   }
-// }
-
-// const accediAImpianto = async (url: string) => {
-//   const res = await fetch(`/api/remotegate/impianti/grantUrl?url=${encodeURIComponent(url)}`, {
-//     credentials: 'include',
-//   })
-
-//   const html = await res.text()
-//   // La risposta è HTML con uno script che fa il redirect
-//   document.write(html) // forza il redirect come faceva il servlet legacy
-// }
-
 </script>

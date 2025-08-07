@@ -17,6 +17,7 @@ export const useUserStore = defineStore("user", {
     },
     async clearUser() {
       await $fetch('/api/auth/logout', { method: 'POST', params: { username: this.username } })
+      if (localStorage.getItem('userinfo')) localStorage.removeItem('userinfo')
       this.username = ''
       this.email = ''
       this.categoria = ''

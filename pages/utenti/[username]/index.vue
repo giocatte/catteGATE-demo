@@ -101,19 +101,6 @@ function createSocieta(item: string) {
     form.societa = item
 }
 
-// const { data: utente, pending, error } = await useAsyncData(() =>
-//     $fetch<{
-//         username: string
-//         nome: string
-//         cognome: string
-//         email: string
-//         categoria: string
-//         societa: string
-//         valido: boolean
-//         usernameresponsabile: string
-//     }>(`/api/remotegate/utenti/${username}`)
-// )
-
 const utente = ref<any>(null)
 const pending = ref(true)
 const error = ref<any>(null)

@@ -12,26 +12,43 @@
     <div class="w-full xl:w-2/5 mx-auto flex flex-row items-center gap-x-5">
       <UInput v-model="search.email" placeholder="Email" autofocus class="flex-2/3">
         <template #trailing>
-          <UButton v-if="search.email.length" icon="lucide:x" @click="search.email = ''" class="rounded-full p-0.5" />
+          <UButton v-if="search.email.length" icon="lucide:circle-x" variant="ghost" @click="search.email = ''"
+            class="rounded-full p-0.5" />
         </template>
       </UInput>
     </div>
-    <UCollapsible class="w-full flex flex-col items-center justify-center"
-      :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4' }">
-      <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5" :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }" />
+    <UCollapsible :default-open="filtriAttiviCheck()" class="w-full flex flex-col items-center justify-center"
+      :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4' }">
+      <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5"
+        :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }" />
       <template #content>
         <!-- <UInput v-model="search.username" placeholder="Username" /> -->
         <USelect v-if="categorieDisponibili" v-model="search.categoria" :items="categorieDisponibili" multiple
           placeholder="Seleziona categoria" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }" />
-        <UInput v-model="search.societa" placeholder="Società" />
-        <UInput v-model="search.nome" placeholder="Nome" />
-        <UInput v-model="search.cognome" placeholder="Cognome" />
+        <UInput v-model="search.societa" placeholder="Società">
+          <template #trailing>
+            <UButton v-if="search.societa.length" icon="lucide:circle-x" variant="ghost" @click="search.societa = ''"
+              class="rounded-full p-0.5" />
+          </template>
+        </UInput>
+        <UInput v-model="search.nome" placeholder="Nome">
+          <template #trailing>
+            <UButton v-if="search.nome.length" icon="lucide:circle-x" variant="ghost" @click="search.nome = ''"
+              class="rounded-full p-0.5" />
+          </template>
+        </UInput>
+        <UInput v-model="search.cognome" placeholder="Cognome">
+          <template #trailing>
+            <UButton v-if="search.cognome.length" icon="lucide:circle-x" variant="ghost" @click="search.cognome = ''"
+              class="rounded-full p-0.5" />
+          </template>
+        </UInput>
       </template>
     </UCollapsible>
 
 
     <div v-if="loading" class="text-center">
-      <img src="/images/spinningball.gif" class="worker mx-auto" />
+      <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
     </div>
 
     <!-- <USeparator v-if="!loading" :ui="{ border: 'border-transparent', label: 'text-background-top' }"
@@ -163,6 +180,9 @@ const utentiFiltrati = computed(() => {
     )
   })
 })
-</script>
 
-<style></style>
+const filtriAttiviCheck = () => {
+  if (filtriUtenti.categoria.length || filtriUtenti.societa.length || filtriUtenti.nome.length || filtriUtenti.cognome.length) return true
+  else return false
+}
+</script>

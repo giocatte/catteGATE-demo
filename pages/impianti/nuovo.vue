@@ -61,7 +61,8 @@
                 <UFormField label="Commessa">
                     <!-- <UInputMenu v-model="nuovo.commessa" create-item :items="commessaItems" class="w-full"
                         @create="createCommessa" /> -->
-                    <UInput v-model="nuovo.commessa" class="w-full" />
+                    <UInput v-model="nuovo.commessa" v-maska="'####_##'" placeholder="0000_00" class="w-full"
+                        @change="nuovo.commessa = nuovo.commessa.replaceAll('-', '_')" />
                 </UFormField>
                 <UFormField label="Cliente">
                     <UInputMenu v-model="nuovo.cliente" create-item :items="clienteItems" class="w-full"
@@ -80,9 +81,10 @@
                     </UInputMenu>
                 </UFormField>
 
-                <UFormField label="Imposta scadenza">
+                <UFormField label="Scadenza impianto">
                     <UPopover>
-                        <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
+                        <UButton class="xl:min-w-56 justify-center" color="neutral" variant="subtle"
+                            icon="i-lucide-calendar">
                             {{ modelValue ? df.format(modelValue.toDate()) : 'Imposta scadenza' }}
                         </UButton>
 
@@ -101,6 +103,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, watch, ref } from 'vue'
+import { vMaska } from "maska/vue"
 import { useRouter } from 'vue-router'
 import { DateFormatter } from '@internationalized/date'
 

@@ -1,12 +1,13 @@
 // server/api/utenti/[username].put.ts
 import { defineEventHandler, getRouterParam, readBody } from "h3";
 import { getTenantDatabaseConnection } from "@/server/utils/db";
-import { requireAdmin } from '@/server/utils/auth'
+import { requireSuperAdmin } from '@/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
   const username = getRouterParam(event, "username");
   const body = await readBody(event);
+
+  if (!body.cambioPassword) await requireAdmin(event)
 
   if (!username || !body) {
     throw createError({ statusCode: 400, statusMessage: "Dati mancanti" });

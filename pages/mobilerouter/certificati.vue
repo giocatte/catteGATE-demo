@@ -33,12 +33,20 @@
             :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
 
         <div class="mt-4 mb-2.5 xl:mt-8 xl:mb-0 flex items-center justify-center gap-x-5">
-            <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
-                :sibling-count="$device.isMobile ? 2 : 1" color="neutral" variant="soft" />
+            <UPagination v-if="adminToggle" v-model:page="pageAdmin" :items-per-page="pageSizeAdmin" :total="totalAdmin"
+                :show-edges="!$device.isMobile" :sibling-count="$device.isMobile ? 2 : 1" color="neutral"
+                variant="soft" />
+
+            <UPagination v-else v-model:page="page" :items-per-page="pageSize" :total="total"
+                :show-edges="!$device.isMobile" :sibling-count="$device.isMobile ? 2 : 1" color="neutral"
+                variant="soft" />
             <div>
                 <UBadge color="neutral" variant="outline" class="flex flex-col xl:flex-row">
                     <span class="text-xs text-center">Righe/Pagina</span>
-                    <UInputNumber v-model="pageSize" :min="10" :max="total" orientation="vertical" variant="soft"
+                    <UInputNumber v-if="adminToggle" v-model="pageSizeAdmin" :min="1" :max="totalAdmin"
+                        orientation="vertical" variant="soft" class="max-w-16"
+                        :ui="{ increment: '*:text-background', decrement: '*:text-background' }" />
+                    <UInputNumber v-else v-model="pageSize" :min="10" :max="total" orientation="vertical" variant="soft"
                         class="max-w-16" :ui="{ increment: '*:text-background', decrement: '*:text-background' }" />
                 </UBadge>
             </div>
@@ -72,7 +80,9 @@ const items = ref<TabsItem[]>([
 
 const filtriCertificati = useFiltersStore().certificati
 const page = ref(filtriCertificati.pagina)
-const pageSize = ref(useDevice().isMobile ? 15 : 15)
+const pageAdmin = ref(filtriCertificati.paginaAdmin)
+const pageSize = ref(filtriCertificati.pageSize)
+const pageSizeAdmin = ref(filtriCertificati.pageSizeAdmin)
 const filtroSerialeCN = ref(filtriCertificati.serialeCN)
 
 const certificatiFirmati = ref<any[]>([])
@@ -91,7 +101,8 @@ const autocomplete = ref({
 
 watch(filtroSerialeCN, (val) => filtriCertificati.serialeCN = val)
 watch(page, (val) => filtriCertificati.pagina = val)
-watch([filtroSerialeCN, page, pageSize], fetchCertificati)
+watch(pageAdmin, (val) => filtriCertificati.paginaAdmin = val)
+watch([adminToggle, filtroSerialeCN, page, pageAdmin, pageSize, pageSizeAdmin], fetchCertificati)
 
 onMounted(() => {
     fetchCertificati()
@@ -101,7 +112,9 @@ onMounted(() => {
 async function fetchCertificati() {
     loading.value = true
     try {
-        const data = await $fetch('/api/mobilerouter/certificati', { params: { filtro: filtroSerialeCN.value, page: page.value, perPage: pageSize.value } })
+        let data;
+        if (adminToggle.value) data = await $fetch('/api/mobilerouter/certificati', { params: { filtro: filtroSerialeCN.value, page: pageAdmin.value, perPage: pageSizeAdmin.value } })
+        else data = await $fetch('/api/mobilerouter/certificati', { params: { filtro: filtroSerialeCN.value, page: page.value, perPage: pageSize.value } })
         certificatiFirmati.value = data.certificati
         // console.log("certificatiFirmati:", certificatiFirmati.value)
         certificatiFirmatiAdmin.value = data.certAdmin
