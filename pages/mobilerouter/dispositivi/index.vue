@@ -122,7 +122,9 @@ const autocomplete = ref({
 
 watch([serialeMac, selectedSito, selectedStato, page, pageSize], fetchRouters)
 
+const { start, finish } = useLoadingIndicator()
 onMounted(() => {
+    start({ force: true })
     fetchRouters()
     fetchAutocomplete()
 })
@@ -145,6 +147,7 @@ async function fetchRouters() {
         console.error('Errore fetch routers', e)
     } finally {
         loading.value = false
+        finish()
     }
 }
 

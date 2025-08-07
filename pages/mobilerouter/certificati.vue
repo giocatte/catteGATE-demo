@@ -51,7 +51,7 @@
                 </UBadge>
             </div>
         </div>
-        <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+        <LazyConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
             { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
         ]" />
     </div>
@@ -104,7 +104,9 @@ watch(page, (val) => filtriCertificati.pagina = val)
 watch(pageAdmin, (val) => filtriCertificati.paginaAdmin = val)
 watch([adminToggle, filtroSerialeCN, page, pageAdmin, pageSize, pageSizeAdmin], fetchCertificati)
 
+const { start, finish } = useLoadingIndicator()
 onMounted(() => {
+    start({ force: true })
     fetchCertificati()
     // fetchAutocomplete()
 })
@@ -124,6 +126,7 @@ async function fetchCertificati() {
         console.error('Errore fetch certificati:', e)
     } finally {
         loading.value = false
+        finish()
     }
 }
 

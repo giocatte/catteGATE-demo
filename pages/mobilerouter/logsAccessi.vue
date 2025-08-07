@@ -123,8 +123,9 @@ watch(page, (val) => filtriLogs.pagina = val)
 watch(pageSize, (val) => filtriLogs.pageSize = val)
 
 watch([dateRange, selectedSito, page, pageSize], fetchLogs)
-
+const { start, finish } = useLoadingIndicator()
 onMounted(() => {
+  start({ force: true })
   fetchLogs()
 })
 
@@ -149,6 +150,7 @@ async function fetchLogs() {
     console.error('Errore fetch logs:', e)
   } finally {
     loading.value = false
+    finish()
   }
 }
 

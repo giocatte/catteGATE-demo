@@ -246,7 +246,9 @@ const utentiAssociabiliFiltrati = computed(() =>
 	)
 )
 
+const { start, finish } = useLoadingIndicator()
 onMounted(async () => {
+	start({ force: true })
 	try {
 		const url = route.params.url
 		nomeImpianto.value = await $fetch(`/api/remotegate/impianti/${url}`).then((data: any) => data.nome)
@@ -257,6 +259,7 @@ onMounted(async () => {
 		if (Array.isArray(associabili)) utentiAssociabili.value = associabili
 	} finally {
 		loading.value = false
+		finish()
 	}
 })
 

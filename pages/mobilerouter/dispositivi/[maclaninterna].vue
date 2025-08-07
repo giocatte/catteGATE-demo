@@ -12,7 +12,7 @@
             <div v-if="pending">Caricamento...</div>
             <div v-else>
 
-                <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+                <LazyConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
                     { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
                 ]" />
 

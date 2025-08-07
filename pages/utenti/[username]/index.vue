@@ -10,12 +10,12 @@
                 @click="eliminaUtente(utente?.username)" />
         </div>
         <h1 class="title">Modifica Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email
-                }}</span></h1>
+        }}</span></h1>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
             <UContainer>
 
-                <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+                <LazyConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
                     { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
                 ]" />
 
@@ -125,6 +125,7 @@ const fetchUtente = async () => {
         error.value = e
     } finally {
         pending.value = false
+        finish()
     }
 }
 
@@ -150,8 +151,9 @@ const form = reactive<{
     nuovaPassword: ''
 })
 
-
+const { start, finish } = useLoadingIndicator()
 onMounted(() => {
+    start({ force: true })
     fetchUtente()
     user.isAdmin ?? getAutocompleteFields()
 })

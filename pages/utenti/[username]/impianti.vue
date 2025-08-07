@@ -268,7 +268,9 @@ const { data: utente, pending, error } = await useAsyncData(() =>
 	}>(`/api/remotegate/utenti/${username}`)
 )
 
+const { start, finish } = useLoadingIndicator()
 onMounted(async () => {
+	start({ force: true })
 	const username = route.params.username
 	try {
 		const associati = await $fetch(`/api/remotegate/utenti/${username}/impianti`, { params: { associati: true } })
@@ -278,6 +280,7 @@ onMounted(async () => {
 		if (Array.isArray(associabili)) impiantiAssociabili.value = associabili
 	} finally {
 		loading.value = false
+		finish()
 	}
 })
 

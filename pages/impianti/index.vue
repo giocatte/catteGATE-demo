@@ -111,7 +111,7 @@
                 Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
               <p class="text-sm">
                 <NuxtImg v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
-                  :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block" format="webp"/>
+                  :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block" format="webp" />
                 <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
               </p>
             </div>
@@ -221,7 +221,10 @@ const impiantiOffline = ref<Impianto[]>([])
 const currentImpianti = ref(impianti.value)
 const loading = ref(false)
 
+const { start, finish } = useLoadingIndicator()
+
 onMounted(async () => {
+  start({ force: true })
   loading.value = true
   const cookie = useCookie<string>('redirect-from')
   if (cookie.value) {
@@ -293,6 +296,8 @@ async function fetchAutocomplete() {
     }
   } catch (error) {
     console.error('Error fetching autocomplete data:', error);
+  } finally {
+    finish()
   }
 }
 

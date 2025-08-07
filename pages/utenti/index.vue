@@ -155,7 +155,9 @@ watch(() => search.value.cognome, (val) => filtriUtenti.cognome = val)
 watch(() => search.value.societa, (val) => filtriUtenti.societa = val)
 watch(() => search.value.categoria, (val) => filtriUtenti.categoria = val)
 
+const { start, finish } = useLoadingIndicator()
 onMounted(async () => {
+  start({ force: true })
   loading.value = true
   try {
     const data = await $fetch<Utente[]>('/api/remotegate/utenti')
@@ -164,8 +166,10 @@ onMounted(async () => {
     }
   } catch (error) {
     console.error('Error fetching utenti:', error)
+  } finally {
+    loading.value = false
+    finish()
   }
-  loading.value = false
 })
 
 const utentiFiltrati = computed(() => {

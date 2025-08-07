@@ -7,7 +7,7 @@
         <div v-else>
             <UContainer>
 
-                <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+                <LazyConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
                     { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
                 ]" />
 
@@ -100,6 +100,7 @@ const fetchUtente = async () => {
         error.value = e
     } finally {
         pending.value = false
+        finish()
     }
 }
 
@@ -125,9 +126,9 @@ const form = reactive<{
     nuovaPassword: ''
 })
 
-
+const { start, finish } = useLoadingIndicator()
 onMounted(() => {
-    console.log("onMounted")
+    start({ force: true })
     fetchUtente()
     if (user.isAdmin) getAutocompleteFields()
 })

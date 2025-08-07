@@ -16,7 +16,7 @@
     <div v-else>
       <UContainer>
 
-        <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+        <LazyConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
           { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
         ]" />
 
@@ -163,10 +163,13 @@ const fetchImpianto = async () => {
     error.value = e
   } finally {
     pending.value = false
+    finish()
   }
 }
 
+const { start, finish } = useLoadingIndicator()
 onMounted(() => {
+  start({ force: true })
   fetchImpianto()
   getAutocompleteFields()
 })

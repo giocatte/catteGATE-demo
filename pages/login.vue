@@ -1,7 +1,7 @@
 <template>
   <div id="contenitore" v-if="loaded" class="w-full h-full flex flex-col items-center justify-center gap-y-5">
     <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
-    <NuxtImg class="max-w-xs md:w-1/2 md:max-w-lg select-none" :src="getLoginImg_Tenant()" alt="Logo Remotegate Login"
+    <NuxtImg class="max-w-xs md:w-1/2 md:max-w-lg min-h-52 select-none object-center object-contain" :src="loginImg" alt="Logo Remotegate Login"
       draggable="false" format="webp" />
 
     <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
@@ -50,6 +50,7 @@ const minutiBlocco = 1
 const tempoRimanente = ref('')
 let countdownInterval = null
 const loaded = ref(false)
+const loginImg = computed(() => getLoginImg_Tenant())
 
 onMounted(() => {
   loaded.value = true
