@@ -8,7 +8,7 @@
 		</div>
 
 		<div v-if="loading" class="text-center py-4">
-			<img src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." />
+			<NuxtImg src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." format="webp" />
 		</div>
 
 		<UAccordion v-else-if="$device.isMobile && utentiAssociati.length && utentiAssociabili.length" v-model="openPanels"

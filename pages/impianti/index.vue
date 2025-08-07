@@ -68,7 +68,7 @@
     </UCollapsible>
 
     <div v-if="loading" class="text-center">
-      <img src="/images/spinningball.gif" class="worker mx-auto" />
+      <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
     </div>
 
     <p class="found mb-10">{{ `Impianti trovati: ${currentImpianti.length}` }}
@@ -110,8 +110,8 @@
               <p v-if="user.isAdmin" class="text-sm">
                 Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
               <p class="text-sm">
-                <img v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
-                  :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block">
+                <NuxtImg v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
+                  :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block" format="webp"/>
                 <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
               </p>
             </div>

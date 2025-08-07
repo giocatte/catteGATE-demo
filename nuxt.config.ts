@@ -1,5 +1,12 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 // import tailwindcss from "@tailwindcss/vite";
+import { execSync } from 'node:child_process';
+let version = 'v2.0.0'
+try {
+  version = execSync('git describe --tags --abbrev=0').toString().trim()
+} catch (error) {
+  console.warn('⚠️ Nessun tag trovato, uso versione di default:', version)
+}
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-01",
@@ -32,7 +39,8 @@ export default defineNuxtConfig({
     "@vite-pwa/nuxt",
     "@nuxtjs/device",
     "@nuxtjs/google-fonts",
-    'nuxt-particles'
+    'nuxt-particles',
+    "@nuxt/image"
   ],
   css: [
     "~/assets/css/main.css",
@@ -103,7 +111,8 @@ export default defineNuxtConfig({
       DATABASE_URL: process.env.DATABASE_URL,
       PUBLIC_BASE_URL: process.env.PUBLIC_BASE_URL,
       JWT_SECRET: process.env.JWT_SECRET,
-      NODE_ENV: process.env.NODE_ENV
+      NODE_ENV: process.env.NODE_ENV,
+      version
     }
   },
 });

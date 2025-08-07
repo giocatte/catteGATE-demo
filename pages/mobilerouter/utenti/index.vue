@@ -14,7 +14,7 @@
         </div>
 
         <div v-if="loading" class="text-center">
-            <img src="/images/spinningball.gif" class="worker mx-auto" />
+            <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
         </div>
 
         <!-- <USeparator v-if="!loading" :label="`Utenti trovati: ${utentiFiltrati.length}`" color="info" /> -->

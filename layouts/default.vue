@@ -31,15 +31,16 @@
                                 :ui="{ link: 'not-data-active:text-default/65' }" />
                         </template>
                         <template #footer>
-                            <p class="w-full text-sm">remoteGATE v2.0.0</p>
+                            <p class="w-full text-sm">remoteGATE {{version}}</p>
                             <div class="flex flex-row w-full h-5">
-                                <img src="/images/poweredbyCZplus.png" alt="" class="dark:bg-foreground">
+                                <NuxtImg src="/images/poweredbyCZplus.png" alt="powered by CZplus"
+                                    class="dark:bg-foreground" format="webp" />
                             </div>
                         </template>
                     </USlideover>
                     <ClientOnly>
-                        <img :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`" alt="Logo Remotegate"
-                            class="max-h-full lg:mr-8 py-1">
+                        <NuxtImg :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`"
+                            alt="Logo Remotegate" class="max-h-full lg:mr-8 py-1" format="webp" />
                     </ClientOnly>
                     <div v-if="!$device.isMobile && utenteInSession.length"
                         class="absolute top-0 right-0 lg:right-18 h-full flex flex-row items-center justify-center gap-x-2">
@@ -62,7 +63,8 @@
                 </ClientOnly>
                 <div class="flex-1/3 flex justify-center">
                     <NuxtLink href="https://www.criotherm.com" target="_blank">
-                        <img src="/images/poweredbyCZplus_login.png" alt="Logo Remotegate" class="h-10">
+                        <NuxtImg src="/images/poweredbyCZplus_login.png" alt="powered by CZplus" class="h-10"
+                            format="webp" />
                     </NuxtLink>
                 </div>
                 <div class="flex-1/3 flex justify-end">
@@ -80,6 +82,8 @@
 </template>
 
 <script setup lang="ts">
+const config = useRuntimeConfig()
+const version = config.public.version
 import { useUserStore } from '@/stores/user'
 import { useFiltersStore } from '@/stores/filters'
 import { computed } from 'vue'

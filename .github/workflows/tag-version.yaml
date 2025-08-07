@@ -1,0 +1,42 @@
+name: Auto Tag Version
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # necessario per contare i commit
+
+      - name: Get current branch
+        id: vars
+        run: echo "branch=${GITHUB_REF##*/}" >> $GITHUB_OUTPUT
+
+      - name: Get commit count on main
+        if: steps.vars.outputs.branch == 'main'
+        run: |
+          COUNT=$(git rev-list --count HEAD)
+          echo "TAG=v2.${COUNT}.0" >> $GITHUB_ENV
+
+      - name: Get latest minor version from main
+        if: steps.vars.outputs.branch == 'develop'
+        run: |
+          # Prende l'ultima tag v2.X.0
+          LATEST_MINOR=$(git tag --list 'v2.*.0' | sort -V | tail -n1 | cut -d. -f2)
+          echo "LATEST_MINOR=$LATEST_MINOR" >> $GITHUB_ENV
+          COUNT=$(git rev-list --count origin/main..HEAD)
+          echo "TAG=v2.${LATEST_MINOR}.${COUNT}" >> $GITHUB_ENV
+
+      - name: Create tag
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git tag $TAG || echo "Tag $TAG già esistente"
+          git push origin $TAG || echo "Tag $TAG già presente su remoto"

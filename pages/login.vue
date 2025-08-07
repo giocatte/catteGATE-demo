@@ -1,15 +1,15 @@
 <template>
   <div id="contenitore" v-if="loaded" class="w-full h-full flex flex-col items-center justify-center gap-y-5">
     <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
-    <img class="max-w-xs md:w-1/2 md:max-w-lg select-none" :src="getLoginImg_Tenant()" alt="Logo Remotegate Login"
-      draggable="false" />
+    <NuxtImg class="max-w-xs md:w-1/2 md:max-w-lg select-none" :src="getLoginImg_Tenant()" alt="Logo Remotegate Login"
+      draggable="false" format="webp" />
 
     <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
-      <UInput v-model="email" placeholder="Email" size="lg" required class="w-full" type="text" autofocus autocomplete="email"
-        :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
+      <UInput v-model="email" placeholder="Email" size="lg" required class="w-full" type="text" autofocus
+        autocomplete="email" :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
       </UInput>
       <UInput v-model="password" placeholder="Password" size="lg" required :type="showPassword ? 'text' : 'password'"
-        class="w-full" autocomplete="current-password" :ui="{ trailing: 'pe-1', base:'no-edge-eye' }">
+        class="w-full" autocomplete="current-password" :ui="{ trailing: 'pe-1', base: 'no-edge-eye' }">
         <template #trailing>
           <UButton color="neutral" variant="link" size="sm" :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
             :aria-label="showPassword ? 'Hide password' : 'Show password'" :aria-pressed="showPassword"

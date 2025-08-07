@@ -6,11 +6,11 @@
 				Torna agli utenti
 			</NuxtLink>
 			<h1 v-if="!loading && !pending" class="title">
-				Utente <span class="font-normal italic" v-if="utente?.email">{{utente.email}}</span>
+				Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email }}</span>
 			</h1>
 		</div>
 		<div v-if="loading" class="text-center py-4">
-			<img src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." />
+			<NuxtImg src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." format="webp" />
 		</div>
 
 		<UAccordion v-if="$device.isMobile && impiantiAssociati.length && impiantiAssociabili.length" v-model="openPanels"
@@ -52,8 +52,8 @@
 										{{ impianto.commessa }}
 									</p>
 									<div class="w-2/5 text-right">
-										<img v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
-											:alt="`Immagine ${impianto.tipo}`" class="inline-block">
+										<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
+											:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
 									</div>
 								</template>
 							</UCard>
@@ -96,8 +96,8 @@
 										{{ impianto.commessa }}
 									</p>
 									<div class="w-2/5 text-right">
-										<img v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
-											:alt="`Immagine ${impianto.tipo}`" class="inline-block">
+										<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
+											:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
 									</div>
 								</template>
 							</UCard>
@@ -146,8 +146,8 @@
 									{{ impianto.commessa }}
 								</p>
 								<div class="w-2/5 text-right">
-									<img v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)" :alt="`Immagine ${impianto.tipo}`"
-										class="inline-block">
+									<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
+										:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
 								</div>
 							</template>
 						</UCard>
@@ -194,8 +194,8 @@
 									{{ impianto.commessa }}
 								</p>
 								<div class="w-2/5 text-right">
-									<img v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)" :alt="`Immagine ${impianto.tipo}`"
-										class="inline-block">
+									<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
+										:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
 								</div>
 							</template>
 						</UCard>
