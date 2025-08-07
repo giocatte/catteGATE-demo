@@ -49,7 +49,8 @@ export default defineNuxtConfig({
   googleFonts: {
     families: {
       Roboto: true,
-    }
+    },
+    download: process.env.NODE_ENV !== 'production'
   },
   particles: {
     mode: 'full', // 'full' | 'slim' | 'basic' | 'custom'

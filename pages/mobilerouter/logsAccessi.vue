@@ -11,29 +11,40 @@
         placeholder="Seleziona sito" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
         :ui="{ input: 'pl-7' }" />
 
-      <UPopover>
-        <UButton class="justify-center" color="neutral" variant="subtle" icon="i-lucide-calendar">
-          <template v-if="dateRange.start">
-            <template v-if="dateRange.end">
-              {{ df.format(dateRange.start.toDate(getLocalTimeZone())) }} - {{
-                df.format(dateRange.end.toDate(getLocalTimeZone())) }}
-            </template>
+      <UButtonGroup>
+        <UButton variant="subtle" color="neutral" @click="shiftMonth(true, false, 1)"
+          icon="lucide:arrow-left-from-line" />
+        <UButton variant="subtle" color="neutral" @click="shiftMonth(true, true, 1)"
+          icon="lucide:arrow-right-from-line" />
+        <UPopover>
+          <UButton class="justify-center w-full" color="neutral" variant="subtle" icon="i-lucide-calendar">
+            <template v-if="dateRange.start">
+              <template v-if="dateRange.end">
+                {{ df.format(dateRange.start.toDate(getLocalTimeZone())) }} -
+                {{ dateRange.end.compare(today(getLocalTimeZone())) === 0 ? 'Oggi' :
+                  df.format(dateRange.end.toDate(getLocalTimeZone())) }}
+              </template>
 
+              <template v-else>
+                {{ df.format(dateRange.start.toDate(getLocalTimeZone())) }}
+              </template>
+            </template>
             <template v-else>
-              {{ df.format(dateRange.start.toDate(getLocalTimeZone())) }}
+              Scegli un range di date
             </template>
-          </template>
-          <template v-else>
-            Scegli un range di date
-          </template>
-        </UButton>
+          </UButton>
 
-        <template #content>
-          <UCalendar v-model="dateRange" class="p-2" :ui="{ body: 'flex flex-row' }" paged-navigation
-            :number-of-months="$device.isMobile ? 1 : 3" range preventDeselect :week-starts-on="1"
-            :max-value="today(getLocalTimeZone())" />
-        </template>
-      </UPopover>
+          <template #content>
+            <UCalendar v-model="dateRange" class="p-2" :ui="{ body: 'flex flex-row' }" paged-navigation
+              :number-of-months="$device.isMobile ? 1 : 3" range preventDeselect :week-starts-on="1"
+              :max-value="today(getLocalTimeZone())" />
+          </template>
+        </UPopover>
+        <UButton variant="subtle" color="neutral" @click="shiftMonth(false, false, 1)"
+          icon="lucide:arrow-left-from-line" />
+        <UButton variant="subtle" color="neutral" @click="shiftMonth(false, true, 1)"
+          icon="lucide:arrow-right-from-line" />
+      </UButtonGroup>
 
       <UInput :model-value="table?.tableApi?.getColumn('username')?.getFilterValue() as string"
         placeholder="Filtra username..."
@@ -49,7 +60,7 @@
       loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
     <UTable v-else-if="logAccessi.length" :data="logAccessi" :columns="logColumns" v-model:global-filter="globalFilter"
       v-model:column-filters="columnFilters" sticky ref="table"
-      class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2"
+      class="max-h-[55svh] xl:max-h-11/12 bg-background-top rounded-lg p-2"
       :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
 
     <div class="mt-4 mb-2.5 xl:mt-8 xl:mb-0 flex items-center justify-center gap-x-5">
@@ -138,6 +149,17 @@ async function fetchLogs() {
     console.error('Errore fetch logs:', e)
   } finally {
     loading.value = false
+  }
+}
+
+const shiftMonth = (start: boolean, forward: boolean, months: number) => {
+  if (start) {
+    if (forward) dateRange.value = { start: dateRange.value.start.add({ months: months }), end: dateRange.value.end }
+    else dateRange.value = { start: dateRange.value.start.subtract({ months: months }), end: dateRange.value.end }
+  }
+  else {
+    if (forward) dateRange.value = { start: dateRange.value.start, end: dateRange.value.end.add({ months: months }) }
+    else dateRange.value = { start: dateRange.value.start, end: dateRange.value.end.subtract({ months: months }) }
   }
 }
 
