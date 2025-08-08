@@ -32,10 +32,10 @@
                         </template>
                         <template #footer>
                             <p class="w-full text-sm">remoteGATE {{ version }}</p>
-                            <div class="flex flex-row w-full h-5">
+                            <NuxtLink class="flex flex-row w-full h-5" to="https://www.criotherm.com" target="_blank">
                                 <NuxtImg src="/images/poweredbyCZplus.png" alt="powered by CZplus"
                                     class="dark:bg-foreground" format="webp" />
-                            </div>
+                            </NuxtLink>
                         </template>
                     </USlideover>
                     <!-- <div v-if="!$device.isMobile" id="navigation"
@@ -46,13 +46,16 @@
                     <NuxtImg :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`" alt="Logo Remotegate"
                         class="max-h-full lg:mr-8 py-1" format="webp" />
                     <div v-if="!$device.isMobile"
-                        class="absolute top-0 right-0 lg:right-18 h-full flex flex-row items-center gap-x-12">
-                        <NuxtTime :datetime="dataNow" locale="it-IT" weekday="long" day="2-digit" month="2-digit"
-                            hour-cycle="h24" hour="2-digit" minute="2-digit" second="2-digit" />
-                        <div v-if="utenteInSession.length" class="flex flex-row items-center gap-x-2">
-                            <p>{{ utenteInSession }}</p>
+                        class="absolute top-0 right-0 lg:right-24 h-full flex flex-row items-center gap-x-2.5">
+                        <UBadge v-if="utenteInSession.length" variant="soft" color="neutral" size="lg"
+                            class="flex flex-row items-center gap-x-0.5">
                             <Icon name="lucide:user" />
-                        </div>
+                            <p>{{ utenteInSession }}</p>
+                        </UBadge>
+                        <UBadge variant="soft" color="neutral">
+                            <NuxtTime :datetime="dataNow" locale="it-IT" hour-cycle="h24" hour="2-digit"
+                                minute="2-digit" />
+                        </UBadge>
                     </div>
                 </nav>
             </div>
