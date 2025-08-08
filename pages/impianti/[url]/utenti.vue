@@ -54,6 +54,9 @@
 								<p class="font-semibold text-sm text-ellipsis line-clamp-1">
 									{{ utente.data?.nome }} {{ utente.data?.cognome }}
 								</p>
+								<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
+								<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+								</NuxtLink>
 							</template>
 						</UCard>
 						<UButton v-if="utentiAssociatiFiltrati.length > 10" variant="solid" size="lg"
@@ -98,6 +101,9 @@
 								<p class="font-semibold text-sm text-ellipsis line-clamp-1">
 									{{ utente.data?.nome }} {{ utente.data?.cognome }}
 								</p>
+								<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
+								<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+								</NuxtLink>
 							</template>
 						</UCard>
 						<UButton v-if="utentiAssociabiliFiltrati.length > 10" variant="solid" size="lg"
@@ -145,6 +151,9 @@
 							<p class="font-semibold text-sm text-ellipsis line-clamp-1">
 								{{ utente.data?.nome }} {{ utente.data?.cognome }}
 							</p>
+							<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
+								<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+							</NuxtLink>
 						</template>
 					</UCard>
 					<UButton v-if="utentiAssociatiFiltrati.length > 15" variant="solid" size="lg"
@@ -190,6 +199,9 @@
 							<p class="font-semibold text-sm text-ellipsis line-clamp-1">
 								{{ utente.data?.nome }} {{ utente.data?.cognome }}
 							</p>
+							<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
+								<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+							</NuxtLink>
 						</template>
 					</UCard>
 					<UButton v-if="utentiAssociabiliFiltrati.length > 15" variant="solid" size="lg"
@@ -210,6 +222,7 @@ import { useRoute } from 'vue-router'
 
 const toast = useToast()
 const route = useRoute()
+const user = useUserStore()
 const loading = ref(true)
 const nomeImpianto = ref('')
 

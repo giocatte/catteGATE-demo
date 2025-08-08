@@ -10,7 +10,7 @@
                 @click="eliminaUtente(utente?.username)" />
         </div>
         <h1 class="title">Modifica Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email
-        }}</span></h1>
+                }}</span></h1>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
             <UContainer>
@@ -44,7 +44,8 @@
                     </UFormField>
                     <UFormField label="Password" v-if="user.isSuperAdmin && user.username != username">
                         <UInput v-model="form.nuovaPassword" placeholder="Password" size="lg"
-                            :type="showPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
+                            :type="showPassword ? 'text' : 'password'" class="w-full"
+                            :ui="{ trailing: 'pe-1', base: 'no-edge-eye' }" >
                             <template #trailing>
                                 <UButton ref="showPasswordBtn" color="neutral" variant="link" size="sm"
                                     :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"

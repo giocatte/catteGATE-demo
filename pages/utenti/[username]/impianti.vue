@@ -55,6 +55,9 @@
 										<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
 											:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
 									</div>
+									<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
+										<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+									</NuxtLink>
 								</template>
 							</UCard>
 						</UChip>
@@ -99,6 +102,9 @@
 										<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
 											:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
 									</div>
+									<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
+										<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+									</NuxtLink>
 								</template>
 							</UCard>
 						</UChip>
@@ -149,6 +155,9 @@
 									<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
 										:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
 								</div>
+								<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
+									<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+								</NuxtLink>
 							</template>
 						</UCard>
 					</UChip>
@@ -197,6 +206,9 @@
 									<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
 										:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
 								</div>
+								<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
+									<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+								</NuxtLink>
 							</template>
 						</UCard>
 					</UChip>
@@ -217,6 +229,7 @@
 import type { AccordionItem } from '@nuxt/ui'
 
 const route = useRoute()
+const user = useUserStore()
 const username = route.params.username as string
 const loading = ref(true)
 const impiantiAssociati = ref<any[]>([])

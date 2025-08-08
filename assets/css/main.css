@@ -30,7 +30,7 @@
 }
 
 .backLink {
-  @apply xl:text-lg text-highlighted hover:text-secondary-800 hover:dark:text-primary-600 flex items-center justify-start my-2;
+  @apply xl:text-lg text-highlighted hover:text-secondary-800 hover:dark:text-primary-600 flex items-center justify-start my-2 cursor-pointer;
 }
 
 .button {

@@ -9,8 +9,7 @@
         </div>
 
         <div v-if="!token">
-            <form @submit.prevent="requestReset"
-                class="xl:max-w-3xl mx-auto flex flex-col gap-5">
+            <form @submit.prevent="requestReset" class="xl:max-w-3xl mx-auto flex flex-col gap-5">
                 <UFormField label="Inserisci l'email associata al tuo utente" required class="col-span-2">
                     <UInput v-model="email" placeholder="Email" class="w-full" required />
                 </UFormField>
@@ -29,7 +28,8 @@
                 class="max-w-3xl flex flex-col lg:grid xl:grid-cols-3 lg:items-end gap-3">
                 <UFormField label="Nuova password" required class="col-span-2">
                     <UInput required v-model="password" placeholder="Nuova password" size="lg"
-                        :type="showPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
+                        :type="showPassword ? 'text' : 'password'" class="w-full"
+                        :ui="{ trailing: 'pe-1', base: 'no-edge-eye' }">
                         <template #trailing>
                             <UButton color="neutral" variant="link" size="sm"
                                 :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"

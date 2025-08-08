@@ -56,18 +56,24 @@
     <p class="found">{{ `Utenti trovati: ${utentiFiltrati.length}` }}</p>
 
 
-    <div v-if="utentiFiltrati && utentiFiltrati.length"
-      class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-8">
+    <div v-if="utentiFiltrati && utentiFiltrati.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
+      :class="utentiFiltrati.length > 3 ? 'xl:grid-cols-4' : utentiFiltrati.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
       <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{
         root: 'bg-background-top/90 divide-none rounded-xl border-px',
-        header: 'relative p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
-        body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
-        footer: 'p-2 sm:px-8 lg:py-4'
+        header: 'relative p-1.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+        body: 'p-1.5 sm:px-5 lg:py-4 overflow-hidden grid grid-cols-12',
+        footer: 'p-2 sm:px-5 lg:py-4'
       }">
         <template #header>
-          <UTooltip :text="utente.email">
-            <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-full">{{ utente.email }}</p>
-          </UTooltip>
+          <div class="flex flex-row items-center justify-start gap-1 max-w-full">
+            <UTooltip :text="utente.categoria">
+              <Icon size="16" name="lucide:user-round"
+                :class="utente.categoria === 'Utente' ? 'text-default' : utente.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
+            </UTooltip>
+            <UTooltip :text="utente.email">
+              <p class="xl:text-lg font-semibold text-ellipsis line-clamp-1 max-w-full">{{ utente.email }}</p>
+            </UTooltip>
+          </div>
           <p class="text-xs xl:text-sm">{{ utente.nome }} {{ utente.cognome }}
           </p>
         </template>

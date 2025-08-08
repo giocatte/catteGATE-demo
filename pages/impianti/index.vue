@@ -80,9 +80,9 @@
         inset :ui="{ base: 'ring-0 top-2.5 right-2.5 size-4 xl:size-6' }">
         <UCard variant="soft" :ui="{
           root: 'w-full h-full bg-background-top/90 divide-none rounded-xl border-px',
-          header: 'relative p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
-          body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
-          footer: 'p-2 sm:px-8 lg:py-4'
+          header: 'relative p-1.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+          body: 'p-1.5 sm:px-5 lg:py-4 overflow-hidden grid grid-cols-12',
+          footer: 'p-2 sm:px-5 lg:py-4'
         }">
           <template #header>
             <UTooltip :text="impianto.nome">
@@ -103,8 +103,10 @@
                   {{ impianto.stato }}
                 </span>
               </p>
-              <p class="text-sm">Scadenza: <span class="font-semibold" v-if="impianto.scadenzaimpianto">{{ new
-                DateFormatter('it-IT').format(new Date(impianto.scadenzaimpianto)) }}</span></p>
+              <p class="text-sm">Scadenza:
+                <NuxtTime v-if="impianto.scadenzaimpianto" class="font-semibold" :datetime="impianto.scadenzaimpianto" locale="it-IT" date-style="long" />
+                <span v-else>nessuna</span>
+              </p>
               <p v-if="user.isAdmin" class="text-sm">
                 Cliente: <span class="font-semibold" v-if="impianto.cliente">{{ impianto.cliente }}</span></p>
               <p v-if="user.isAdmin" class="text-sm">
@@ -139,8 +141,8 @@
             <div class="flex flex-row items-center justify-evenly gap-x-2">
               <p class="text-md" v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
               <p class="text-sm" v-if="impianto?.inizio_collegamento">
-                Inizio collegamento: {{ new DateFormatter('it-IT').format(new Date(impianto.inizio_collegamento))
-                }}
+                Inizio collegamento:
+                <NuxtTime :datetime="impianto.inizio_collegamento" locale="it-IT" />
               </p>
             </div>
           </template>
@@ -159,6 +161,7 @@ import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
 import { DateFormatter } from '@internationalized/date'
 import { useFiltersStore } from '@/stores/filters'
+import { form } from '#build/ui'
 
 const user = useUserStore()
 const config = useRuntimeConfig()

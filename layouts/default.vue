@@ -31,21 +31,28 @@
                                 :ui="{ link: 'not-data-active:text-default/65' }" />
                         </template>
                         <template #footer>
-                            <p class="w-full text-sm">remoteGATE {{version}}</p>
+                            <p class="w-full text-sm">remoteGATE {{ version }}</p>
                             <div class="flex flex-row w-full h-5">
                                 <NuxtImg src="/images/poweredbyCZplus.png" alt="powered by CZplus"
                                     class="dark:bg-foreground" format="webp" />
                             </div>
                         </template>
                     </USlideover>
-                    <ClientOnly>
-                        <NuxtImg :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`"
-                            alt="Logo Remotegate" class="max-h-full lg:mr-8 py-1" format="webp" />
-                    </ClientOnly>
-                    <div v-if="!$device.isMobile && utenteInSession.length"
-                        class="absolute top-0 right-0 lg:right-18 h-full flex flex-row items-center justify-center gap-x-2">
-                        <p>{{ utenteInSession }}</p>
-                        <Icon name="lucide:user" />
+                    <!-- <div v-if="!$device.isMobile" id="navigation"
+                        class="absolute top-0 left-16 flex flex-row items-center">
+                        <Icon @click="$router.back()" class="cursor-pointer" size="24" name="lucide:chevron-left" />
+                        <Icon @click="$router.forward()" class="cursor-pointer" size="24" name="lucide:chevron-right" />
+                    </div> -->
+                    <NuxtImg :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`" alt="Logo Remotegate"
+                        class="max-h-full lg:mr-8 py-1" format="webp" />
+                    <div v-if="!$device.isMobile"
+                        class="absolute top-0 right-0 lg:right-18 h-full flex flex-row items-center gap-x-12">
+                        <NuxtTime :datetime="dataNow" locale="it-IT" weekday="long" day="2-digit" month="2-digit"
+                            hour-cycle="h24" hour="2-digit" minute="2-digit" second="2-digit" />
+                        <div v-if="utenteInSession.length" class="flex flex-row items-center gap-x-2">
+                            <p>{{ utenteInSession }}</p>
+                            <Icon name="lucide:user" />
+                        </div>
                     </div>
                 </nav>
             </div>
@@ -90,6 +97,15 @@ import { computed } from 'vue'
 import { getNavigationItems } from '~/composables/navigationItems.client'
 import Particles from '~/components/Particles.vue'
 
+const route = useRoute()
+const pathsToExclude = ['/login', '/passwordReset']
+
+const dataNow = ref(Date.now())
+let clockInterval: NodeJS.Timeout;
+
+const user = useUserStore()
+const utenteInSession = ref('')
+
 const colorMode = useColorMode()
 const isDark = computed({
     get() {
@@ -100,11 +116,19 @@ const isDark = computed({
     }
 })
 
-const route = useRoute()
-const pathsToExclude = ['/login', '/passwordReset']
-
-const user = useUserStore()
-const utenteInSession = ref('')
+onMounted(() => {
+    clockInterval = setInterval(() => {
+        dataNow.value = Date.now()
+    }, 1000);
+    if (colorMode.value !== colorMode.preference) {
+        colorMode.preference = colorMode.value
+    }
+    if (user?.username.length) getUserInfo()
+    // tenantSwitchTheme()
+})
+onUnmounted(() => {
+    clearInterval(clockInterval)
+})
 
 const openSlider = ref(!useDevice().isMobile)
 defineShortcuts({
@@ -113,14 +137,6 @@ defineShortcuts({
 })
 
 const toggleSlider = (() => openSlider.value = !openSlider.value)
-
-onMounted(() => {
-    if (colorMode.value !== colorMode.preference) {
-        colorMode.preference = colorMode.value
-    }
-    if (user?.username.length) getUserInfo()
-    // tenantSwitchTheme()
-})
 
 const emit = defineEmits(['close'])
 const navigationItems = computed(() => getNavigationItems((event, ...args) => {

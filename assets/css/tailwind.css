@@ -73,7 +73,7 @@ span.ring-0.bg-inverted{
   --ui-primary: #7ba650;
   --background-top: #ffffff;
   --sidebar: #eaf0e2;
-  --ui-text: oklch(13.441% 0.00002 271.152);
+  --ui-text: #080808;
   --color-btn: #ffffff;
   --text-btn: #2a860e;
   --color-btn-hover: #ffffff;
@@ -113,11 +113,11 @@ span.ring-0.bg-inverted{
 }
 
 .dark {
-  --background: oklch(0.13 0.028 261.692);
+  --background: #030712;
   --ui-primary: #78aa32;
   --background-top: #4a6b1b;
-  --foreground: oklch(98.463% 0.00181 249.248);
-  --ui-text: oklch(98.463% 0.00181 249.248);
+  --foreground: #f9fafb;
+  --ui-text: #f9fafb;
   --color-btn: #3c5816;
   --text-btn: #ffffff;
   --color-btn-hover: #81c522;
@@ -161,19 +161,19 @@ span.ring-0.bg-inverted{
   --ui-primary: #be2121;
   --background-top: #ffffff;
   --sidebar: #eaf0e2;
-  --ui-text: oklch(13.441% 0.00002 271.152);
+  --ui-text: #080808;
   --color-btn: #ffd105;
   --text-btn: #ff00b3;
   --color-btn-hover: #ffd105b0;
   --text-btn-hover: #ec4ffa;
 }
 :root[data-theme="clivet"].dark {
-  --background: oklch(16.138% 0.04129 260.29);
-  --ui-primary: #78aa32;
-  --background-top: #4a6b1b;
-  --sidebar: oklch(0.21 0.034 264.665);
-  --foreground: oklch(98.463% 0.00181 249.248);
-  --ui-text: oklch(98.463% 0.00181 249.248);
+  --background: #040d1f;
+  --ui-primary: #be2121;
+  --background-top: #a52020;
+  --sidebar: #101828;
+  --foreground: #f9fafb;
+  --ui-text: #f9fafb;
   --color-btn: #3c5816;
   --text-btn: #ffffff;
   --color-btn-hover: #81c522;
@@ -185,19 +185,19 @@ span.ring-0.bg-inverted{
   --ui-primary: #41d8d8;
   --background-top: #ffffff;
   --sidebar: #eaf0e2;
-  --ui-text: oklch(13.441% 0.00002 271.152);
+  --ui-text: #080808;
   --color-btn: #f80707;
   --text-btn: #ffffff;
   --color-btn-hover: #ffffff;
   --text-btn-hover: #0004ff;
 }
 :root[data-theme="criomega"].dark {
-  --background: oklch(16.138% 0.04129 260.29);
-  --ui-primary: #78aa32;
-  --background-top: #4a6b1b;
-  --sidebar: oklch(0.21 0.034 264.665);
-  --foreground: oklch(98.463% 0.00181 249.248);
-  --ui-text: oklch(98.463% 0.00181 249.248);
+  --background: #03102c;
+  --ui-primary: #41d8d8;
+  --background-top: #1a80c4;
+  --sidebar: #101828;
+  --foreground: #f9fafb;
+  --ui-text: #f9fafb;
   --color-btn: #3c5816;
   --text-btn: #ffffff;
   --color-btn-hover: #81c522;
