@@ -1,9 +1,13 @@
 <template>
   <div class="contenitore_main">
     <div class="flex flex-row justify-between">
-      <NuxtLink to="/impianti" class="backLink">
+      <NuxtLink v-if="daStessaCategoria" to="/impianti" class="backLink">
         <Icon name="ion:arrow-back" />
         Torna alla lista impianti
+      </NuxtLink>
+      <NuxtLink v-else :to="prevRoute" class="backLink">
+        <Icon name="ion:arrow-back" />
+        Torna indietro
       </NuxtLink>
       <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error" variant="solid"
         class="font-semibold shadow-2xl hover:shadow-xs dark:text-default"
@@ -103,6 +107,12 @@ const calendarioScadenza = shallowRef(parseDate('2099-12-31'))
 
 const route = useRoute()
 const router = useRouter()
+const prevRoute = router.options.history.state.back?.toString()
+const daStessaCategoria = computed(() => {
+  if (!prevRoute) return false
+  else if (route.path.includes(prevRoute)) return true
+  return false
+})
 const url = route.params.url as string
 const toast = useToast()
 
@@ -241,14 +251,12 @@ async function salvaModifiche() {
         icon: 'ion:warning-outline'
       });
     } else {
-      router.push('/impianti')
       toast.add({
         title: 'Modifiche salvate',
         description: `Impianto "${url}" modificato con successo.`,
         color: 'success',
         icon: 'ion:checkmark-circle-outline'
       });
-      router.push('/impianti')
     }
   }
 }

@@ -22,8 +22,11 @@
 
         <p class="found">{{ `Certificati trovati: ${!loading ? adminToggle ? totalAdmin : total : ''}` }}</p>
 
-        <UTable v-if="loading" :data="caricamentoItems" :columns="certificatiColumns" loading loading-color="primary"
-            loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
+        <UTable v-if="loading && !adminToggle" :data="caricamentoItems" :columns="certificatiColumns" loading
+            loading-color="primary" loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
+        <UTable v-else-if="loading && adminToggle" :data="caricamentoItemsAdmin" :columns="certificatiColumns" loading
+            loading-color="primary" loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
+
         <UTable v-if="!loading && certificatiFirmati.length" v-show="!adminToggle" sticky :data="certificatiFirmati"
             :columns="certificatiColumns" class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2"
             :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
@@ -190,6 +193,7 @@ async function revocaCertificato(cert: any) {
 
 
 const caricamentoItems = computed(() => Array.from({ length: pageSize.value }, () => Items.value))
+const caricamentoItemsAdmin = computed(() => Array.from({ length: pageSizeAdmin.value }, () => Items.value))
 const Items = ref({
     Serial: '1000',
     Cn: 'RemoteGATE VPN Server - Impianti',

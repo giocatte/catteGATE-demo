@@ -27,6 +27,7 @@ export const useFiltersStore = defineStore('filters', {
         },
         dispositivi: {
             serialeMac: '',
+            online: OnlineStatus.Tutti as OnlineStatus,
             stato: [] as string[],
             sito: [] as string[],
             pagina: 1
@@ -56,7 +57,7 @@ export const useFiltersStore = defineStore('filters', {
                     this.utenti = { email: '', username: '', nome: '', cognome: '', societa: '', categoria: [] }
                     break;
                 case 'dispositivi':
-                    this.dispositivi = { serialeMac: '', stato: [], sito: [], pagina: 1 }
+                    this.dispositivi = { serialeMac: '', online: OnlineStatus.Tutti, stato: [], sito: [], pagina: 1 }
                     break;
                 case 'logsAccessi':
                     this.logsAccessi = { sito: '', generale: '', pagina: 1, pageSize: useDevice().isMobile ? 15 : 15, dateRange: { start: '', end: '' } }

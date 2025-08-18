@@ -67,17 +67,18 @@
       </template>
     </UCollapsible>
 
+    <p class="found mb-10">{{ `Impianti trovati: ${loading ? '' : currentImpianti.length}` }}
+      <Icon v-if="loading" name="eos-icons:three-dots-loading" />
+    </p>
+
     <div v-if="loading" class="text-center">
       <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
     </div>
 
-    <p class="found mb-10">{{ `Impianti trovati: ${currentImpianti.length}` }}
-    </p>
-
-    <div v-if="currentImpianti && currentImpianti.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
+    <div v-if="!loading && currentImpianti && currentImpianti.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
       :class="currentImpianti.length > 3 ? 'xl:grid-cols-4' : currentImpianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
       <UChip v-for="impianto in currentImpianti" :key="impianto.url" :color="impianto.ip_vpn ? 'success' : 'neutral'"
-        inset :ui="{ base: 'ring-0 top-2.5 right-2.5 size-4 xl:size-6' }">
+        inset :ui="{ base: 'ring-0 top-1.5 xl:top-2.5 right-1.5 xl:right-5 size-4 xl:size-6' }">
         <UCard variant="soft" :ui="{
           root: 'w-full h-full bg-background-top/90 divide-none rounded-xl border-px',
           header: 'relative p-1.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
@@ -104,7 +105,8 @@
                 </span>
               </p>
               <p class="text-sm">Scadenza:
-                <NuxtTime v-if="impianto.scadenzaimpianto" class="font-semibold" :datetime="impianto.scadenzaimpianto" locale="it-IT" date-style="long" />
+                <NuxtTime v-if="impianto.scadenzaimpianto" class="font-semibold" :datetime="impianto.scadenzaimpianto"
+                  locale="it-IT" date-style="long" />
                 <span v-else>nessuna</span>
               </p>
               <p v-if="user.isAdmin" class="text-sm">
@@ -112,18 +114,24 @@
               <p v-if="user.isAdmin" class="text-sm">
                 Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
               <p class="text-sm">
-                <NuxtImg v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
-                  :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block" format="webp" />
-                <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
+                <UTooltip :text="`Tipo impianto: ${impianto.tipoimpianto}`" arrow
+                  :content="{ align: 'center', side: 'right' }">
+                  <NuxtImg v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
+                    :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block" format="webp" />
+                  <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
+                </UTooltip>
               </p>
             </div>
             <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
-              <a v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
-                :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
-                <UBadge icon="lucide:arrow-up-right" variant="solid"
-                  class="size-16 rounded-lg p-2 bg-background text-background-top"
-                  :ui="{ leadingIcon: 'w-full h-full' }" />
-              </a>
+              <UTooltip text="Accedi alla supervisione dell'impianto" arrow>
+                <NuxtLink v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
+                  :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
+                  <UBadge icon="lucide:arrow-up-right" variant="solid"
+                    class="size-16 rounded-lg p-2 text-background-top"
+                    :class="impianto.ip_vpn ? 'bg-background cursor-pointer' : 'bg-background/50 cursor-default'"
+                    :ui="{ leadingIcon: 'w-full h-full' }" />
+                </NuxtLink>
+              </UTooltip>
               <div class="flex flex-row gap-x-2 items-center justify-center">
                 <ULink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
                   <UBadge icon="lucide:pencil" size="lg" variant="solid" color="warning"
@@ -139,7 +147,7 @@
 
           <template #footer v-if="user.isSuperAdmin && impianto?.ip_vpn">
             <div class="flex flex-row items-center justify-evenly gap-x-2">
-              <p class="text-md" v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
+              <p v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
               <p class="text-sm" v-if="impianto?.inizio_collegamento">
                 Inizio collegamento:
                 <NuxtTime :datetime="impianto.inizio_collegamento" locale="it-IT" />
@@ -159,9 +167,7 @@ definePageMeta({
 
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
-import { DateFormatter } from '@internationalized/date'
 import { useFiltersStore } from '@/stores/filters'
-import { form } from '#build/ui'
 
 const user = useUserStore()
 const config = useRuntimeConfig()

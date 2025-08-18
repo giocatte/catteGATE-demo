@@ -54,7 +54,9 @@
 
     <!-- <USeparator :label="`Log trovati: ${!loading ? total : ''}`"
             :ui="{ border: 'border-transparent', label: 'text-background-top' }" /> -->
-    <p class="found">{{ `Log trovati: ${!loading ? total : ''}` }}</p>
+    <p class="found">{{ `Log trovati: ${loading ? '' : total}` }}
+      <Icon v-if="loading" name="eos-icons:three-dots-loading" />
+    </p>
 
     <UTable v-if="loading" :data="caricamentoItems" :columns="logColumns" loading loading-color="primary"
       loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
