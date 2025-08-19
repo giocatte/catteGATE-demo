@@ -11,7 +11,8 @@
         <div class="flex flex-col items-center justify-center lg:flex-row gap-4">
             <ClientOnly>
                 <USwitch v-model="onlineRouter" :default-value="onlineRouter" class="w-fit flex-1/12" label="Online"
-                    :loading="loading" color="neutral" unchecked-icon="lucide:wifi-off" checked-icon="lucide:wifi" size="xl" />
+                    :loading="loading" color="neutral" unchecked-icon="lucide:wifi-off" checked-icon="lucide:wifi"
+                    size="xl" />
                 <template #fallback>
                     <div class="flex-1/12" />
                 </template>
@@ -30,9 +31,7 @@
                 :ui="{ input: 'pl-7' }" />
         </div>
 
-        <p class="found mb-10">{{ `Dispositivi trovati: ${loading ? '' : total}` }}
-            <Icon v-if="loading" name="eos-icons:three-dots-loading" />
-        </p>
+        <p class="found mb-10">{{ `Dispositivi trovati: ${loading ? '' : total}` }}</p>
 
         <div v-if="loading" class="text-center">
             <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
@@ -71,7 +70,7 @@
                                 Sito assegnato: <span class="font-semibold" v-if="router.sito">{{ router.sito }}</span>
                             </p>
                             <p v-if="router.ip_vpn">Indirizzo Ip Lan: <span class="font-semibold">{{ router.ip_vpn
-                            }}</span>
+                                    }}</span>
                             </p>
                             <p v-if="router.inizio_collegamento">
                                 Inizio collegamento:

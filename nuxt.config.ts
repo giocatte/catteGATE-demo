@@ -67,7 +67,7 @@ export default defineNuxtConfig({
   },
   icon: {
     serverBundle: {
-      collections: ['ion', 'lucide', 'eos-icons']
+      collections: ['ion', 'lucide']
     }
   },
   pwa: {

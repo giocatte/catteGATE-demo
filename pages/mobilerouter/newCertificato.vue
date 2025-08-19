@@ -115,6 +115,7 @@ const approveCert = async (cert: Certificato, approve: boolean) => {
 
         if (res.success === true) {
             const serial = res?.data.serial > 0 ? res.data.serial : null
+            cert.serial = serial?.toString() || ''
             toast.add({
                 title: 'Certificato approvato',
                 description: `Il certificato per MAC='${cert.cn}' è stato approvato con successo.\nIl download del Certificato Firmato con Seriale='${serial}' dovrebbe ora cominciare...`,

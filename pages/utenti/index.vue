@@ -46,15 +46,14 @@
       </template>
     </UCollapsible>
 
-    <p class="found mb-10">{{ `Utenti trovati: ${loading ? '' : utentiFiltrati.length}` }}
-      <Icon v-if="loading" name="eos-icons:three-dots-loading" />
-    </p>
+    <p class="found mb-10">{{ `Utenti trovati: ${loading ? '' : utentiFiltrati.length}` }}</p>
 
     <div v-if="loading" class="text-center">
       <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
     </div>
 
-    <div v-if="!loading && utentiFiltrati && utentiFiltrati.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
+    <div v-if="!loading && utentiFiltrati && utentiFiltrati.length"
+      class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
       :class="utentiFiltrati.length > 3 ? 'xl:grid-cols-4' : utentiFiltrati.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
       <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{
         root: 'bg-background-top/90 divide-none rounded-xl border-px',

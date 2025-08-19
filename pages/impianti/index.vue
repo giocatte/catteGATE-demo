@@ -67,9 +67,7 @@
       </template>
     </UCollapsible>
 
-    <p class="found mb-10">{{ `Impianti trovati: ${loading ? '' : currentImpianti.length}` }}
-      <Icon v-if="loading" name="eos-icons:three-dots-loading" />
-    </p>
+    <p class="found mb-10">{{ `Impianti trovati: ${loading ? '' : currentImpianti.length}` }} </p>
 
     <div v-if="loading" class="text-center">
       <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
