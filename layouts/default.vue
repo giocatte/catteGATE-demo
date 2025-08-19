@@ -14,7 +14,7 @@
                     <USlideover :dismissible="!$device.isDesktop" :overlay="!$device.isDesktop"
                         :modal="!$device.isDesktop" v-model:open="openSlider" @close="toggleSlider()"
                         close-icon="lucide:x" side="left"
-                        :ui="{ content: 'bg-sidebar max-w-[75vw] lg:min-w-2xs lg:max-w-[15vw]', header: 'min-h-10 py-0 items-center', close: 'top-auto mr-1 cursor-pointer', footer: 'block' }">
+                        :ui="{ content: 'bg-sidebar max-w-[75vw] lg:min-w-2xs lg:max-w-[15vw]', header: 'min-h-10 py-0 items-center sm:px-4', body: 'sm:p-4', close: 'top-auto mr-1 cursor-pointer', footer: 'block' }">
                         <template #title>
                             <ClientOnly v-if="!colorMode?.forced">
                                 <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral"

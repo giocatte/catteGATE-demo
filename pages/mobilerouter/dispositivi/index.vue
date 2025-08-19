@@ -107,6 +107,7 @@ import { useFiltersStore } from '@/stores/filters'
 const filtriDispositivi = useFiltersStore().dispositivi
 
 const serialeMac = ref(filtriDispositivi.serialeMac)
+const onlineRouter = ref(filtriDispositivi.online)
 const selectedStato = ref(filtriDispositivi.stato)
 const selectedSito = ref(filtriDispositivi.sito)
 const page = ref(filtriDispositivi.pagina)
@@ -116,23 +117,22 @@ watch(serialeMac, (val) => filtriDispositivi.serialeMac = val)
 watch(selectedStato, (val) => filtriDispositivi.stato = val)
 watch(selectedSito, (val) => filtriDispositivi.sito = val)
 watch(page, (val) => filtriDispositivi.pagina = val)
+watch(onlineRouter, (val) => {
+    page.value = 1
+    filtriDispositivi.online = val
+})
 
 const routerList = ref<any[]>([])
 const total = ref(0)
 const loading = ref(false)
 
-const onlineRouter = ref(false)
-watch(onlineRouter, () => {
-    page.value = 1
-    fetchRouters()
-})
 
 const autocomplete = ref({
     stato: [] as string[],
     sito: [] as string[],
 })
 
-watch([serialeMac, selectedSito, selectedStato, page, pageSize], fetchRouters)
+watch([serialeMac, onlineRouter, selectedSito, selectedStato, page, pageSize], fetchRouters)
 
 const { start, finish } = useLoadingIndicator()
 onMounted(() => {

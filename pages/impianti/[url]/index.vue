@@ -88,6 +88,18 @@
 
           <UButton type="submit" label="Salva impianto" color="success" variant="solid" size="xl" class="btn submit"
             icon="ion:checkmark-circle-outline" />
+
+          <div class="justify-center lg:justify-self-center lg:col-span-2 mt-12 flex flex-row gap-x-10">
+            <NuxtLink :to="`/impianti/${url}/utenti`">
+              <UBadge label="Gestisci utenti" icon="lucide:users-round" size="lg" variant="solid" color="info"
+                class=" text-foreground" />
+            </NuxtLink>
+            <NuxtLink v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
+              :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
+              <UBadge label="Vai al supervisore" size="lg" variant="solid" color="primary" class=" text-foreground"
+                icon="lucide:external-link" />
+            </NuxtLink>
+          </div>
         </form>
       </UContainer>
     </div>
@@ -97,8 +109,7 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { reactive } from 'vue'
-import { DateFormatter, getLocalTimeZone, parseDate, today } from '@internationalized/date'
-import ConfirModal from '~/components/ConfirModal.vue'
+import { DateFormatter, getLocalTimeZone, parseDate } from '@internationalized/date'
 
 const df = new DateFormatter('it-IT', {
   dateStyle: 'medium'
@@ -113,6 +124,7 @@ const daStessaCategoria = computed(() => {
   else if (route.path.includes(prevRoute)) return true
   return false
 })
+const config = useRuntimeConfig()
 const url = route.params.url as string
 const toast = useToast()
 
