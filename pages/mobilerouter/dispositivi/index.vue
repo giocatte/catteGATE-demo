@@ -11,7 +11,7 @@
         <div class="flex flex-col items-center justify-center lg:flex-row gap-4">
             <ClientOnly>
                 <USwitch v-model="onlineRouter" :default-value="onlineRouter" class="w-fit flex-1/12" label="Online"
-                    :loading="loading" unchecked-icon="lucide:wifi-off" checked-icon="lucide:wifi" size="xl" />
+                    :loading="loading" color="neutral" unchecked-icon="lucide:wifi-off" checked-icon="lucide:wifi" size="xl" />
                 <template #fallback>
                     <div class="flex-1/12" />
                 </template>
@@ -144,8 +144,6 @@ onMounted(() => {
     start({ force: true })
     fetchRouters()
     fetchAutocomplete()
-    console.log("onlineRouter", onlineRouter.value)
-    console.log("filtriDispositivi.online", filtriDispositivi.online)
 })
 
 async function fetchRouters() {
