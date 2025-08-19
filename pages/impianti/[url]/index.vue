@@ -89,7 +89,7 @@
           <UButton type="submit" label="Salva impianto" color="success" variant="solid" size="xl" class="btn submit"
             icon="ion:checkmark-circle-outline" />
 
-          <div class="justify-center lg:justify-self-center lg:col-span-2 mt-12 flex flex-row gap-x-10">
+          <!-- <div class="justify-center lg:justify-self-center lg:col-span-2 mt-12 flex flex-row gap-x-10">
             <NuxtLink :to="`/impianti/${url}/utenti`">
               <UBadge label="Gestisci utenti" icon="lucide:users-round" size="lg" variant="solid" color="info"
                 class=" text-foreground" />
@@ -99,7 +99,7 @@
               <UBadge label="Vai al supervisore" size="lg" variant="solid" color="primary" class=" text-foreground"
                 icon="lucide:external-link" />
             </NuxtLink>
-          </div>
+          </div> -->
         </form>
       </UContainer>
     </div>

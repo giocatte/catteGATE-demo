@@ -52,10 +52,10 @@
                             <Icon name="lucide:user" />
                             <p>{{ utenteInSession }}</p>
                         </UBadge>
-                        <UBadge variant="soft" color="neutral">
+                        <!-- <UBadge variant="soft" color="neutral">
                             <NuxtTime :datetime="dataNow" locale="it-IT" hour-cycle="h24" hour="2-digit"
                                 minute="2-digit" />
-                        </UBadge>
+                        </UBadge> -->
                     </div>
                 </nav>
             </div>

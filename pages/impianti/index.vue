@@ -75,7 +75,8 @@
       <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
     </div>
 
-    <div v-if="!loading && currentImpianti && currentImpianti.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
+    <div v-if="!loading && currentImpianti && currentImpianti.length"
+      class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
       :class="currentImpianti.length > 3 ? 'xl:grid-cols-4' : currentImpianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
       <UChip v-for="impianto in currentImpianti" :key="impianto.url" :color="impianto.ip_vpn ? 'success' : 'neutral'"
         inset :ui="{ base: 'ring-0 top-1.5 xl:top-2.5 right-1.5 xl:right-5 size-4 xl:size-6' }">
@@ -127,8 +128,7 @@
                 <NuxtLink v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
                   :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
                   <UBadge icon="lucide:arrow-up-right" variant="solid"
-                    class="size-16 rounded-lg p-2 text-background-top"
-                    :class="impianto.ip_vpn ? 'bg-background cursor-pointer' : 'bg-background/50 cursor-default'"
+                    class="size-16 rounded-lg p-2 text-background-top bg-background cursor-pointer"
                     :ui="{ leadingIcon: 'w-full h-full' }" />
                 </NuxtLink>
               </UTooltip>
