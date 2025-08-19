@@ -9,8 +9,13 @@
         <p class="found">Filtri di ricerca</p>
 
         <div class="flex flex-col items-center justify-center lg:flex-row gap-4">
-            <USwitch v-model="onlineRouter" class="w-fit flex-1/12" label="Online" :loading="loading"
-                unchecked-icon="lucide:wifi-off" checked-icon="lucide:wifi" size="xl" />
+            <ClientOnly>
+                <USwitch v-model="onlineRouter" :default-value="onlineRouter" class="w-fit flex-1/12" label="Online"
+                    :loading="loading" unchecked-icon="lucide:wifi-off" checked-icon="lucide:wifi" size="xl" />
+                <template #fallback>
+                    <div class="flex-1/12" />
+                </template>
+            </ClientOnly>
             <UInput v-model="serialeMac" placeholder="MAC o Seriale" autofocus class="w-full flex-3/12">
                 <template #trailing>
                     <UButton v-if="serialeMac.length" icon="lucide:x" @click="serialeMac = ''"
@@ -139,6 +144,8 @@ onMounted(() => {
     start({ force: true })
     fetchRouters()
     fetchAutocomplete()
+    console.log("onlineRouter", onlineRouter.value)
+    console.log("filtriDispositivi.online", filtriDispositivi.online)
 })
 
 async function fetchRouters() {

@@ -46,7 +46,7 @@
                     <NuxtImg :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`" alt="Logo Remotegate"
                         class="max-h-full lg:mr-8 py-1" format="webp" />
                     <div v-if="!$device.isMobile"
-                        class="absolute top-0 right-0 lg:right-24 h-full flex flex-row items-center gap-x-2.5">
+                        class="absolute top-0 right-0 lg:right-20 h-full flex flex-row items-center gap-x-2.5">
                         <UBadge v-if="utenteInSession.length" variant="soft" color="neutral" size="lg"
                             class="flex flex-row items-center gap-x-0.5">
                             <Icon name="lucide:user" />
