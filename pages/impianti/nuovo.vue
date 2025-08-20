@@ -1,3 +1,4 @@
+<!-- pages/impianti/nuovo.vue -->
 <template>
     <div class="contenitore_main">
         <div class="flex flex-col w-fit">
