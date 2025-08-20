@@ -12,8 +12,8 @@
                 class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
                 <UFormField required label="Router:">
                     <USelectMenu :items="availableRouters" v-model="nuovo.idmobilerouter"
-                        @change="nuovo.url = nuovo.idmobilerouter" value-key="maclaninterna" label-key="maclaninterna"
-                        class="w-full">
+                        @change="nuovo.url = `${nuovo.idmobilerouter}.remotegate.it`" value-key="maclaninterna"
+                        label-key="maclaninterna" class="w-full">
                         <template #item="{ item }">
                             <div class="flex flex-row items-center gap-x-3.5">
                                 <div>Mac interna:
@@ -36,12 +36,12 @@
                     <UInput required v-model="nuovo.nome" placeholder="Nome impianto" class="w-full" />
                 </UFormField>
                 <UFormField required label="URL impianto">
-                    <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end"
-                        :ui="{ base: 'ps-2.5' }">
-                        <template #leading>
-                            <p v-if="nuovo.url"><span class="text-transparent">{{ nuovo.url }}</span>.remotegate.it</p>
-                        </template>
-                    </UInput>
+                    <UButtonGroup class="w-full">
+                        <UInput required :disabled="!enableUrlEdit" v-model="nuovo.url" placeholder="URL impianto"
+                            class="w-full" />
+                        <UButton icon="lucide:pencil" @click="enableUrlEdit = !enableUrlEdit" color="neutral"
+                            variant="subtle" />
+                    </UButtonGroup>
                 </UFormField>
                 <UFormField label="Dettaglio URL">
                     <UInput v-model="nuovo.percorsoiniziale" placeholder="Dettaglio URL" class="w-full" />
@@ -60,10 +60,10 @@
                     </UInputMenu>
                 </UFormField>
                 <UFormField label="Commessa">
-                    <!-- <UInputMenu v-model="nuovo.commessa" create-item :items="commessaItems" class="w-full"
-                        @create="createCommessa" /> -->
-                    <UInput v-model="nuovo.commessa" v-maska="'####_##'" placeholder="0000_00" class="w-full"
-                        @change="nuovo.commessa = nuovo.commessa.replaceAll('-', '_')" />
+                    <UInputMenu v-model="nuovo.commessa" create-item :items="commessaItems" class="w-full"
+                        @create="createCommessa" />
+                    <!-- <UInput v-model="nuovo.commessa" v-maska="'####_##'" placeholder="0000_00" class="w-full"
+                        @change="nuovo.commessa = nuovo.commessa.replaceAll('-', '_')" /> -->
                 </UFormField>
                 <UFormField label="Cliente">
                     <UInputMenu v-model="nuovo.cliente" create-item :items="clienteItems" class="w-full"
@@ -144,7 +144,7 @@ function createCommessa(item: string) {
     commessaItems.value.push(item)
     nuovo.commessa = item
 }
-
+const enableUrlEdit = ref(false)
 
 const nuovo = reactive({
     nome: '',
@@ -205,6 +205,7 @@ const getAutocompleteFields = (async () => {
 
 async function inserisciNuovoImpianto() {
     nuovo.username = user.username
+    nuovo.url = nuovo.url.replace('.remotegate.it', '')
     const { data, error } = await useFetch('/api/remotegate/impianti', {
         method: 'POST',
         body: nuovo

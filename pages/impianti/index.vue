@@ -77,7 +77,7 @@
       class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
       :class="currentImpianti.length > 3 ? 'xl:grid-cols-4' : currentImpianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
       <UChip v-for="impianto in currentImpianti" :key="impianto.url" :color="impianto.ip_vpn ? 'success' : 'neutral'"
-        inset :ui="{ base: 'ring-0 top-1.5 xl:top-2.5 right-1.5 xl:right-5 size-4 xl:size-6' }">
+        inset :ui="{ base: 'ring-0 top-1.5 xl:top-4 right-1.5 xl:right-5 size-4 xl:size-6' }">
         <UCard variant="soft" :ui="{
           root: 'w-full h-full bg-background-top/90 divide-none rounded-xl border-px',
           header: 'relative p-1.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
@@ -86,7 +86,7 @@
         }">
           <template #header>
             <UTooltip :text="impianto.nome">
-              <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-full">{{ impianto.nome }}</p>
+              <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-11/12">{{ impianto.nome }}</p>
             </UTooltip>
             <p class="text-xs xl:text-sm">
               <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
@@ -97,7 +97,7 @@
           <template #default>
             <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly">
               <p v-if="user.isAdmin" class="text-sm">
-                Contratto:<span v-if="impianto.stato"
+                Contratto: <span v-if="impianto.stato"
                   class="font-semibold px-1.5 py-0.5 border-[1px] border-transparent rounded-md"
                   :class="getStatoClass(impianto.stato)">
                   {{ impianto.stato }}
@@ -112,14 +112,14 @@
                 Cliente: <span class="font-semibold" v-if="impianto.cliente">{{ impianto.cliente }}</span></p>
               <p v-if="user.isAdmin" class="text-sm">
                 Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
-              <p class="text-sm">
-                <UTooltip :text="`Tipo impianto: ${impianto.tipoimpianto}`" arrow
-                  :content="{ align: 'center', side: 'right' }">
-                  <NuxtImg v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
-                    :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block" format="webp" />
-                  <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
-                </UTooltip>
-              </p>
+              <UTooltip :text="`Tipo impianto: ${impianto.tipoimpianto}`" arrow
+                :content="{ align: 'center', side: 'right' }">
+                <NuxtImg v-if="getImgTipoImpianto(impianto.tipoimpianto)"
+                  :src="getImgTipoImpianto(impianto.tipoimpianto)" :alt="`Immagine ${impianto.tipoimpianto}`"
+                  class="inline-block max-w-36" format="webp" />
+                <p class="text-sm" v-else>Tipo impianto: {{ impianto.tipoimpianto }}</p>
+                <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
+              </UTooltip>
             </div>
             <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
               <UTooltip text="Accedi alla supervisione dell'impianto" arrow>
@@ -354,6 +354,7 @@ const getStatoClass = (stato: string) => {
       break;
 
     default:
+      css += 'bg-background/25'
       break;
   }
   return css

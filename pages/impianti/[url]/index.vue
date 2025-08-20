@@ -30,11 +30,8 @@
             <UInput required v-model="form.nome" placeholder="Nome impianto" class="w-full" />
           </UFormField>
           <UFormField label="URL impianto">
-            <UInput disabled placeholder="URL impianto" class="w-full cursor-not-allowed">
-              <template #leading>
-                <p v-if="form.url">{{ form.url }}.remotegate.it</p>
-              </template>
-            </UInput>
+            <UInput class="w-full cursor-not-allowed text-default" :model-value="`${form.url}.remotegate.it`"
+              disabled />
           </UFormField>
           <UFormField label="Dettaglio URL">
             <UInput v-model="form.percorsoiniziale" placeholder="Dettaglio URL" class="w-full" />
@@ -114,7 +111,7 @@ import { DateFormatter, getLocalTimeZone, parseDate } from '@internationalized/d
 const df = new DateFormatter('it-IT', {
   dateStyle: 'medium'
 })
-const calendarioScadenza = shallowRef(parseDate('2099-12-31'))
+const calendarioScadenza = shallowRef() //shallowRef(parseDate('2099-12-31'))
 
 const route = useRoute()
 const router = useRouter()
@@ -225,8 +222,16 @@ const getAutocompleteFields = (async () => {
   }
 })
 
-watch(calendarioScadenza, (val) => form.scadenzaimpianto = val.toString())
-// watch(calendarioScadenza, (val) => console.log(val.toString()))
+watch(calendarioScadenza, (val) => {
+  if (val === undefined) {
+    // console.log("calendarioScadenza", val)
+    form.scadenzaimpianto = ''
+  }
+  else {
+    // console.log("calendarioScadenza", val.toString())
+    form.scadenzaimpianto = val.toString()
+  }
+})
 
 
 const openModal = ref(false)

@@ -75,19 +75,22 @@
           </p>
         </template>
         <template #default>
-          <div class="col-span-8 flex flex-col gap-y-0.5">
-            <p v-if="utente.nome" class="text-sm">
+          <div class="col-span-11 flex flex-col gap-y-0.5">
+            <p v-if="utente.nome" class="utenteProp">
               Nome: <span class="font-semibold">{{ utente.nome }}</span></p>
-            <p v-if="utente.cognome" class="text-sm">
+            <p v-if="utente.cognome" class="utenteProp">
               Cognome: <span class="font-semibold">{{ utente.cognome }}</span></p>
-            <p v-if="utente.societa" class="text-sm">
+            <p v-if="utente.societa" class="utenteProp">
               Società: <span class="font-semibold">{{ utente.societa }}</span></p>
-            <p class="text-sm">
+            <p class="utenteProp">
               Categoria: <span class="font-semibold">{{ categoriaLabels[utente.categoria] }}</span></p>
-            <p class="text-sm">
-              Responsabile: <span class="font-semibold">{{ utente.usernameresponsabile }}</span></p>
+            <p class="utenteProp">
+              Responsabile: <UTooltip :text="utente.emailresponsabile">
+                <span class="font-semibold">{{ utente.emailresponsabile }}</span>
+              </UTooltip>
+            </p>
           </div>
-          <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
+          <div class="col-start-12 col-span-1 justify-self-end flex flex-col items-center gap-y-4">
             <ULink :to="`/utenti/${utente.username}`" class="cursor-pointer">
               <UBadge icon="lucide:pencil" size="lg" variant="solid" color="warning"
                 class="bg-yellow-500 text-background-top" />
@@ -110,7 +113,7 @@ const user = useUserStore()
 
 interface Utente {
   username: string
-  usernameresponsabile: string,
+  emailresponsabile: string,
   nome: string
   cognome: string
   email: string
