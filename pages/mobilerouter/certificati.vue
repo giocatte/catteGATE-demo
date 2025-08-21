@@ -18,7 +18,8 @@
                         class="rounded-full p-0.5" />
                 </template>
             </UInput>
-            <UButton icon="i-lucide-download" label="Certificato Server" class="btn" @click="() => defaultWindow?.alert('Funzione non ancora disponibile :)')" />
+            <UButton icon="i-lucide-download" label="Certificato Server" class="btn"
+                @click="downloadCrt({ serial: '25' })" />
         </div>
 
         <p class="found">{{ `Certificati trovati: ${!loading ? adminToggle ? totalAdmin : total : ''}` }}</p>

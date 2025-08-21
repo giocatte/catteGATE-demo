@@ -171,7 +171,6 @@ onMounted(() => {
 
 
 const getAutocompleteFields = (async () => {
-    console.log("getAutocompleteFields!!")
     try {
         const data = await $fetch('/api/remotegate/utenti/autocomplete');
         if (data) {

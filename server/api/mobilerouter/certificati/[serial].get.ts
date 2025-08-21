@@ -36,7 +36,7 @@ export default defineEventHandler(async (event) => {
     // Imposta i corretti header per forzare il download come file .crt
     setResponseHeaders(event, {
       'Content-Type': 'application/x-x509-ca-cert',
-      'Content-Disposition': `attachment; filename="${serialParam} - ${cn}.crt"`
+      'Content-Disposition': `attachment; filename="${serialParam !== '25' ? `${serialParam} - ` : ''}${cn}.crt"`
     })
 
     return send(event, certificate)
