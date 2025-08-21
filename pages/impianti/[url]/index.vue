@@ -29,8 +29,8 @@
           <UFormField required label="Nome impianto">
             <UInput required v-model="form.nome" placeholder="Nome impianto" class="w-full" />
           </UFormField>
-          <UFormField label="URL impianto">
-            <UInput class="w-full cursor-not-allowed text-default" :model-value="`${form.url}.remotegate.it`"
+          <UFormField required label="URL impianto">
+            <UInput required class="w-full cursor-not-allowed text-default" :model-value="`${form.url}.remotegate.it`"
               disabled />
           </UFormField>
           <UFormField label="Dettaglio URL">
@@ -39,8 +39,8 @@
           <UFormField label="Dominio">
             <USelect v-model="form.scheme" :items="['http', 'https']" placeholder="Dominio" class="w-full" />
           </UFormField>
-          <UFormField label="Tipo impianto">
-            <UInputMenu v-model="form.tipoimpianto" create-item :items="tipoItems" class="w-full" @create="createTipo"
+          <UFormField required label="Tipo impianto">
+            <UInputMenu required v-model="form.tipoimpianto" :items="tipoItems" class="w-full"
               :ui="{ leading: 'p-0', base: 'pl-8' }">
               <template #leading>
                 <UButton v-if="form.tipoimpianto" variant="ghost" icon="lucide:x" @click="form.tipoimpianto = ''" />
@@ -125,7 +125,7 @@ const config = useRuntimeConfig()
 const url = route.params.url as string
 const toast = useToast()
 
-const statoItems = ref<string[]>([])
+const statoItems = ref(['DA VERIFICARE', 'DA AVVIARE', 'ATTIVO', 'SCADUTO'])
 const tipoItems = ref<string[]>([])
 const clienteItems = ref<string[]>([])
 const commessaItems = ref<string[]>([])
@@ -133,10 +133,10 @@ function createStato(item: string) {
   statoItems.value.push(item)
   form.stato = item
 }
-function createTipo(item: string) {
-  tipoItems.value.push(item)
-  form.tipoimpianto = item
-}
+// function createTipo(item: string) {
+//   tipoItems.value.push(item)
+//   form.tipoimpianto = item
+// }
 function createCliente(item: string) {
   clienteItems.value.push(item)
   form.cliente = item
@@ -211,10 +211,11 @@ const getAutocompleteFields = (async () => {
   try {
     const data = await $fetch('/api/remotegate/impianti/autocomplete');
     if (data) {
-      statoItems.value = data.stato || [],
-        tipoItems.value = data.tipoimpianto || [],
+      // statoItems.value = data.stato || [],
+      tipoItems.value = data.tipologia_impianto || [],
         commessaItems.value = data.commessa || [],
-        clienteItems.value = data.cliente || []
+        clienteItems.value = data.cliente || [],
+        data.stato ? data.stato.map((s) => { if (!statoItems.value.includes(s)) statoItems.value.push(s) }) : null
     }
 
   } catch (error) {

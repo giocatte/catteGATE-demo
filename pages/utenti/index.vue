@@ -77,16 +77,16 @@
         <template #default>
           <div class="col-span-11 flex flex-col gap-y-0.5">
             <p v-if="utente.nome" class="utenteProp">
-              Nome: <span class="font-semibold">{{ utente.nome }}</span></p>
+              Nome: <span>{{ utente.nome }}</span></p>
             <p v-if="utente.cognome" class="utenteProp">
-              Cognome: <span class="font-semibold">{{ utente.cognome }}</span></p>
+              Cognome: <span>{{ utente.cognome }}</span></p>
             <p v-if="utente.societa" class="utenteProp">
-              Società: <span class="font-semibold">{{ utente.societa }}</span></p>
+              Società: <span>{{ utente.societa }}</span></p>
             <p class="utenteProp">
-              Categoria: <span class="font-semibold">{{ categoriaLabels[utente.categoria] }}</span></p>
+              Categoria: <span>{{ categoriaLabels[utente.categoria] }}</span></p>
             <p class="utenteProp">
               Responsabile: <UTooltip :text="utente.emailresponsabile">
-                <span class="font-semibold">{{ utente.emailresponsabile }}</span>
+                <span>{{ utente.emailresponsabile }}</span>
               </UTooltip>
             </p>
           </div>

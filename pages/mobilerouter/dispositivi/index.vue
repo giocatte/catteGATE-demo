@@ -40,12 +40,12 @@
         <div v-if="routerList.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-8">
             <UChip v-for="router in routerList" :key="router.maclaninterna"
                 :color="router.ip_vpn ? 'success' : 'neutral'" inset
-                :ui="{ base: 'ring-0 top-1.5 xl:top-3 right-1.5 xl:right-5 size-4 xl:size-6' }">
+                :ui="{ base: 'ring-0 top-1.5 xl:top-2.5 right-1.5 xl:right-2.5 size-4 xl:size-6' }" class="chip">
                 <UCard variant="soft" :ui="{
                     root: 'w-full h-full bg-background-top/90 divide-none rounded-xl border-px',
-                    header: 'relative p-1.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
-                    body: 'p-1.5 sm:px-5 lg:py-4 overflow-hidden grid grid-cols-12',
-                    footer: 'p-2 sm:px-5 lg:py-4'
+                    header: 'relative p-2.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+                    body: 'p-2.5 sm:px-5 lg:py-4 overflow-hidden grid grid-cols-12',
+                    footer: 'p-2.5 sm:px-5 lg:py-4'
                 }">
                     <template #header>
                         <UTooltip :text="router.maclaninterna">
@@ -181,3 +181,9 @@ async function fetchAutocomplete() {
     }
 }
 </script>
+
+<style>
+div.chip>span.bg-success {
+    background-color: #3dbc15;
+}
+</style>

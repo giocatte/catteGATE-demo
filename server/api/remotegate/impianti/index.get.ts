@@ -58,6 +58,7 @@ export default defineEventHandler(async (event) => {
       INNER JOIN tbr_utente_impianto 
       ON impianto.url = tbr_utente_impianto.urlimpianto
       AND tbr_utente_impianto.username = $${idx}`;
+
     values.push(username);
     idx++;
 
@@ -70,6 +71,10 @@ export default defineEventHandler(async (event) => {
     LEFT JOIN public.mobilerouter 
     ON impianto.idmobilerouter = mobilerouter.maclaninterna`;
 
+  // MOD: Join con tipologia_impianto per tutti
+  fromClause += `
+    LEFT JOIN public.tipologia_impianto 
+    ON impianto.tipoimpianto = tipologia_impianto.nome`
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
@@ -79,7 +84,9 @@ export default defineEventHandler(async (event) => {
       `SELECT impianto.url, impianto.nome, impianto.percorsoiniziale, impianto.scheme,
               impianto.tipoimpianto, impianto.commessa, impianto.cliente,
               impianto.stato, impianto.scadenzaimpianto,
-              mobilerouter.ip_vpn, mobilerouter.inizio_collegamento
+              mobilerouter.ip_vpn, mobilerouter.inizio_collegamento,
+              tipologia_impianto.nome as tipologia_impianto_nome,
+              tipologia_impianto.img as tipologia_impianto_img
        ${fromClause}
        ${whereClause}
        ORDER BY impianto.nome ASC`,

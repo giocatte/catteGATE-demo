@@ -18,6 +18,7 @@
                         class="rounded-full p-0.5" />
                 </template>
             </UInput>
+            <UButton icon="i-lucide-download" label="Certificato Server" class="btn" @click="() => defaultWindow?.alert('Funzione non ancora disponibile :)')" />
         </div>
 
         <p class="found">{{ `Certificati trovati: ${!loading ? adminToggle ? totalAdmin : total : ''}` }}</p>
@@ -65,6 +66,7 @@ import { ref, watch, onMounted, computed } from 'vue'
 import type { TabsItem, TableColumn } from '@nuxt/ui'
 import ConfirModal from '~/components/ConfirModal.vue'
 import { h, resolveComponent } from 'vue'
+import { defaultWindow, useWindowFocus } from '@vueuse/core'
 const UButton = resolveComponent('UButton')
 const UBadge = resolveComponent('UBadge')
 const UTooltip = resolveComponent('UTooltip')

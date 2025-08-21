@@ -77,12 +77,12 @@
       class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
       :class="currentImpianti.length > 3 ? 'xl:grid-cols-4' : currentImpianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
       <UChip v-for="impianto in currentImpianti" :key="impianto.url" :color="impianto.ip_vpn ? 'success' : 'neutral'"
-        inset :ui="{ base: 'ring-0 top-1.5 xl:top-4 right-1.5 xl:right-5 size-4 xl:size-6' }">
+        inset :ui="{ base: 'ring-0 top-1.5 xl:top-2.5 right-1.5 xl:right-2.5 size-4 xl:size-6' }" class="chip">
         <UCard variant="soft" :ui="{
           root: 'w-full h-full bg-background-top/90 divide-none rounded-xl border-px',
-          header: 'relative p-1.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
-          body: 'p-1.5 sm:px-5 lg:py-4 overflow-hidden grid grid-cols-12',
-          footer: 'p-2 sm:px-5 lg:py-4'
+          header: 'relative p-2.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+          body: 'p-2.5 sm:px-5 lg:py-4 overflow-hidden grid grid-cols-12',
+          footer: 'p-2.5 sm:px-5 lg:py-4'
         }">
           <template #header>
             <UTooltip :text="impianto.nome">
@@ -95,29 +95,29 @@
           </template>
 
           <template #default>
-            <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly">
-              <p v-if="user.isAdmin" class="text-sm">
-                Contratto: <span v-if="impianto.stato"
-                  class="font-semibold px-1.5 py-0.5 border-[1px] border-transparent rounded-md"
+            <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly *:text-sm">
+              <p v-if="user.isAdmin">Contratto:&nbsp;&nbsp;
+                <span v-if="impianto.stato"
+                  class="font-semibold py-0.5 border-[1px] border-transparent rounded-md text-black"
                   :class="getStatoClass(impianto.stato)">
                   {{ impianto.stato }}
                 </span>
               </p>
-              <p class="text-sm">Scadenza:
-                <NuxtTime v-if="impianto.scadenzaimpianto" class="font-semibold" :datetime="impianto.scadenzaimpianto"
-                  locale="it-IT" date-style="long" />
+              <p class="text-sm *:font-semibold">Scadenza:
+                <NuxtTime v-if="impianto.scadenzaimpianto" :datetime="impianto.scadenzaimpianto" locale="it-IT"
+                  date-style="long" />
                 <span v-else>nessuna</span>
               </p>
-              <p v-if="user.isAdmin" class="text-sm">
+              <p v-if="user.isAdmin">
                 Cliente: <span class="font-semibold" v-if="impianto.cliente">{{ impianto.cliente }}</span></p>
-              <p v-if="user.isAdmin" class="text-sm">
+              <p v-if="user.isAdmin">
                 Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
-              <UTooltip :text="`Tipo impianto: ${impianto.tipoimpianto}`" arrow
-                :content="{ align: 'center', side: 'right' }">
-                <NuxtImg v-if="getImgTipoImpianto(impianto.tipoimpianto)"
-                  :src="getImgTipoImpianto(impianto.tipoimpianto)" :alt="`Immagine ${impianto.tipoimpianto}`"
-                  class="inline-block max-w-36" format="webp" />
-                <p class="text-sm" v-else>Tipo impianto: {{ impianto.tipoimpianto }}</p>
+              <UTooltip :text="`Tipo impianto: ${impianto.tipoimpianto ? impianto.tipoimpianto : 'non specificato'}`"
+                arrow :content="{ align: 'center', side: 'right' }">
+                <NuxtImg
+                  :src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
+                  :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
+                <!-- <p v-else>Tipo impianto: {{ impianto.tipoimpianto }}</p> -->
                 <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
               </UTooltip>
             </div>
@@ -144,9 +144,9 @@
           </template>
 
           <template #footer v-if="user.isSuperAdmin && impianto?.ip_vpn">
-            <div class="flex flex-row items-center justify-evenly gap-x-2">
+            <div class="flex flex-row items-center justify-evenly gap-x-2 *:text-sm">
               <p v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
-              <p class="text-sm" v-if="impianto?.inizio_collegamento">
+              <p v-if="impianto?.inizio_collegamento">
                 Inizio collegamento:
                 <NuxtTime :datetime="impianto.inizio_collegamento" locale="it-IT" />
               </p>
@@ -220,6 +220,8 @@ interface Impianto {
   percorsoiniziale?: string
   ip_vpn?: string,
   inizio_collegamento?: string
+  tipologia_impianto_nome: string
+  tipologia_impianto_img: string
 }
 
 const impianti = ref<Impianto[]>([])
@@ -343,57 +345,65 @@ const filtriAttiviCheck = () => {
 const getStatoClass = (stato: string) => {
   let css = '';
   switch (stato.toUpperCase()) {
-    case 'EXPIRED':
-      css += 'bg-[#787878]/50'
+    case 'DA VERIFICARE':
+      css += 'bg-[#e49191] px-1.5'
       break;
     case 'DA AVVIARE':
-      css += 'bg-warning/50'
+      css += 'bg-[#f1d477] px-1.5'
       break;
     case 'ATTIVO':
-      css += 'bg-success/40'
+      css += 'bg-[#3dbc15] px-1.5'
+      break;
+    case 'SCADUTO':
+      css += 'bg-[#dbdbdb] px-1.5'
       break;
 
     default:
-      css += 'bg-background/25'
+      css += 'text-foreground px-0'
       break;
   }
   return css
 }
 
-const getImgTipoImpianto = (tipo: string) => {
-  let imgUrl = undefined;
-  if (tipo.length) {
-    switch (tipo.toLowerCase()) {
-      case 'pco web':
-        imgUrl = '/images/logo_pweb.png'
-        break;
-      case 'xweb':
-        imgUrl = '/images/logo_xweb.png'
-        break;
-      case 'plantmanager':
-        imgUrl = '/images/logo_plantmanager.png'
-        break;
-      case 'plantmanager xs':
-        imgUrl = '/images/logo_plantmanager_xs.png'
-        break;
-      case 'plantmanager lt':
-        imgUrl = '/images/logo_plantmanager_lt.png'
-        break;
-      case 'plantmanager ld':
-        imgUrl = '/images/logo_plantmanager_ld.png'
-        break;
-      case 'kis':
-        imgUrl = '/images/logo_kis.png'
-        break;
-      case 'web server':
-        imgUrl = '/images/logo_webserver.png'
-        break;
+// const getImgTipoImpianto = (tipo: string) => {
+//   let imgUrl = undefined;
+//   if (tipo.length) {
+//     switch (tipo.toLowerCase()) {
+//       case 'pco web':
+//         imgUrl = '/images/logo_pweb.png'
+//         break;
+//       case 'xweb':
+//         imgUrl = '/images/logo_xweb.png'
+//         break;
+//       case 'plantmanager':
+//         imgUrl = '/images/logo_plantmanager.png'
+//         break;
+//       case 'plantmanager xs':
+//         imgUrl = '/images/logo_plantmanager_xs.png'
+//         break;
+//       case 'plantmanager lt':
+//         imgUrl = '/images/logo_plantmanager_lt.png'
+//         break;
+//       case 'plantmanager ld':
+//         imgUrl = '/images/logo_plantmanager_ld.png'
+//         break;
+//       case 'kis':
+//         imgUrl = '/images/logo_kis.png'
+//         break;
+//       case 'web server':
+//         imgUrl = '/images/logo_webserver.png'
+//         break;
 
-      default:
-        imgUrl = undefined
-        break;
-    }
-  }
-  return imgUrl
-}
+//       default:
+//         imgUrl = '/images/logo_WebServerGenerico.png'
+//         break;
+//     }
+//   }
+//   return imgUrl
+// }
 </script>
+<style>
+div.chip>span.bg-success {
+  background-color: #3dbc15;
+}
+</style>

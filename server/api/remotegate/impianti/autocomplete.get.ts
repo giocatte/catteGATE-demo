@@ -1,4 +1,5 @@
-import { defineEventHandler, getCookie } from "h3";
+// server/api/remotegate/impianti/autocomplete.get.ts
+import { defineEventHandler } from "h3";
 import { getTenantDatabaseConnection } from "@/server/utils/db";
 import { requireUser } from "~/server/utils/auth";
 
@@ -10,9 +11,9 @@ export default defineEventHandler(async (event) => {
   const fields =
     categoria === "Utente"
       ? ["tipoimpianto"]
-      : ["nome", "tipoimpianto", "commessa", "cliente", "stato"];
+      : ["nome", "commessa", "cliente", "stato"];
 
-  const result: Record<string, string[]> = {};
+  const result: Record<string, string[]> = {}
 
   const client = await getTenantDatabaseConnection(event)
 
@@ -22,18 +23,33 @@ export default defineEventHandler(async (event) => {
       let params: any[] = [];
 
       if (categoria === "Utente") {
-        query += `INNER JOIN tbr_utente_impianto ON impianto.url = tbr_utente_impianto.urlimpianto WHERE username = $1 AND ${field} IS NOT NULL`;
+        query += `
+          INNER JOIN tbr_utente_impianto 
+            ON impianto.url = tbr_utente_impianto.urlimpianto 
+          WHERE username = $1 
+            AND ${field} IS NOT NULL`;
         params = [username];
       } else {
         query += `WHERE ${field} IS NOT NULL`;
       }
 
       const { rows } = await client.query(query, params);
-      //devo rimuovere i valori vuoti, causano errore nei filtri lato client
+
+      // rimuovo stringhe vuote
       result[field] = rows
         .map((r) => r[field])
-        .filter((v) => typeof v === 'string' && v.trim() !== '');
+        .filter((v) => typeof v === "string" && v.trim() !== "");
     }
+
+    // aggiungo la tipologia impianto come campo separato
+    const { rows: tipoRows } = await client.query(
+      `SELECT *
+       FROM public.tipologia_impianto`
+    )
+
+    result["tipologia_impianto"] = tipoRows
+      .map((r) => r.nome)
+      .filter((v) => typeof v === "string" && v.trim() !== "")
 
     return result;
   } catch (err) {
@@ -42,4 +58,4 @@ export default defineEventHandler(async (event) => {
   } finally {
     client.release();
   }
-});
+})
