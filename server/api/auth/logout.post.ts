@@ -2,7 +2,7 @@
 import { defineEventHandler, readBody, getQuery, setCookie } from 'h3'
 import { getTenantDatabaseConnection } from '~/server/utils/db'
 import { getCurrentTenant } from '~/server/utils/db'
-import { requireUser } from '~/server/utils/auth'
+// import { requireUser } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -10,8 +10,8 @@ export default defineEventHandler(async (event) => {
   const username = query.username
 
 
-  const user = await requireUser(event)
-  const usernameInSession = user.username
+  // const user = await requireUser(event)
+  const usernameInSession = query.username
 
   if (!username) {
     return createError({

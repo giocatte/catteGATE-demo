@@ -65,4 +65,12 @@ export default defineNuxtRouteMiddleware(async (to) => {
       }
     }
   }
+
+  if (import.meta.client && user.isAuthenticated) {
+    const me = await $fetch('/api/me')
+    if (!me?.username) {
+      user.clearUser()
+      return navigateTo('/login')
+    }
+  }
 })

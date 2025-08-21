@@ -155,9 +155,8 @@ const handleBtnDarkMode = (() => {
     useDevice().isMobile ? toggleSlider() : null
 })
 
-watch(
-    () => route.fullPath,
-    (newPath, oldPath) => {
+watch(() => route.fullPath,
+    async (newPath, oldPath) => {
         if (!oldPath) return;
         const filtri = useFiltersStore()
         const filterPaths = ['impianti', 'utenti', 'dispositivi', 'certificati', 'logsAccessi']
