@@ -68,7 +68,7 @@
                 :class="utente.categoria === 'Utente' ? 'text-default' : utente.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
             </UTooltip>
             <UTooltip :text="utente.email">
-              <p class="xl:text-lg font-semibold text-ellipsis line-clamp-1 max-w-full">{{ utente.email }}</p>
+              <p class="xl:text-lg font-bold text-ellipsis line-clamp-1 break-all max-w-full">{{ utente.email }}</p>
             </UTooltip>
           </div>
           <p class="text-xs xl:text-sm">{{ utente.nome }} {{ utente.cognome }}

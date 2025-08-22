@@ -33,7 +33,7 @@
   @apply text-sm flex flex-row gap-1;
 }
 .utenteProp span {
-  @apply font-semibold text-ellipsis line-clamp-1;
+  @apply font-semibold text-ellipsis line-clamp-1 break-all;
 }
 
 .backLink {

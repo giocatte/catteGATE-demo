@@ -86,7 +86,7 @@
         }">
           <template #header>
             <UTooltip :text="impianto.nome">
-              <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-11/12">{{ impianto.nome }}</p>
+              <p class="xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-11/12">{{ impianto.nome }}</p>
             </UTooltip>
             <p class="text-xs xl:text-sm">
               <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>

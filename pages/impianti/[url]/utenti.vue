@@ -42,7 +42,7 @@
 											:class="utente.data.categoria === 'Utente' ? 'text-default' : utente.data.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
 									</UTooltip>
 									<UTooltip :text="utente.data.email">
-										<p class="font-semibold text-base text-ellipsis line-clamp-1">
+										<p class="font-semibold text-base text-ellipsis line-clamp-1 break-all">
 											{{ utente.data.email }}
 										</p>
 									</UTooltip>
@@ -51,7 +51,7 @@
 									@click="aggiornaAssociazioni(utente.id, false)" />
 							</template>
 							<template #default>
-								<p class="font-semibold text-sm text-ellipsis line-clamp-1">
+								<p class="font-semibold text-sm text-ellipsis line-clamp-1 break-all">
 									{{ utente.data?.nome }} {{ utente.data?.cognome }}
 								</p>
 								<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
@@ -89,7 +89,7 @@
 											:class="utente.data.categoria === 'Utente' ? 'text-default' : utente.data.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
 									</UTooltip>
 									<UTooltip :text="utente.data.email">
-										<p class="font-semibold text-base text-ellipsis line-clamp-1">
+										<p class="font-semibold text-base text-ellipsis line-clamp-1 break-all">
 											{{ utente.data.email }}
 										</p>
 									</UTooltip>
@@ -98,7 +98,7 @@
 									@click="aggiornaAssociazioni(utente.id, true)" />
 							</template>
 							<template #default>
-								<p class="font-semibold text-sm text-ellipsis line-clamp-1">
+								<p class="font-semibold text-sm text-ellipsis line-clamp-1 break-all">
 									{{ utente.data?.nome }} {{ utente.data?.cognome }}
 								</p>
 								<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
@@ -139,7 +139,7 @@
 										:class="utente.data.categoria === 'Utente' ? 'text-default' : utente.data.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
 								</UTooltip>
 								<UTooltip :text="utente.data.email">
-									<p class="font-semibold text-base text-ellipsis line-clamp-1">
+									<p class="font-semibold text-base text-ellipsis line-clamp-1 break-all">
 										{{ utente.data.email }}
 									</p>
 								</UTooltip>
@@ -148,7 +148,7 @@
 								@click="aggiornaAssociazioni(utente.id, false)" />
 						</template>
 						<template #default>
-							<p class="font-semibold text-sm text-ellipsis line-clamp-1">
+							<p class="font-semibold text-sm text-ellipsis line-clamp-1 break-all">
 								{{ utente.data?.nome }} {{ utente.data?.cognome }}
 							</p>
 							<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
@@ -187,7 +187,7 @@
 										:class="utente.data.categoria === 'Utente' ? 'text-default' : utente.data.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
 								</UTooltip>
 								<UTooltip :text="utente.data.email">
-									<p class="font-semibold text-base text-ellipsis line-clamp-1">
+									<p class="font-semibold text-base text-ellipsis line-clamp-1 break-all">
 										{{ utente.data.email }}
 									</p>
 								</UTooltip>
@@ -196,7 +196,7 @@
 								@click="aggiornaAssociazioni(utente.id, true)" />
 						</template>
 						<template #default>
-							<p class="font-semibold text-sm text-ellipsis line-clamp-1">
+							<p class="font-semibold text-sm text-ellipsis line-clamp-1 break-all">
 								{{ utente.data?.nome }} {{ utente.data?.cognome }}
 							</p>
 							<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">

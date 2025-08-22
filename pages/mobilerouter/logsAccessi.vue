@@ -21,7 +21,7 @@
             <template v-if="dateRange.start">
               <template v-if="dateRange.end">
                 {{ df.format(dateRange.start.toDate(getLocalTimeZone())) }} -
-                {{ dateRange.end.compare(today(getLocalTimeZone())) === 0 ? 'Oggi' :
+                {{ dateRange.end.compare(today(getLocalTimeZone()).add({ days: 1 })) === 0 ? 'Oggi' :
                   df.format(dateRange.end.toDate(getLocalTimeZone())) }}
               </template>
 
@@ -37,7 +37,7 @@
           <template #content>
             <UCalendar v-model="dateRange" class="p-2" :ui="{ body: 'flex flex-row' }" paged-navigation
               :number-of-months="$device.isMobile ? 1 : 3" range preventDeselect :week-starts-on="1"
-              :max-value="today(getLocalTimeZone())" />
+              :max-value="today(getLocalTimeZone()).add({ days: 1 })" />
           </template>
         </UPopover>
         <UButton variant="subtle" color="neutral" @click="shiftMonth(false, false, 1)"
@@ -92,7 +92,7 @@ const df = new DateFormatter('it-IT', {
 })
 const dateRange = shallowRef({
   start: today(getLocalTimeZone()).subtract({ months: 2 }),
-  end: today(getLocalTimeZone())
+  end: today(getLocalTimeZone()).add({ days: 1 })
 })
 
 const selectedSito = ref(filtriLogs.sito)

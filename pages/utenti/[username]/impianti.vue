@@ -46,14 +46,15 @@
 										@click="aggiornaAssociazioni(impianto.id, false)" />
 								</template>
 								<template #default>
-									<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-2/5">{{ impianto.id }}</p>
+									<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-5/12">{{ impianto.id }}</p>
 									<p v-if="impianto.commessa"
-										class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/5">
+										class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/4">
 										{{ impianto.commessa }}
 									</p>
-									<div class="w-2/5 text-right">
-										<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
-											:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
+									<div class="w-1/3">
+										<NuxtImg
+											:src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
+											:alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
 									</div>
 									<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 										<UButton icon="lucide:pencil" color="warning" variant="ghost" />
@@ -93,14 +94,15 @@
 										@click="aggiornaAssociazioni(impianto.id, true)" />
 								</template>
 								<template #default>
-									<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-2/5">{{ impianto.id }}</p>
+									<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-5/12">{{ impianto.id }}</p>
 									<p v-if="impianto.commessa"
-										class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/5">
+										class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/4">
 										{{ impianto.commessa }}
 									</p>
-									<div class="w-2/5 text-right">
-										<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
-											:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
+									<div class="w-1/3">
+										<NuxtImg
+											:src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
+											:alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
 									</div>
 									<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 										<UButton icon="lucide:pencil" color="warning" variant="ghost" />
@@ -147,13 +149,14 @@
 									@click="aggiornaAssociazioni(impianto.id, false)" />
 							</template>
 							<template #default>
-								<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-2/5">{{ impianto.id }}</p>
-								<p v-if="impianto.commessa" class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/5">
+								<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-5/12">{{ impianto.id }}</p>
+								<p v-if="impianto.commessa" class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/4">
 									{{ impianto.commessa }}
 								</p>
-								<div class="w-2/5 text-right">
-									<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
-										:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
+								<div class="w-1/3">
+									<NuxtImg
+										:src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
+										:alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
 								</div>
 								<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 									<UButton icon="lucide:pencil" color="warning" variant="ghost" />
@@ -198,13 +201,14 @@
 									@click="aggiornaAssociazioni(impianto.id, true)" />
 							</template>
 							<template #default>
-								<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-2/5">{{ impianto.id }}</p>
-								<p v-if="impianto.commessa" class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/5">
+								<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-5/12">{{ impianto.id }}</p>
+								<p v-if="impianto.commessa" class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/4">
 									{{ impianto.commessa }}
 								</p>
-								<div class="w-2/5 text-right">
-									<NuxtImg v-if="impianto.tipo" :src="getImgTipoImpianto(impianto.tipo)"
-										:alt="`Immagine ${impianto.tipo}`" class="inline-block" format="webp" />
+								<div class="w-1/3">
+									<NuxtImg
+										:src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
+										:alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
 								</div>
 								<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 									<UButton icon="lucide:pencil" color="warning" variant="ghost" />
@@ -334,41 +338,4 @@ async function aggiornaAssociazioni(url: string, associare: boolean) {
 	}
 }
 
-
-const getImgTipoImpianto = (tipo: string) => {
-	let imgUrl = undefined;
-	if (tipo.length) {
-		switch (tipo.toLowerCase()) {
-			case 'pco web':
-				imgUrl = '/images/logo_pweb.png'
-				break;
-			case 'xweb':
-				imgUrl = '/images/logo_xweb.png'
-				break;
-			case 'plantmanager':
-				imgUrl = '/images/logo_plantmanager.png'
-				break;
-			case 'plantmanager xs':
-				imgUrl = '/images/logo_plantmanager_xs.png'
-				break;
-			case 'plantmanager lt':
-				imgUrl = '/images/logo_plantmanager_lt.png'
-				break;
-			case 'plantmanager ld':
-				imgUrl = '/images/logo_plantmanager_ld.png'
-				break;
-			case 'kis':
-				imgUrl = '/images/logo_kis.png'
-				break;
-			case 'web server':
-				imgUrl = '/images/logo_webserver.png'
-				break;
-
-			default:
-				imgUrl = undefined
-				break;
-		}
-	}
-	return imgUrl
-}
 </script>

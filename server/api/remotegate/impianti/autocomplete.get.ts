@@ -43,8 +43,9 @@ export default defineEventHandler(async (event) => {
 
     // aggiungo la tipologia impianto come campo separato
     const { rows: tipoRows } = await client.query(
-      `SELECT *
-       FROM public.tipologia_impianto`
+      ` SELECT nome, img
+        FROM public.tipologia_impianto
+        ORDER BY nome ASC`
     )
 
     result["tipologia_impianto"] = tipoRows

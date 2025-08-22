@@ -6,7 +6,7 @@
                 <UTabs :items="items" color="primary" class="max-w-96"
                     v-on:update:model-value="adminToggle = !adminToggle" />
             </div>
-            <UButton icon="i-lucide-download" label="Esporta CSV" class="btn" @click="exportToCSV" />
+            <UButton icon="lucide:download" label="Esporta CSV" class="btn" @click="exportToCSV" />
             <UButton label="Nuovo" icon="ion:add-circle-outline" class="btn" to="/mobilerouter/newCertificato" />
         </div>
 
@@ -18,8 +18,8 @@
                         class="rounded-full p-0.5" />
                 </template>
             </UInput>
-            <UButton icon="i-lucide-download" label="Certificato Server" class="btn"
-                @click="downloadCrt({ serial: '25' })" />
+            <UButton leading-icon="lucide:download" trailing-icon="lucide:file-key" label="Certificato Server"
+                class="btn" @click="downloadCaServer()" />
         </div>
 
         <p class="found">{{ `Certificati trovati: ${!loading ? adminToggle ? totalAdmin : total : ''}` }}</p>
@@ -151,6 +151,16 @@ function chiediConferma(title: string): Promise<boolean> {
         openModal.value = true
         onCloseModal = resolve
     })
+}
+
+const downloadCaServer = async () => {
+    const link = document.createElement('a')
+    link.href = `/api/mobilerouter/certificati/get-ca`
+    link.download = ''
+    link.target = '_blank'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
 }
 
 function downloadCrt(cert: any) {

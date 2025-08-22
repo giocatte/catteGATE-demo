@@ -1,79 +1,83 @@
+// server/api/auth/login.post.ts
 import { defineEventHandler, readBody, setCookie, getHeader } from "h3";
 import { getTenantDatabaseConnection } from "@/server/utils/db";
-import bcrypt from "bcryptjs";
-import { randomUUID } from "crypto"; // genera un sessionId
+import { randomUUID } from "crypto";
 import { signUser } from "@/server/utils/jwt";
 
-const MAX_TENTATIVI = 5;
 const config = useRuntimeConfig();
+
+function pickClientIp(event: any) {
+  const xff = getHeader(event, "x-forwarded-for");
+  if (xff) {
+    // es. "203.0.113.5, 10.0.0.1"
+    const first = xff.split(",")[0].trim();
+    return normalizeIp(first);
+  }
+  const ra = event.node?.req?.socket?.remoteAddress || "";
+  // aggiungo il prefisso "[R] " come nel legacy quando NON uso XFF
+  return "[R] " + normalizeIp(ra);
+}
+
+function normalizeIp(ip: string) {
+  if (!ip) return "unknown";
+  // IPv6 loopback
+  if (ip === "::1") return "127.0.0.1";
+  // IPv6-mapped IPv4 (es. ::ffff:127.0.0.1)
+  const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (mapped) return mapped[1];
+  // rimuovi eventuale ":port" su IPv4 in reverse proxies
+  const ipv4Port = ip.match(/^(\d+\.\d+\.\d+\.\d+):\d+$/);
+  if (ipv4Port) return ipv4Port[1];
+  return ip;
+}
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
-  const { email, password } = body;
+  // accetta sia email che username in un unico campo
+  const { email, username, login, password } = body as {
+    email?: string; username?: string; login?: string; password?: string;
+  };
+  const loginId = (login || email || username || "").trim();
 
-  if (!email || !password) {
+  if (!loginId || !password) {
     return createError({
       statusCode: 400,
-      statusMessage: "Email e password richiesti",
+      statusMessage: "Email/Username e password richiesti",
     });
   }
 
-  const client = await getTenantDatabaseConnection(event)
+  const client = await getTenantDatabaseConnection(event);
   try {
-    const result = await client.query(
-      "SELECT username, email, password, categoria, passworderrate, valido FROM utente WHERE email = $1",
-      [email]
+    const ip = pickClientIp(event);
+    const userAgent = getHeader(event, "user-agent") || "unknown";
+    const sessionId = randomUUID();
+
+    // ⚠️ NON loggare mai la password
+    // console.info("Login attempt", { loginId, ip, userAgent, sessionId });
+
+    // Chiama la funzione DB (lascia che gestisca tentativi, log, blocchi)
+    const res = await client.query<{ userlogin: string | null }>(
+      "SELECT * FROM userlogin($1, $2, $3, $4, $5)",
+      [loginId, password, ip, userAgent, sessionId]
     );
 
-    if (result.rows.length === 0) {
-      return { success: false, message: "Utente non trovato." };
-    }
-
-    const utente = result.rows[0];
-
-    if (!utente.valido) {
-      return { success: false, message: "Utente disabilitato" };
-    }
-
-    if (utente.passworderrate >= MAX_TENTATIVI) {
-      return {
-        success: false,
-        message:
-          "Troppi tentativi falliti. E' necessario procedere con il reset della password.",
-        tentativiSuperati: true,
-      };
-    }
-
-    const match = await bcrypt.compare(password, utente.password);
-
-    if (!match) {
-      await client.query(
-        "UPDATE utente SET passworderrate = passworderrate + 1 WHERE email = $1",
-        [email]
-      );
+    const usernameOk = res.rows?.[0]?.userlogin;
+    if (!usernameOk) {
+      // La funzione ha già loggato l'esito e aggiornato i tentativi
       return { success: false, message: "Credenziali non valide" };
     }
 
-    // Login OK
-    await client.query(
-      "UPDATE utente SET passworderrate = 0, ultimoaccesso = NOW() WHERE email = $1",
-      [email]
+    // Recupero info utente (come faceva aggiornaSessione nel servlet)
+    const qUser = await client.query(
+      "SELECT username, email, categoria, nome, cognome, livello FROM utente WHERE username = $1",
+      [usernameOk]
     );
+    if (qUser.rows.length === 0) {
+      return { success: false, message: "Utente non trovato" };
+    }
+    const user = qUser.rows[0];
 
-    const ip = getHeader(event, "x-forwarded-for") || "[R] " + event.node.req.socket.remoteAddress;
-    const userAgent = getHeader(event, "user-agent") || "unknown";
-    const sessionId = randomUUID(); // simula HttpSession.getId()
-
-    // Inserisci nella tabella sessione
-    await client.query(
-      `INSERT INTO sessione (
-    cookieid, username, urlimpianto, scadenza, loginstringbase64, jsessionid
-  ) VALUES ($1, $2, $3, NOW() + INTERVAL '1 hour', '', '')`,
-      [sessionId, utente.username, ''] // o un urlimpianto valido se lo hai
-    );
-
-
-    // Setta session cookie (oltre a quello "user")
+    // Cookie sessione
     setCookie(event, "sessionid", sessionId, {
       httpOnly: true,
       path: "/",
@@ -82,12 +86,17 @@ export default defineEventHandler(async (event) => {
       maxAge: 3 * 60 * 60,
     });
 
-    const token = signUser({
-      id: sessionId,
-      username: utente.username,
-      email: utente.email,
-      categoria: utente.categoria,
-    }, config.JWT_SECRET);
+    // JWT
+    const token = signUser(
+      {
+        id: sessionId,
+        username: user.username,
+        email: user.email,
+        categoria: user.categoria,
+        livello: user.livello,
+      },
+      config.JWT_SECRET
+    );
 
     setCookie(event, "user", token, {
       httpOnly: true,
@@ -99,15 +108,20 @@ export default defineEventHandler(async (event) => {
 
     return {
       success: true,
-      username: utente.username,
-      email: utente.email,
-      categoria: utente.categoria,
+      username: user.username,
+      email: user.email,
+      categoria: user.categoria,
+      nome: user.nome,
+      cognome: user.cognome,
+      livello: user.livello,
     };
-  } catch (err) {
+  } catch (err: any) {
     console.error("Errore login:", err);
     return createError({
       statusCode: 500,
-      statusMessage: `Errore server login: ${err}`,
+      statusMessage: `Errore server login: ${err?.message || err}`,
     });
-  } finally { client.release() }
+  } finally {
+    client.release();
+  }
 });
