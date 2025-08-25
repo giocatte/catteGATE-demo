@@ -10,7 +10,6 @@
       <USelectMenu v-model="selectedSito" :items="autocomplete.sito" label-key="schema_name" value-key="schema_name"
         placeholder="Seleziona sito" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
         :ui="{ input: 'pl-7' }" />
-
       <UButtonGroup>
         <UButton variant="subtle" color="neutral" @click="shiftMonth(true, false, 1)"
           icon="lucide:arrow-left-from-line" />
@@ -145,6 +144,7 @@ async function fetchLogs() {
     logAccessi.value = data.data
     // console.log("Siti from api:", data.siti)
     autocomplete.value.sito = data.siti || []
+    data.siti.map(sito => sito.schema_name == 'public' && !selectedSito.value ? selectedSito.value = 'public' : null)
     total.value = data.pagination?.total || 0
   } catch (e) {
     console.error('Errore fetch logs:', e)

@@ -1,5 +1,5 @@
 <template>
-    <UContainer v-if="route.path"
+    <UContainer v-if="route.path" id="mainContainer"
         class="w-full overflow-x-hidden xl:fixed px-0 sm:px-0 lg:px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
         :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
         <Particles v-if="route.path === '/login'" />

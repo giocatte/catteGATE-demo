@@ -33,7 +33,7 @@ export const useFiltersStore = defineStore('filters', {
             pagina: 1
         },
         logsAccessi: {
-            sito: '',
+            sito: 'public',
             generale: '',
             pagina: 1,
             pageSize: useDevice().isMobile ? 15 : 15,
@@ -60,7 +60,7 @@ export const useFiltersStore = defineStore('filters', {
                     this.dispositivi = { serialeMac: '', online: false, stato: [], sito: [], pagina: 1 }
                     break;
                 case 'logsAccessi':
-                    this.logsAccessi = { sito: '', generale: '', pagina: 1, pageSize: useDevice().isMobile ? 15 : 15, dateRange: { start: '', end: '' } }
+                    this.logsAccessi = { sito: 'public', generale: '', pagina: 1, pageSize: useDevice().isMobile ? 15 : 15, dateRange: { start: '', end: '' } }
                     break;
                 case 'certificati':
                     this.certificati = { serialeCN: '', pagina: 1, pageSize: useDevice().isMobile ? 15 : 15, paginaAdmin: 1, pageSizeAdmin: 5 }
