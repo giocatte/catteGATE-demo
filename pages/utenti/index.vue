@@ -19,8 +19,8 @@
     </div>
     <UCollapsible :default-open="filtriAttiviCheck()" class="w-full flex flex-col items-center justify-center"
       :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4' }">
-      <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5"
-        :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }" />
+      <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5" variant="ghost"
+        :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200 bg-white' }" />
       <template #content>
         <!-- <UInput v-model="search.username" placeholder="Username" /> -->
         <USelect v-if="categorieDisponibili" v-model="search.categoria" :items="categorieDisponibili" multiple
