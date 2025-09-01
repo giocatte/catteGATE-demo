@@ -29,11 +29,11 @@ const options: RecursivePartial<ParticlesOptions> = {
     },
     move: {
       enable: true,
-      speed: 3.5,
+      speed: 3,
       direction: "none" as const,
       outModes: "out"
     },
-    number: { value: 150 },
+    number: { value: 100 },
     opacity: { value: 0.5 },
     size: { value: { min: 1, max: 5 } },
     shape: { type: "circle" }

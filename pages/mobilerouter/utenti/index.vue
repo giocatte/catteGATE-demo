@@ -3,7 +3,7 @@
         <div class="flex flex-row items-center justify-evenly xl:justify-between">
             <h1 class="title">Utenti Area Amministrativa</h1>
             <UButton v-if="user?.categoria !== 'Utente'" to="/utenti/nuovo" label="Nuovo" color="primary"
-                variant="outline" icon="ion:add-circle-outline" />
+                variant="outline" icon="lucide:circle-plus" />
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">

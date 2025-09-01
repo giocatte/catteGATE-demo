@@ -1,3 +1,4 @@
+<!-- pages/impianti/nuovo.vue -->
 <template>
     <div class="contenitore_main">
         <div class="flex flex-col w-fit">
@@ -10,9 +11,9 @@
             <form @submit.prevent="inserisciNuovoImpianto"
                 class="flex flex-col gap-y-3 justify-center lg:grid lg:grid-cols-2 lg:gap-x-5">
                 <UFormField required label="Router:">
-                    <USelectMenu :items="availableRouters" v-model="nuovo.idmobilerouter"
-                        @change="nuovo.url = nuovo.idmobilerouter" value-key="maclaninterna" label-key="maclaninterna"
-                        class="w-full">
+                    <USelectMenu required :items="availableRouters" v-model="nuovo.idmobilerouter"
+                        @change="nuovo.url = `${nuovo.idmobilerouter}.remotegate.it`" value-key="maclaninterna"
+                        label-key="maclaninterna" class="w-full">
                         <template #item="{ item }">
                             <div class="flex flex-row items-center gap-x-3.5">
                                 <div>Mac interna:
@@ -35,12 +36,12 @@
                     <UInput required v-model="nuovo.nome" placeholder="Nome impianto" class="w-full" />
                 </UFormField>
                 <UFormField required label="URL impianto">
-                    <UInput required v-model="nuovo.url" placeholder="URL impianto" class="w-full justify-end"
-                        :ui="{ base: 'ps-2.5' }">
-                        <template #leading>
-                            <p v-if="nuovo.url"><span class="text-transparent">{{ nuovo.url }}</span>.remotegate.it</p>
-                        </template>
-                    </UInput>
+                    <UButtonGroup class="w-full">
+                        <UInput required :disabled="!enableUrlEdit" v-model="nuovo.url" placeholder="URL impianto"
+                            class="w-full" />
+                        <UButton icon="lucide:pencil" @click="enableUrlEdit = !enableUrlEdit" color="neutral"
+                            variant="subtle" />
+                    </UButtonGroup>
                 </UFormField>
                 <UFormField label="Dettaglio URL">
                     <UInput v-model="nuovo.percorsoiniziale" placeholder="Dettaglio URL" class="w-full" />
@@ -49,9 +50,9 @@
                     <USelect required v-model="nuovo.scheme" :items="['http', 'https']" placeholder="Dominio"
                         class="w-full" />
                 </UFormField>
-                <UFormField label="Tipo impianto">
-                    <UInputMenu v-model="nuovo.tipoimpianto" create-item :items="tipoItems" @create="createTipo"
-                        class="w-full" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                <UFormField required label="Tipo impianto">
+                    <UInputMenu required v-model="nuovo.tipoimpianto" :items="tipoItems" class="w-full"
+                        :ui="{ leading: 'p-0', base: 'pl-8' }">
                         <template #leading>
                             <UButton v-if="nuovo.tipoimpianto" variant="ghost" icon="lucide:x"
                                 @click="nuovo.tipoimpianto = ''" />
@@ -59,10 +60,10 @@
                     </UInputMenu>
                 </UFormField>
                 <UFormField label="Commessa">
-                    <!-- <UInputMenu v-model="nuovo.commessa" create-item :items="commessaItems" class="w-full"
-                        @create="createCommessa" /> -->
-                    <UInput v-model="nuovo.commessa" v-maska="'####_##'" placeholder="0000_00" class="w-full"
-                        @change="nuovo.commessa = nuovo.commessa.replaceAll('-', '_')" />
+                    <UInputMenu v-model="nuovo.commessa" create-item :items="commessaItems" class="w-full"
+                        @create="createCommessa" />
+                    <!-- <UInput v-model="nuovo.commessa" v-maska="'####_##'" placeholder="0000_00" class="w-full"
+                        @change="nuovo.commessa = nuovo.commessa.replaceAll('-', '_')" /> -->
                 </UFormField>
                 <UFormField label="Cliente">
                     <UInputMenu v-model="nuovo.cliente" create-item :items="clienteItems" class="w-full"
@@ -123,7 +124,7 @@ const toast = useToast()
 
 const user = useUserStore()
 
-const statoItems = ref<string[]>([])
+const statoItems = ref(['DA VERIFICARE', 'DA AVVIARE', 'ATTIVO', 'SCADUTO'])
 const tipoItems = ref<string[]>([])
 const clienteItems = ref<string[]>([])
 const commessaItems = ref<string[]>([])
@@ -131,10 +132,10 @@ function createStato(item: string) {
     statoItems.value.push(item)
     nuovo.stato = item
 }
-function createTipo(item: string) {
-    tipoItems.value.push(item)
-    nuovo.tipoimpianto = item
-}
+// function createTipo(item: string) {
+//     tipoItems.value.push(item)
+//     nuovo.tipoimpianto = item
+// }
 function createCliente(item: string) {
     clienteItems.value.push(item)
     nuovo.cliente = item
@@ -143,7 +144,7 @@ function createCommessa(item: string) {
     commessaItems.value.push(item)
     nuovo.commessa = item
 }
-
+const enableUrlEdit = ref(false)
 
 const nuovo = reactive({
     nome: '',
@@ -191,10 +192,11 @@ const getAutocompleteFields = (async () => {
     try {
         const data = await $fetch('/api/remotegate/impianti/autocomplete');
         if (data) {
-            statoItems.value = data.stato || [],
-                tipoItems.value = data.tipoimpianto || [],
+            // statoItems.value = data.stato || [],
+            tipoItems.value = data.tipologia_impianto || [],
                 commessaItems.value = data.commessa || [],
-                clienteItems.value = data.cliente || []
+                clienteItems.value = data.cliente || [],
+                data.stato ? data.stato.map((s) => { if (!statoItems.value.includes(s)) statoItems.value.push(s) }) : null
         }
 
     } catch (error) {
@@ -204,6 +206,7 @@ const getAutocompleteFields = (async () => {
 
 async function inserisciNuovoImpianto() {
     nuovo.username = user.username
+    nuovo.url = nuovo.url.replace('.remotegate.it', '')
     const { data, error } = await useFetch('/api/remotegate/impianti', {
         method: 'POST',
         body: nuovo

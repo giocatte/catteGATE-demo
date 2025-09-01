@@ -14,9 +14,9 @@ export class Common {
     if (!subdomain || subdomain === 'www' || subdomain === host || subdomain.includes('localhost')) {
       return 'remotegate_it'
     }
-    // if (subdomain === 'criomega_new') {
-    //   return 'criomega'
-    // }
+    if (subdomain === 'criomega_new') {
+      return 'criomega'
+    }
 
     return subdomain.toLowerCase()
   }

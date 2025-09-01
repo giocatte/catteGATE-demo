@@ -8,7 +8,9 @@ export default defineEventHandler(async (event) => {
   const client = await getTenantDatabaseConnection(event)
   try {
     const result = await client.query(
-      `SELECT username, usernameresponsabile, cognome, nome, email, categoria, ultimoaccesso, passworderrate, valido, societa FROM utente ORDER BY username`
+      ` SELECT u.username, ur.email as emailresponsabile, u.cognome, u.nome, u.email, u.categoria, u.ultimoaccesso, u.passworderrate, u.valido, u.societa
+        FROM utente u LEFT JOIN utente ur ON u.usernameresponsabile = ur.username
+        ORDER BY username`
     );
 
     return result.rows;

@@ -1,12 +1,16 @@
 <template>
     <div class="contenitore_main">
-        <div class="flex flex-row justify-between">
-            <NuxtLink v-if="utente?.username !== user.username" to="/utenti" class="backLink">
+        <div v-if="utente?.username !== user.username" class="flex flex-row justify-between">
+            <NuxtLink v-if="daStessaCategoria" to="/utenti" class="backLink">
                 <Icon name="ion:arrow-back" />
                 Torna alla lista utenti
             </NuxtLink>
-            <UButton v-if="user.isSuperAdmin && utente && utente.username != user.username" icon="ion:ios-trash-outline"
-                label="Elimina Utente" color="error" variant="solid" class="font-semibold shadow-2xl hover:shadow-xs"
+            <NuxtLink v-else :to="prevRoute" class="backLink">
+                <Icon name="ion:arrow-back" />
+                Torna indietro
+            </NuxtLink>
+            <UButton v-if="user.isSuperAdmin" icon="ion:ios-trash-outline" label="Elimina Utente" color="error"
+                variant="solid" class="font-semibold shadow-2xl hover:shadow-xs"
                 @click="eliminaUtente(utente?.username)" />
         </div>
         <h1 class="title">Modifica Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email
@@ -15,7 +19,7 @@
         <div v-else>
             <UContainer>
 
-                <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+                <LazyConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
                     { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
                 ]" />
 
@@ -38,13 +42,14 @@
                             class="w-full" />
                     </UFormField>
                     <UFormField label="Società">
-                        <UInputMenu v-if="user.isSuperAdmin" v-model="form.societa" create-item :items="societaItems"
-                            class="w-full" @create="createSocieta" />
-                        <UInput v-else v-model="form.societa" class="w-full" />
+                        <UInputMenu v-if="user.isSuperAdmin" type="text" v-model="form.societa" create-item
+                            :items="societaItems" class="w-full" @create="createSocieta" />
+                        <UInput v-else type="text" v-model="form.societa" class="w-full" />
                     </UFormField>
                     <UFormField label="Password" v-if="user.isSuperAdmin && user.username != username">
                         <UInput v-model="form.nuovaPassword" placeholder="Password" size="lg"
-                            :type="showPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
+                            :type="showPassword ? 'text' : 'password'" class="w-full"
+                            :ui="{ trailing: 'pe-1', base: 'no-edge-eye' }">
                             <template #trailing>
                                 <UButton ref="showPasswordBtn" color="neutral" variant="link" size="sm"
                                     :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
@@ -68,12 +73,18 @@
 
 <script setup lang="ts">
 import { Categoria, categoriaOptions } from '@/server/utils/roles'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ref, reactive, onMounted } from 'vue'
 import bcrypt from 'bcryptjs'
 
 const route = useRoute()
 const router = useRouter()
+const prevRoute = router.options.history.state.back?.toString()
+const daStessaCategoria = computed(() => {
+    if (!prevRoute) return false
+    else if (route.path.includes(prevRoute)) return true
+    return false
+})
 const toast = useToast()
 const username = route.params.username as string
 const showPassword = ref(false)
@@ -125,6 +136,7 @@ const fetchUtente = async () => {
         error.value = e
     } finally {
         pending.value = false
+        finish()
     }
 }
 
@@ -150,10 +162,11 @@ const form = reactive<{
     nuovaPassword: ''
 })
 
-
+const { start, finish } = useLoadingIndicator()
 onMounted(() => {
+    start({ force: true })
     fetchUtente()
-    user.isAdmin ?? getAutocompleteFields()
+    if (user.isAdmin) getAutocompleteFields()
 })
 
 
@@ -213,7 +226,6 @@ async function salvaModifiche() {
                 icon: 'ion:checkmark-circle-outline'
             })
             form.nuovaPassword = ''
-            // await navigateTo('/utenti')
         }
     }
 }

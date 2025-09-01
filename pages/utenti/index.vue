@@ -3,7 +3,7 @@
     <div class="flex flex-row items-center justify-between">
       <h1 class="title">Gestione Utenti</h1>
       <UButton v-if="user?.categoria !== 'Utente'" to="/utenti/nuovo" label="Nuovo" variant="solid" class="btn"
-        icon="ion:add-circle-outline" />
+        icon="lucide:circle-plus" />
     </div>
 
     <!-- <USeparator :ui="{ border: 'border-transparent', label: 'text-background-top' }" label="Filtri di ricerca" /> -->
@@ -19,8 +19,8 @@
     </div>
     <UCollapsible :default-open="filtriAttiviCheck()" class="w-full flex flex-col items-center justify-center"
       :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4' }">
-      <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5"
-        :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }" />
+      <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5" variant="ghost"
+        :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200 bg-white' }" />
       <template #content>
         <!-- <UInput v-model="search.username" placeholder="Username" /> -->
         <USelect v-if="categorieDisponibili" v-model="search.categoria" :items="categorieDisponibili" multiple
@@ -46,45 +46,51 @@
       </template>
     </UCollapsible>
 
+    <p class="found mb-10">{{ `Utenti trovati: ${loading ? '' : utentiFiltrati.length}` }}</p>
 
     <div v-if="loading" class="text-center">
       <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
     </div>
 
-    <!-- <USeparator v-if="!loading" :ui="{ border: 'border-transparent', label: 'text-background-top' }"
-      :label="`Utenti trovati: ${utentiFiltrati.length}`" /> -->
-    <p class="found">{{ `Utenti trovati: ${utentiFiltrati.length}` }}</p>
-
-
-    <div v-if="utentiFiltrati && utentiFiltrati.length"
-      class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-8">
+    <div v-if="!loading && utentiFiltrati && utentiFiltrati.length"
+      class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
+      :class="utentiFiltrati.length > 3 ? 'xl:grid-cols-4' : utentiFiltrati.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
       <UCard v-for="utente in utentiFiltrati" :key="utente.username" variant="soft" :ui="{
         root: 'bg-background-top/90 divide-none rounded-xl border-px',
-        header: 'relative p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
-        body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
-        footer: 'p-2 sm:px-8 lg:py-4'
+        header: 'relative p-1.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+        body: 'p-1.5 sm:px-5 lg:py-4 overflow-hidden grid grid-cols-12',
+        footer: 'p-2 sm:px-5 lg:py-4'
       }">
         <template #header>
-          <UTooltip :text="utente.email">
-            <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-full">{{ utente.email }}</p>
-          </UTooltip>
+          <div class="flex flex-row items-center justify-start gap-1 max-w-full">
+            <UTooltip :text="utente.categoria">
+              <Icon size="16" name="lucide:user-round"
+                :class="utente.categoria === 'Utente' ? 'text-default' : utente.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
+            </UTooltip>
+            <UTooltip :text="utente.email">
+              <p class="xl:text-lg font-bold text-ellipsis line-clamp-1 break-all max-w-full">{{ utente.email }}</p>
+            </UTooltip>
+          </div>
           <p class="text-xs xl:text-sm">{{ utente.nome }} {{ utente.cognome }}
           </p>
         </template>
         <template #default>
-          <div class="col-span-8 flex flex-col gap-y-0.5">
-            <p v-if="utente.nome" class="text-sm">
-              Nome: <span class="font-semibold">{{ utente.nome }}</span></p>
-            <p v-if="utente.cognome" class="text-sm">
-              Cognome: <span class="font-semibold">{{ utente.cognome }}</span></p>
-            <p v-if="utente.societa" class="text-sm">
-              Società: <span class="font-semibold">{{ utente.societa }}</span></p>
-            <p class="text-sm">
-              Categoria: <span class="font-semibold">{{ categoriaLabels[utente.categoria] }}</span></p>
-            <p class="text-sm">
-              Responsabile: <span class="font-semibold">{{ utente.usernameresponsabile }}</span></p>
+          <div class="col-span-11 flex flex-col gap-y-0.5">
+            <p v-if="utente.nome" class="utenteProp">
+              Nome: <span>{{ utente.nome }}</span></p>
+            <p v-if="utente.cognome" class="utenteProp">
+              Cognome: <span>{{ utente.cognome }}</span></p>
+            <p v-if="utente.societa" class="utenteProp">
+              Società: <span>{{ utente.societa }}</span></p>
+            <p class="utenteProp">
+              Categoria: <span>{{ categoriaLabels[utente.categoria] }}</span></p>
+            <p class="utenteProp">
+              Responsabile: <UTooltip :text="utente.emailresponsabile">
+                <span>{{ utente.emailresponsabile }}</span>
+              </UTooltip>
+            </p>
           </div>
-          <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
+          <div class="col-start-12 col-span-1 justify-self-end flex flex-col items-center gap-y-4">
             <ULink :to="`/utenti/${utente.username}`" class="cursor-pointer">
               <UBadge icon="lucide:pencil" size="lg" variant="solid" color="warning"
                 class="bg-yellow-500 text-background-top" />
@@ -107,7 +113,7 @@ const user = useUserStore()
 
 interface Utente {
   username: string
-  usernameresponsabile: string,
+  emailresponsabile: string,
   nome: string
   cognome: string
   email: string
@@ -155,7 +161,9 @@ watch(() => search.value.cognome, (val) => filtriUtenti.cognome = val)
 watch(() => search.value.societa, (val) => filtriUtenti.societa = val)
 watch(() => search.value.categoria, (val) => filtriUtenti.categoria = val)
 
+const { start, finish } = useLoadingIndicator()
 onMounted(async () => {
+  start({ force: true })
   loading.value = true
   try {
     const data = await $fetch<Utente[]>('/api/remotegate/utenti')
@@ -164,8 +172,10 @@ onMounted(async () => {
     }
   } catch (error) {
     console.error('Error fetching utenti:', error)
+  } finally {
+    loading.value = false
+    finish()
   }
-  loading.value = false
 })
 
 const utentiFiltrati = computed(() => {

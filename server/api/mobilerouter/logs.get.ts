@@ -46,13 +46,14 @@ export default defineEventHandler(async (event) => {
                 LIMIT $1 OFFSET $2`,
                 [perPage, offset, endDate, startDate]
             ),
-            client.query(`SELECT * FROM elencositi`),
+            client.query(`SELECT * FROM elencositi ORDER BY schema_name ASC`),
             client.query(
                 `SELECT COUNT(*) FROM ${from} WHERE dataora <= $1 AND dataora >= $2`,
                 [endDate, startDate]
             )
         ])
 
+        sitiResult.rows.push({ "schema_name": "public" })
         const total = parseInt(countResult.rows[0].count)
         return {
             data: dataResult.rows,

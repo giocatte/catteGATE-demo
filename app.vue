@@ -1,4 +1,5 @@
 <template>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <NuxtLoadingIndicator :height="5" style="background: var(--ui-primary);" />
   <UApp>
     <NuxtLayout>

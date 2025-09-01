@@ -1,3 +1,4 @@
+// server/api/mobilerouter/dispositivi/index.get.ts
 import { defineEventHandler, getQuery } from 'h3'
 import db from '~/server/utils/db'
 import { requireSuperAdmin } from '~/server/utils/auth'
@@ -10,6 +11,7 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const filtro = query.filtro?.toString().toLowerCase() || ''
 
+  const onlineRouter = query.online === '1' || query.online === 'true'
   const selectedStati = query.stato ? Array.isArray(query.stato) ? query.stato : [query.stato] : [];
   const selectedSiti = query.sito ? Array.isArray(query.sito) ? query.sito : [query.sito] : [];
   const selectedMACi = query.maclani ? Array.isArray(query.maclani) ? query.maclani : [query.maclani] : [];
@@ -33,6 +35,9 @@ export default defineEventHandler(async (event) => {
     idx++
   }
 
+  if (onlineRouter === true) {
+    conditions.push(`ip_vpn IS NOT NULL AND ip_vpn <> ''`)
+  }
   if (selectedStati.length > 0) {
     conditions.push(`stato = ANY($${idx}::statomobilerouter[])`)
     values.push(selectedStati)

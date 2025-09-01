@@ -5,7 +5,6 @@ import { logger } from '@/server/utils/logger'
 import { getTenantDatabaseConnection } from '~/server/utils/db';
 
 export default defineEventHandler(async (event) => {
-  logger.info("Arrivato in 'server/api/remotegate/mobilerouter/nuovo.post.ts':", true)
 
   await requireAdmin(event)
   const client = await getTenantDatabaseConnection(event)

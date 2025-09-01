@@ -1,6 +1,6 @@
 <template>
-    <UContainer v-if="route.path"
-        class="w-full overflow-x-hidden xl:fixed px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
+    <UContainer v-if="route.path" id="mainContainer"
+        class="w-full overflow-x-hidden xl:fixed px-0 sm:px-0 lg:px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
         :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
         <Particles v-if="route.path === '/login'" />
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
@@ -10,11 +10,11 @@
                     class="w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024] h-10">
 
                     <UButton v-if="!openSlider" icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
-                        class="absolute top-0 left-0 lg:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
+                        class="absolute top-0 left-0 md:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
                     <USlideover :dismissible="!$device.isDesktop" :overlay="!$device.isDesktop"
                         :modal="!$device.isDesktop" v-model:open="openSlider" @close="toggleSlider()"
                         close-icon="lucide:x" side="left"
-                        :ui="{ content: 'bg-sidebar max-w-[75vw] lg:min-w-2xs lg:max-w-[15vw]', header: 'min-h-10 py-0 items-center', close: 'top-auto mr-1 cursor-pointer', footer: 'block' }">
+                        :ui="{ content: 'bg-sidebar max-w-[75vw] lg:min-w-2xs lg:max-w-[15vw]', header: 'min-h-10 py-0 items-center sm:px-4', body: 'sm:p-4', close: 'top-auto mr-1 cursor-pointer', footer: 'block' }">
                         <template #title>
                             <ClientOnly v-if="!colorMode?.forced">
                                 <UButton :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" color="neutral"
@@ -31,21 +31,35 @@
                                 :ui="{ link: 'not-data-active:text-default/65' }" />
                         </template>
                         <template #footer>
-                            <p class="w-full text-sm">remoteGATE {{version}}</p>
-                            <div class="flex flex-row w-full h-5">
-                                <NuxtImg src="/images/poweredbyCZplus.png" alt="powered by CZplus"
-                                    class="dark:bg-foreground" format="webp" />
-                            </div>
+                            <p class="w-full text-sm">remoteGATE {{ version }}</p>
+                            <NuxtLink class="flex flex-row w-full h-5" to="https://www.criotherm.com" target="_blank">
+                                <ClientOnly>
+                                    <NuxtImg :src="`/images/powered_by_${isDark ? 'bianco' : 'nero'}_menu.png`"
+                                        alt="powered by CZplus" format="webp" />
+                                </ClientOnly>
+                            </NuxtLink>
                         </template>
                     </USlideover>
+                    <!-- <div v-if="!$device.isMobile" id="navigation"
+                        class="absolute top-0 left-16 flex flex-row items-center">
+                        <Icon @click="$router.back()" class="cursor-pointer" size="24" name="lucide:chevron-left" />
+                        <Icon @click="$router.forward()" class="cursor-pointer" size="24" name="lucide:chevron-right" />
+                    </div> -->
                     <ClientOnly>
                         <NuxtImg :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`"
                             alt="Logo Remotegate" class="max-h-full lg:mr-8 py-1" format="webp" />
                     </ClientOnly>
-                    <div v-if="!$device.isMobile && utenteInSession.length"
-                        class="absolute top-0 right-0 lg:right-18 h-full flex flex-row items-center justify-center gap-x-2">
-                        <p>{{ utenteInSession }}</p>
-                        <Icon name="lucide:user" />
+                    <div v-if="!$device.isMobile"
+                        class="absolute top-0 right-0 md:right-20 h-full flex flex-row items-center">
+                        <UBadge v-if="utenteInSession.length" variant="soft" color="neutral" size="lg"
+                            class="flex flex-row items-center gap-0.5 bg-transparent px-0">
+                            <Icon name="lucide:user" />
+                            <p>{{ utenteInSession }}</p>
+                        </UBadge>
+                        <!-- <UBadge variant="soft" color="neutral">
+                            <NuxtTime :datetime="dataNow" locale="it-IT" hour-cycle="h24" hour="2-digit"
+                                minute="2-digit" />
+                        </UBadge> -->
                     </div>
                 </nav>
             </div>
@@ -63,8 +77,10 @@
                 </ClientOnly>
                 <div class="flex-1/3 flex justify-center">
                     <NuxtLink href="https://www.criotherm.com" target="_blank">
-                        <NuxtImg src="/images/poweredbyCZplus_login.png" alt="powered by CZplus" class="h-10"
-                            format="webp" />
+                        <ClientOnly>
+                            <NuxtImg :src="`/images/powered_by_${isDark ? 'bianco' : 'nero'}_top.png`"
+                                alt="powered by CZplus" class="h-10" format="webp" />
+                        </ClientOnly>
                     </NuxtLink>
                 </div>
                 <div class="flex-1/3 flex justify-end">
@@ -82,13 +98,21 @@
 </template>
 
 <script setup lang="ts">
-const config = useRuntimeConfig()
-const version = config.public.version
+const version = 'v2.0.0'
 import { useUserStore } from '@/stores/user'
 import { useFiltersStore } from '@/stores/filters'
 import { computed } from 'vue'
 import { getNavigationItems } from '~/composables/navigationItems.client'
 import Particles from '~/components/Particles.vue'
+
+const route = useRoute()
+const pathsToExclude = ['/login', '/passwordReset']
+
+const dataNow = ref(Date.now())
+let clockInterval: NodeJS.Timeout;
+
+const user = useUserStore()
+const utenteInSession = ref('')
 
 const colorMode = useColorMode()
 const isDark = computed({
@@ -100,27 +124,27 @@ const isDark = computed({
     }
 })
 
-const route = useRoute()
-const pathsToExclude = ['/login', '/passwordReset']
-
-const user = useUserStore()
-const utenteInSession = ref('')
-
-const openSlider = ref(!useDevice().isMobile)
-defineShortcuts({
-    's': () => toggleSlider(),
-    escape: () => openSlider.value = false
-})
-
-const toggleSlider = (() => openSlider.value = !openSlider.value)
-
 onMounted(() => {
+    clockInterval = setInterval(() => {
+        dataNow.value = Date.now()
+    }, 1000);
     if (colorMode.value !== colorMode.preference) {
         colorMode.preference = colorMode.value
     }
     if (user?.username.length) getUserInfo()
     // tenantSwitchTheme()
 })
+onUnmounted(() => {
+    clearInterval(clockInterval)
+})
+
+const openSlider = ref(useDevice().isDesktop)
+defineShortcuts({
+    's': () => toggleSlider(),
+    escape: () => openSlider.value = false
+})
+
+const toggleSlider = (() => openSlider.value = !openSlider.value)
 
 const emit = defineEmits(['close'])
 const navigationItems = computed(() => getNavigationItems((event, ...args) => {
@@ -134,9 +158,8 @@ const handleBtnDarkMode = (() => {
     useDevice().isMobile ? toggleSlider() : null
 })
 
-watch(
-    () => route.fullPath,
-    (newPath, oldPath) => {
+watch(() => route.fullPath,
+    async (newPath, oldPath) => {
         if (!oldPath) return;
         const filtri = useFiltersStore()
         const filterPaths = ['impianti', 'utenti', 'dispositivi', 'certificati', 'logsAccessi']

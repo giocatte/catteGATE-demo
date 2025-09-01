@@ -1,36 +1,43 @@
 <template>
     <div class="contenitore_main">
-        <div class="flex flex-row items-center justify-between mb-2">
+        <div class="flex flex-row items-center justify-between lg:mb-2">
             <h1 class="title">Certificati firmati</h1>
-            <div class="not-xl:mb-4 flex flex-row justify-between items-center">
-                <UTabs :items="items" color="primary" class="max-w-96"
-                    v-on:update:model-value="adminToggle = !adminToggle" />
+            <div class="w-fit gap-2.5 md:gap-8 flex flex-row items-center justify-between">
+                <UButton :label="`${!$device.isMobile ? 'Esporta&nbsp;' : ''}CSV`" icon="lucide:download" class="btn"
+                    @click="exportToCSV" />
+                <UButton label="Nuovo" icon="lucide:circle-plus" class="btn" to="/mobilerouter/newCertificato" />
             </div>
-            <UButton icon="i-lucide-download" label="Esporta CSV" class="btn" @click="exportToCSV" />
-            <UButton label="Nuovo" icon="ion:add-circle-outline" class="btn" to="/mobilerouter/newCertificato" />
         </div>
 
 
-        <div class="mx-auto flex flex-col xl:flex-row items-start gap-2.5 xl:gap-5 w-full">
-            <UInput v-model="filtroSerialeCN" placeholder="Nome o URL" autofocus class="w-full xl:w-xs">
+        <UTabs :items="items" color="primary" class="w-full lg:max-w-96 gap-0 xl:mb-2.5"
+            v-on:update:model-value="adminToggle = !adminToggle" />
+        <div class="mx-auto flex flex-row items-center gap-2.5 xl:gap-5 w-full">
+            <UInput v-model="filtroSerialeCN" placeholder="Nome o URL" autofocus class="max-lg:flex-2/3 xl:w-xs">
                 <template #trailing>
                     <UButton v-if="filtroSerialeCN.length" icon="lucide:x" @click="filtroSerialeCN = ''"
                         class="rounded-full p-0.5" />
                 </template>
             </UInput>
+            <UButton leading-icon="lucide:download" :trailing-icon="!$device.isMobile ? 'lucide:file-key' : null"
+                :label="`Certificato&nbsp;Server`" class="btn max-lg:flex-1/3 justify-center"
+                @click="downloadCaServer()" />
         </div>
 
         <p class="found">{{ `Certificati trovati: ${!loading ? adminToggle ? totalAdmin : total : ''}` }}</p>
 
-        <UTable v-if="loading" :data="caricamentoItems" :columns="certificatiColumns" loading loading-color="primary"
-            loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
+        <UTable v-if="loading && !adminToggle" :data="caricamentoItems" :columns="certificatiColumns" loading
+            loading-color="primary" loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
+        <UTable v-else-if="loading && adminToggle" :data="caricamentoItemsAdmin" :columns="certificatiColumns" loading
+            loading-color="primary" loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
+
         <UTable v-if="!loading && certificatiFirmati.length" v-show="!adminToggle" sticky :data="certificatiFirmati"
-            :columns="certificatiColumns" class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2"
-            :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
-        <UTable v-if="!loading && certificatiFirmatiAdmin.length" v-show="adminToggle" :data="certificatiFirmatiAdmin"
-            :columns="certificatiColumns" sticky ref="table"
-            class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg p-2"
-            :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
+            :columns="certificatiColumns" class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg"
+            :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'py-2.5 text-default' }" />
+        <UTable v-if="!loading && certificatiFirmatiAdmin.length" v-show="adminToggle" sticky
+            :data="certificatiFirmatiAdmin" :columns="certificatiColumns"
+            class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg"
+            :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'py-2.5 text-default' }" />
 
         <div class="mt-4 mb-2.5 xl:mt-8 xl:mb-0 flex items-center justify-center gap-x-5">
             <UPagination v-if="adminToggle" v-model:page="pageAdmin" :items-per-page="pageSizeAdmin" :total="totalAdmin"
@@ -51,7 +58,7 @@
                 </UBadge>
             </div>
         </div>
-        <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+        <LazyConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
             { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
         ]" />
     </div>
@@ -60,7 +67,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, computed } from 'vue'
 import type { TabsItem, TableColumn } from '@nuxt/ui'
-import ConfirModal from '~/components/ConfirModal.vue'
 import { h, resolveComponent } from 'vue'
 const UButton = resolveComponent('UButton')
 const UBadge = resolveComponent('UBadge')
@@ -73,7 +79,7 @@ const items = ref<TabsItem[]>([
         icon: 'lucide:router',
     },
     {
-        label: 'VPN Amminstrativa',
+        label: 'VPN Amministrativa',
         icon: 'lucide:shield-user',
     }
 ])
@@ -104,7 +110,9 @@ watch(page, (val) => filtriCertificati.pagina = val)
 watch(pageAdmin, (val) => filtriCertificati.paginaAdmin = val)
 watch([adminToggle, filtroSerialeCN, page, pageAdmin, pageSize, pageSizeAdmin], fetchCertificati)
 
+const { start, finish } = useLoadingIndicator()
 onMounted(() => {
+    start({ force: true })
     fetchCertificati()
     // fetchAutocomplete()
 })
@@ -124,6 +132,7 @@ async function fetchCertificati() {
         console.error('Errore fetch certificati:', e)
     } finally {
         loading.value = false
+        finish()
     }
 }
 
@@ -142,6 +151,16 @@ function chiediConferma(title: string): Promise<boolean> {
         openModal.value = true
         onCloseModal = resolve
     })
+}
+
+const downloadCaServer = async () => {
+    const link = document.createElement('a')
+    link.href = `/api/mobilerouter/certificati/get-ca`
+    link.download = ''
+    link.target = '_blank'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
 }
 
 function downloadCrt(cert: any) {
@@ -187,6 +206,7 @@ async function revocaCertificato(cert: any) {
 
 
 const caricamentoItems = computed(() => Array.from({ length: pageSize.value }, () => Items.value))
+const caricamentoItemsAdmin = computed(() => Array.from({ length: pageSizeAdmin.value }, () => Items.value))
 const Items = ref({
     Serial: '1000',
     Cn: 'RemoteGATE VPN Server - Impianti',

@@ -1,13 +1,17 @@
 <template>
   <div class="contenitore_main">
     <div class="flex flex-row justify-between">
-      <NuxtLink to="/impianti" class="backLink">
+      <NuxtLink v-if="daStessaCategoria" to="/impianti" class="backLink">
         <Icon name="ion:arrow-back" />
         Torna alla lista impianti
       </NuxtLink>
+      <NuxtLink v-else :to="prevRoute" class="backLink">
+        <Icon name="ion:arrow-back" />
+        Torna indietro
+      </NuxtLink>
       <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error" variant="solid"
         class="font-semibold shadow-2xl hover:shadow-xs dark:text-default"
-        @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
+        @click="eliminaImpianto(impianto?.nome, impianto?.url, impianto?.idmobilerouter)" />
     </div>
     <h1 class="title">Modifica Impianto <span class="font-normal italic" v-if="impianto?.nome">{{
       impianto.nome }}
@@ -16,7 +20,7 @@
     <div v-else>
       <UContainer>
 
-        <ConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
+        <LazyConfirModal :title="modalTitle" :open="openModal" @close="handleModalClose" :options="[
           { label: 'No', value: false, color: 'error' }, { label: 'Sì', value: true, color: 'success' }
         ]" />
 
@@ -25,12 +29,9 @@
           <UFormField required label="Nome impianto">
             <UInput required v-model="form.nome" placeholder="Nome impianto" class="w-full" />
           </UFormField>
-          <UFormField label="URL impianto">
-            <UInput disabled placeholder="URL impianto" class="w-full cursor-not-allowed">
-              <template #leading>
-                <p v-if="form.url">{{ form.url }}.remotegate.it</p>
-              </template>
-            </UInput>
+          <UFormField required label="URL impianto">
+            <UInput required class="w-full cursor-not-allowed text-default" :model-value="`${form.url}.remotegate.it`"
+              disabled />
           </UFormField>
           <UFormField label="Dettaglio URL">
             <UInput v-model="form.percorsoiniziale" placeholder="Dettaglio URL" class="w-full" />
@@ -38,8 +39,8 @@
           <UFormField label="Dominio">
             <USelect v-model="form.scheme" :items="['http', 'https']" placeholder="Dominio" class="w-full" />
           </UFormField>
-          <UFormField label="Tipo impianto">
-            <UInputMenu v-model="form.tipoimpianto" create-item :items="tipoItems" class="w-full" @create="createTipo"
+          <UFormField required label="Tipo impianto">
+            <UInputMenu required v-model="form.tipoimpianto" :items="tipoItems" class="w-full"
               :ui="{ leading: 'p-0', base: 'pl-8' }">
               <template #leading>
                 <UButton v-if="form.tipoimpianto" variant="ghost" icon="lucide:x" @click="form.tipoimpianto = ''" />
@@ -84,6 +85,18 @@
 
           <UButton type="submit" label="Salva impianto" color="success" variant="solid" size="xl" class="btn submit"
             icon="ion:checkmark-circle-outline" />
+
+          <!-- <div class="justify-center lg:justify-self-center lg:col-span-2 mt-12 flex flex-row gap-x-10">
+            <NuxtLink :to="`/impianti/${url}/utenti`">
+              <UBadge label="Gestisci utenti" icon="lucide:users-round" size="lg" variant="solid" color="info"
+                class=" text-foreground" />
+            </NuxtLink>
+            <NuxtLink v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
+              :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
+              <UBadge label="Vai al supervisore" size="lg" variant="solid" color="primary" class=" text-foreground"
+                icon="lucide:external-link" />
+            </NuxtLink>
+          </div> -->
         </form>
       </UContainer>
     </div>
@@ -93,20 +106,26 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { reactive } from 'vue'
-import { DateFormatter, getLocalTimeZone, parseDate, today } from '@internationalized/date'
-import ConfirModal from '~/components/ConfirModal.vue'
+import { DateFormatter, getLocalTimeZone, parseDate } from '@internationalized/date'
 
 const df = new DateFormatter('it-IT', {
   dateStyle: 'medium'
 })
-const calendarioScadenza = shallowRef(parseDate('2099-12-31'))
+const calendarioScadenza = shallowRef() //shallowRef(parseDate('2099-12-31'))
 
 const route = useRoute()
 const router = useRouter()
+const prevRoute = router.options.history.state.back?.toString()
+const daStessaCategoria = computed(() => {
+  if (!prevRoute) return false
+  else if (route.path.includes(prevRoute)) return true
+  return false
+})
+const config = useRuntimeConfig()
 const url = route.params.url as string
 const toast = useToast()
 
-const statoItems = ref<string[]>([])
+const statoItems = ref(['DA VERIFICARE', 'DA AVVIARE', 'ATTIVO', 'SCADUTO'])
 const tipoItems = ref<string[]>([])
 const clienteItems = ref<string[]>([])
 const commessaItems = ref<string[]>([])
@@ -114,10 +133,10 @@ function createStato(item: string) {
   statoItems.value.push(item)
   form.stato = item
 }
-function createTipo(item: string) {
-  tipoItems.value.push(item)
-  form.tipoimpianto = item
-}
+// function createTipo(item: string) {
+//   tipoItems.value.push(item)
+//   form.tipoimpianto = item
+// }
 function createCliente(item: string) {
   clienteItems.value.push(item)
   form.cliente = item
@@ -163,10 +182,13 @@ const fetchImpianto = async () => {
     error.value = e
   } finally {
     pending.value = false
+    finish()
   }
 }
 
+const { start, finish } = useLoadingIndicator()
 onMounted(() => {
+  start({ force: true })
   fetchImpianto()
   getAutocompleteFields()
 })
@@ -189,10 +211,11 @@ const getAutocompleteFields = (async () => {
   try {
     const data = await $fetch('/api/remotegate/impianti/autocomplete');
     if (data) {
-      statoItems.value = data.stato || [],
-        tipoItems.value = data.tipoimpianto || [],
+      // statoItems.value = data.stato || [],
+      tipoItems.value = data.tipologia_impianto || [],
         commessaItems.value = data.commessa || [],
-        clienteItems.value = data.cliente || []
+        clienteItems.value = data.cliente || [],
+        data.stato ? data.stato.map((s) => { if (!statoItems.value.includes(s)) statoItems.value.push(s) }) : null
     }
 
   } catch (error) {
@@ -200,8 +223,16 @@ const getAutocompleteFields = (async () => {
   }
 })
 
-watch(calendarioScadenza, (val) => form.scadenzaimpianto = val.toString())
-// watch(calendarioScadenza, (val) => console.log(val.toString()))
+watch(calendarioScadenza, (val) => {
+  if (val === undefined) {
+    // console.log("calendarioScadenza", val)
+    form.scadenzaimpianto = ''
+  }
+  else {
+    // console.log("calendarioScadenza", val.toString())
+    form.scadenzaimpianto = val.toString()
+  }
+})
 
 
 const openModal = ref(false)
@@ -238,24 +269,25 @@ async function salvaModifiche() {
         icon: 'ion:warning-outline'
       });
     } else {
-      router.push('/impianti')
       toast.add({
         title: 'Modifiche salvate',
         description: `Impianto "${url}" modificato con successo.`,
         color: 'success',
         icon: 'ion:checkmark-circle-outline'
       });
-      router.push('/impianti')
     }
   }
 }
 
-async function eliminaImpianto(nome: string, url: string) {
+async function eliminaImpianto(nome: string, url: string, idmobilerouter: string) {
   const confermaElimina = await chiediConferma(`Sei sicuro di voler eliminare ${nome}?`)
   if (confermaElimina) {
     try {
       const res = await $fetch(`/api/remotegate/impianti/${url}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        params: {
+          maclaninterna: idmobilerouter
+        }
       } as any);
 
       if (res?.success) {

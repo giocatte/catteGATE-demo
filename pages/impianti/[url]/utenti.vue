@@ -11,7 +11,7 @@
 			<NuxtImg src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." format="webp" />
 		</div>
 
-		<UAccordion v-else-if="$device.isMobile && utentiAssociati.length && utentiAssociabili.length" v-model="openPanels"
+		<UAccordion v-else-if="!$device.isDesktop && (utentiAssociati.length || utentiAssociabili.length)" v-model="openPanels"
 			:items="accordionItems" :unmount-on-hide="false">
 			<template #default="{ item }">{{ item.label }}
 				<span
@@ -34,7 +34,7 @@
 						<UCard
 							v-for="utente in utentiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? utentiAssociatiFiltrati.length : 10)"
 							:key="utente.id" variant="outline"
-							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 							<template #header>
 								<div class="flex flex-row items-center justify-start gap-1 max-w-11/12">
 									<UTooltip :text="utente.data.categoria">
@@ -42,7 +42,7 @@
 											:class="utente.data.categoria === 'Utente' ? 'text-default' : utente.data.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
 									</UTooltip>
 									<UTooltip :text="utente.data.email">
-										<p class="font-semibold text-base text-ellipsis line-clamp-1">
+										<p class="font-semibold text-base text-ellipsis line-clamp-1 break-all">
 											{{ utente.data.email }}
 										</p>
 									</UTooltip>
@@ -51,9 +51,12 @@
 									@click="aggiornaAssociazioni(utente.id, false)" />
 							</template>
 							<template #default>
-								<p class="font-semibold text-sm text-ellipsis line-clamp-1">
+								<p class="font-semibold text-sm text-ellipsis line-clamp-1 break-all">
 									{{ utente.data?.nome }} {{ utente.data?.cognome }}
 								</p>
+								<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
+								<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+								</NuxtLink>
 							</template>
 						</UCard>
 						<UButton v-if="utentiAssociatiFiltrati.length > 10" variant="solid" size="lg"
@@ -78,7 +81,7 @@
 						<UCard
 							v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 10)"
 							:key="utente.id" variant="outline"
-							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 							<template #header>
 								<div class="flex flex-row items-center justify-start gap-1 max-w-11/12">
 									<UTooltip :text="utente.data.categoria">
@@ -86,18 +89,21 @@
 											:class="utente.data.categoria === 'Utente' ? 'text-default' : utente.data.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
 									</UTooltip>
 									<UTooltip :text="utente.data.email">
-										<p class="font-semibold text-base text-ellipsis line-clamp-1">
+										<p class="font-semibold text-base text-ellipsis line-clamp-1 break-all">
 											{{ utente.data.email }}
 										</p>
 									</UTooltip>
 								</div>
-								<UButton icon="ion:add-circle-outline" color="success" variant="ghost"
+								<UButton icon="lucide:circle-plus" color="success" variant="ghost"
 									@click="aggiornaAssociazioni(utente.id, true)" />
 							</template>
 							<template #default>
-								<p class="font-semibold text-sm text-ellipsis line-clamp-1">
+								<p class="font-semibold text-sm text-ellipsis line-clamp-1 break-all">
 									{{ utente.data?.nome }} {{ utente.data?.cognome }}
 								</p>
+								<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
+								<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+								</NuxtLink>
 							</template>
 						</UCard>
 						<UButton v-if="utentiAssociabiliFiltrati.length > 10" variant="solid" size="lg"
@@ -111,7 +117,7 @@
 			</template>
 		</UAccordion>
 
-		<div v-else-if="!$device.isMobile" class="relative flex flex-row gap-x-10 mt-10">
+		<div v-else-if="$device.isDesktop && (utentiAssociati.length || utentiAssociabili.length)" class="relative flex flex-row gap-x-10 mt-10">
 			<!-- Utenti associati -->
 			<div class="w-full flex flex-col justify-start items-center">
 				<p class="text-xl font-semibold pb-5 mx-auto">Utenti Associati</p>
@@ -125,7 +131,7 @@
 					<UCard
 						v-for="utente in utentiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? utentiAssociatiFiltrati.length : 10)"
 						:key="utente.id" variant="outline"
-						:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+						:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 						<template #header>
 							<div class="flex flex-row items-center justify-start gap-1 max-w-11/12">
 								<UTooltip :text="utente.data.categoria">
@@ -133,7 +139,7 @@
 										:class="utente.data.categoria === 'Utente' ? 'text-default' : utente.data.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
 								</UTooltip>
 								<UTooltip :text="utente.data.email">
-									<p class="font-semibold text-base text-ellipsis line-clamp-1">
+									<p class="font-semibold text-base text-ellipsis line-clamp-1 break-all">
 										{{ utente.data.email }}
 									</p>
 								</UTooltip>
@@ -142,9 +148,12 @@
 								@click="aggiornaAssociazioni(utente.id, false)" />
 						</template>
 						<template #default>
-							<p class="font-semibold text-sm text-ellipsis line-clamp-1">
+							<p class="font-semibold text-sm text-ellipsis line-clamp-1 break-all">
 								{{ utente.data?.nome }} {{ utente.data?.cognome }}
 							</p>
+							<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
+								<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+							</NuxtLink>
 						</template>
 					</UCard>
 					<UButton v-if="utentiAssociatiFiltrati.length > 15" variant="solid" size="lg"
@@ -170,7 +179,7 @@
 					<UCard
 						v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 10)"
 						:key="utente.id" variant="outline"
-						:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+						:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 						<template #header>
 							<div class="flex flex-row items-center justify-start gap-1 max-w-11/12">
 								<UTooltip :text="utente.data.categoria">
@@ -178,18 +187,21 @@
 										:class="utente.data.categoria === 'Utente' ? 'text-default' : utente.data.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
 								</UTooltip>
 								<UTooltip :text="utente.data.email">
-									<p class="font-semibold text-base text-ellipsis line-clamp-1">
+									<p class="font-semibold text-base text-ellipsis line-clamp-1 break-all">
 										{{ utente.data.email }}
 									</p>
 								</UTooltip>
 							</div>
-							<UButton icon="ion:add-circle-outline" color="success" variant="ghost"
+							<UButton icon="lucide:circle-plus" color="success" variant="ghost"
 								@click="aggiornaAssociazioni(utente.id, true)" />
 						</template>
 						<template #default>
-							<p class="font-semibold text-sm text-ellipsis line-clamp-1">
+							<p class="font-semibold text-sm text-ellipsis line-clamp-1 break-all">
 								{{ utente.data?.nome }} {{ utente.data?.cognome }}
 							</p>
+							<NuxtLink v-if="user.isSuperAdmin" :to="`/utenti/${utente.id}`" class="cursor-pointer">
+								<UButton icon="lucide:pencil" color="warning" variant="ghost" />
+							</NuxtLink>
 						</template>
 					</UCard>
 					<UButton v-if="utentiAssociabiliFiltrati.length > 15" variant="solid" size="lg"
@@ -210,6 +222,7 @@ import { useRoute } from 'vue-router'
 
 const toast = useToast()
 const route = useRoute()
+const user = useUserStore()
 const loading = ref(true)
 const nomeImpianto = ref('')
 
@@ -246,7 +259,9 @@ const utentiAssociabiliFiltrati = computed(() =>
 	)
 )
 
+const { start, finish } = useLoadingIndicator()
 onMounted(async () => {
+	start({ force: true })
 	try {
 		const url = route.params.url
 		nomeImpianto.value = await $fetch(`/api/remotegate/impianti/${url}`).then((data: any) => data.nome)
@@ -257,6 +272,7 @@ onMounted(async () => {
 		if (Array.isArray(associabili)) utentiAssociabili.value = associabili
 	} finally {
 		loading.value = false
+		finish()
 	}
 })
 

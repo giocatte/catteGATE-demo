@@ -2,17 +2,17 @@
   <div class="contenitore_main">
     <div class="flex flex-row items-center justify-between">
       <h1 class="title">Gestione Impianti</h1>
-      <UButton v-if="user.isSuperAdmin" to="/impianti/nuovo" label="Nuovo" icon="ion:add-circle-outline" variant="solid"
+      <UButton v-if="user.isSuperAdmin" to="/impianti/nuovo" label="Nuovo" icon="lucide:circle-plus" variant="solid"
         class="btn" />
     </div>
 
     <!-- <USeparator :ui="{ border: 'border-transparent', label: 'text-background-top' }" label="Filtri di ricerca" /> -->
     <p class="found">Filtri di ricerca</p>
 
-    <div class="mx-auto flex flex-col xl:flex-row items-center gap-2.5 xl:gap-5 w-full"
+    <div class="mx-auto flex flex-col lg:flex-row items-center gap-2.5 xl:gap-5 w-full"
       :class="user.isAdmin ? 'xl:w-3/5' : 'xl:w-4/5'">
       <UInput v-model="filtroNomeUrl" placeholder="Nome o URL" autofocus class="w-full"
-        :class="user.isAdmin ? 'xl:flex-2/3' : 'xl:flex-1/3'">
+        :class="user.isAdmin ? 'lg:flex-2/3 xl:flex-2/3' : 'lg:flex-1/3 xl:flex-1/3'">
         <template #trailing>
           <UButton v-if="filtroNomeUrl.length" icon="lucide:circle-x" @click="filtroNomeUrl = ''" variant="ghost"
             class="rounded-full" />
@@ -20,7 +20,7 @@
       </UInput>
       <ClientOnly>
         <USelect placeholder="Stato connessione" :items="onlineStatusOptions" v-model="filtroOnline" color="neutral"
-          class="w-full xl:flex-1/3" :ui="{ item: 'text-xs xl:text-sm' }">
+          class="w-full lg:flex-1/3" :ui="{ item: 'text-xs xl:text-sm' }">
         </USelect>
       </ClientOnly>
       <USelectMenu v-if="user.isUtente" v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
@@ -31,8 +31,8 @@
     <UCollapsible v-if="user.isAdmin" :default-open="filtriAttiviCheck()"
       class="w-full flex flex-col items-center justify-center"
       :ui="{ content: 'order-2 w-full grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4' }">
-      <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5"
-        :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }" />
+      <UButton trailing-icon="i-lucide-chevron-down" class="group order-1 mb-2.5" variant="ghost"
+        :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200 bg-white' }" />
       <template #content>
         <USelectMenu v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple
           placeholder="Seleziona tipo impianto" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
@@ -67,26 +67,26 @@
       </template>
     </UCollapsible>
 
+    <p class="found mb-10">{{ `Impianti trovati: ${loading ? '' : currentImpianti.length}` }} </p>
+
     <div v-if="loading" class="text-center">
       <NuxtImg src="/images/spinningball.gif" class="worker mx-auto" format="webp" />
     </div>
 
-    <p class="found mb-10">{{ `Impianti trovati: ${currentImpianti.length}` }}
-    </p>
-
-    <div v-if="currentImpianti && currentImpianti.length" class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
+    <div v-if="!loading && currentImpianti && currentImpianti.length"
+      class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
       :class="currentImpianti.length > 3 ? 'xl:grid-cols-4' : currentImpianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
       <UChip v-for="impianto in currentImpianti" :key="impianto.url" :color="impianto.ip_vpn ? 'success' : 'neutral'"
-        inset :ui="{ base: 'ring-0 top-2.5 right-2.5 size-4 xl:size-6' }">
+        inset :ui="{ base: 'ring-0 top-1.5 xl:top-2.5 right-1.5 xl:right-2.5 size-4 xl:size-6' }" class="chip">
         <UCard variant="soft" :ui="{
           root: 'w-full h-full bg-background-top/90 divide-none rounded-xl border-px',
-          header: 'relative p-1.5 sm:px-8 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
-          body: 'p-1.5 sm:px-8 lg:py-4 overflow-hidden grid grid-cols-12',
-          footer: 'p-2 sm:px-8 lg:py-4'
+          header: 'relative p-2.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
+          body: 'p-2.5 sm:px-5 lg:py-4 overflow-hidden grid grid-cols-12',
+          footer: 'p-2.5 sm:px-5 lg:py-4'
         }">
           <template #header>
             <UTooltip :text="impianto.nome">
-              <p class="text-md xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-full">{{ impianto.nome }}</p>
+              <p class="xl:text-lg font-bold text-ellipsis line-clamp-1 max-w-11/12">{{ impianto.nome }}</p>
             </UTooltip>
             <p class="text-xs xl:text-sm">
               <Icon v-if="impianto.scheme === 'https'" name="ion:lock-closed-outline"></Icon>
@@ -95,33 +95,41 @@
           </template>
 
           <template #default>
-            <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly">
-              <p v-if="user.isAdmin" class="text-sm">
-                Contratto:<span v-if="impianto.stato"
-                  class="font-semibold px-1.5 py-0.5 border-[1px] border-transparent rounded-md"
+            <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly *:text-sm">
+              <p v-if="user.isAdmin">Contratto:&nbsp;&nbsp;
+                <span v-if="impianto.stato"
+                  class="font-semibold py-0.5 border-[1px] border-transparent rounded-md text-black"
                   :class="getStatoClass(impianto.stato)">
                   {{ impianto.stato }}
                 </span>
               </p>
-              <p class="text-sm">Scadenza: <span class="font-semibold" v-if="impianto.scadenzaimpianto">{{ new
-                DateFormatter('it-IT').format(new Date(impianto.scadenzaimpianto)) }}</span></p>
-              <p v-if="user.isAdmin" class="text-sm">
-                Cliente: <span class="font-semibold" v-if="impianto.cliente">{{ impianto.cliente }}</span></p>
-              <p v-if="user.isAdmin" class="text-sm">
-                Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
-              <p class="text-sm">
-                <NuxtImg v-if="impianto.tipoimpianto" :src="getImgTipoImpianto(impianto.tipoimpianto)"
-                  :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block" format="webp"/>
-                <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
+              <p class="text-sm *:font-semibold">Scadenza:
+                <NuxtTime v-if="impianto.scadenzaimpianto" :datetime="impianto.scadenzaimpianto" locale="it-IT"
+                  date-style="long" />
+                <span v-else>nessuna</span>
               </p>
+              <p v-if="user.isAdmin">
+                Cliente: <span class="font-semibold" v-if="impianto.cliente">{{ impianto.cliente }}</span></p>
+              <p v-if="user.isAdmin">
+                Commessa: <span class="font-semibold" v-if="impianto.commessa">{{ impianto.commessa }}</span></p>
+              <UTooltip :text="`Tipo impianto: ${impianto.tipoimpianto ? impianto.tipoimpianto : 'non specificato'}`"
+                arrow :content="{ align: 'center', side: 'right' }">
+                <NuxtImg
+                  :src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
+                  :alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
+                <!-- <p v-else>Tipo impianto: {{ impianto.tipoimpianto }}</p> -->
+                <!-- <span class="font-semibold" v-if="impianto.tipoimpianto">{{ impianto.tipoimpianto }}</span> -->
+              </UTooltip>
             </div>
             <div class="col-start-10 col-span-3 justify-self-end flex flex-col items-center gap-y-4">
-              <a v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
-                :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
-                <UBadge icon="lucide:arrow-up-right" variant="solid"
-                  class="size-16 rounded-lg p-2 bg-background text-background-top"
-                  :ui="{ leadingIcon: 'w-full h-full' }" />
-              </a>
+              <UTooltip text="Accedi alla supervisione dell'impianto" arrow>
+                <NuxtLink v-if="impianto.url && config" target="_blank" external class="cursor-pointer"
+                  :href="`/api/remotegate/grantUrl?url=${impianto.scheme}://${impianto.url}.remotegate.it${impianto.percorsoiniziale}`">
+                  <UBadge icon="lucide:arrow-up-right" variant="solid"
+                    class="size-16 rounded-lg p-2 text-background-top bg-background cursor-pointer"
+                    :ui="{ leadingIcon: 'w-full h-full' }" />
+                </NuxtLink>
+              </UTooltip>
               <div class="flex flex-row gap-x-2 items-center justify-center">
                 <ULink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.url}`" class="cursor-pointer">
                   <UBadge icon="lucide:pencil" size="lg" variant="solid" color="warning"
@@ -136,11 +144,11 @@
           </template>
 
           <template #footer v-if="user.isSuperAdmin && impianto?.ip_vpn">
-            <div class="flex flex-row items-center justify-evenly gap-x-2">
-              <p class="text-md" v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
-              <p class="text-sm" v-if="impianto?.inizio_collegamento">
-                Inizio collegamento: {{ new DateFormatter('it-IT').format(new Date(impianto.inizio_collegamento))
-                }}
+            <div class="flex flex-row items-center justify-evenly gap-x-2 *:text-sm">
+              <p v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
+              <p v-if="impianto?.inizio_collegamento">
+                Inizio collegamento:
+                <NuxtTime :datetime="impianto.inizio_collegamento" locale="it-IT" />
               </p>
             </div>
           </template>
@@ -157,7 +165,6 @@ definePageMeta({
 
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
-import { DateFormatter } from '@internationalized/date'
 import { useFiltersStore } from '@/stores/filters'
 
 const user = useUserStore()
@@ -213,6 +220,8 @@ interface Impianto {
   percorsoiniziale?: string
   ip_vpn?: string,
   inizio_collegamento?: string
+  tipologia_impianto_nome: string
+  tipologia_impianto_img: string
 }
 
 const impianti = ref<Impianto[]>([])
@@ -221,7 +230,10 @@ const impiantiOffline = ref<Impianto[]>([])
 const currentImpianti = ref(impianti.value)
 const loading = ref(false)
 
+const { start, finish } = useLoadingIndicator()
+
 onMounted(async () => {
+  start({ force: true })
   loading.value = true
   const cookie = useCookie<string>('redirect-from')
   if (cookie.value) {
@@ -293,6 +305,8 @@ async function fetchAutocomplete() {
     }
   } catch (error) {
     console.error('Error fetching autocomplete data:', error);
+  } finally {
+    finish()
   }
 }
 
@@ -331,56 +345,65 @@ const filtriAttiviCheck = () => {
 const getStatoClass = (stato: string) => {
   let css = '';
   switch (stato.toUpperCase()) {
-    case 'EXPIRED':
-      css += 'bg-[#787878]/50'
+    case 'DA VERIFICARE':
+      css += 'bg-[#e49191] px-1.5'
       break;
     case 'DA AVVIARE':
-      css += 'bg-warning/50'
+      css += 'bg-[#f1d477] px-1.5'
       break;
     case 'ATTIVO':
-      css += 'bg-success/40'
+      css += 'bg-[#3dbc15] px-1.5'
+      break;
+    case 'SCADUTO':
+      css += 'bg-[#dbdbdb] px-1.5'
       break;
 
     default:
+      css += 'text-foreground px-0'
       break;
   }
   return css
 }
 
-const getImgTipoImpianto = (tipo: string) => {
-  let imgUrl = undefined;
-  if (tipo.length) {
-    switch (tipo.toLowerCase()) {
-      case 'pco web':
-        imgUrl = '/images/logo_pweb.png'
-        break;
-      case 'xweb':
-        imgUrl = '/images/logo_xweb.png'
-        break;
-      case 'plantmanager':
-        imgUrl = '/images/logo_plantmanager.png'
-        break;
-      case 'plantmanager xs':
-        imgUrl = '/images/logo_plantmanager_xs.png'
-        break;
-      case 'plantmanager lt':
-        imgUrl = '/images/logo_plantmanager_lt.png'
-        break;
-      case 'plantmanager ld':
-        imgUrl = '/images/logo_plantmanager_ld.png'
-        break;
-      case 'kis':
-        imgUrl = '/images/logo_kis.png'
-        break;
-      case 'web server':
-        imgUrl = '/images/logo_webserver.png'
-        break;
+// const getImgTipoImpianto = (tipo: string) => {
+//   let imgUrl = undefined;
+//   if (tipo.length) {
+//     switch (tipo.toLowerCase()) {
+//       case 'pco web':
+//         imgUrl = '/images/logo_pweb.png'
+//         break;
+//       case 'xweb':
+//         imgUrl = '/images/logo_xweb.png'
+//         break;
+//       case 'plantmanager':
+//         imgUrl = '/images/logo_plantmanager.png'
+//         break;
+//       case 'plantmanager xs':
+//         imgUrl = '/images/logo_plantmanager_xs.png'
+//         break;
+//       case 'plantmanager lt':
+//         imgUrl = '/images/logo_plantmanager_lt.png'
+//         break;
+//       case 'plantmanager ld':
+//         imgUrl = '/images/logo_plantmanager_ld.png'
+//         break;
+//       case 'kis':
+//         imgUrl = '/images/logo_kis.png'
+//         break;
+//       case 'web server':
+//         imgUrl = '/images/logo_webserver.png'
+//         break;
 
-      default:
-        imgUrl = undefined
-        break;
-    }
-  }
-  return imgUrl
-}
+//       default:
+//         imgUrl = '/images/logo_WebServerGenerico.png'
+//         break;
+//     }
+//   }
+//   return imgUrl
+// }
 </script>
+<style>
+div.chip>span.bg-success {
+  background-color: #3dbc15;
+}
+</style>

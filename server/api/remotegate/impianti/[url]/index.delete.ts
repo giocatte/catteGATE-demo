@@ -1,11 +1,14 @@
 import { defineEventHandler, getRouterParam } from 'h3';
 import { requireSuperAdmin } from '@/server/utils/auth';
-import {getTenantDatabaseConnection} from '@/server/utils/db';
+import { getTenantDatabaseConnection } from '@/server/utils/db';
 
 export default defineEventHandler(async (event) => {
-  const user = await requireSuperAdmin(event); // <-- 1 riga!
+  await requireSuperAdmin(event);
 
   const url = getRouterParam(event, 'url');
+  const query = getQuery(event);
+  const maclaninterna = query.maclaninterna
+  if (!maclaninterna) return
   const client = await getTenantDatabaseConnection(event)
 
   try {
@@ -22,6 +25,15 @@ export default defineEventHandler(async (event) => {
     }
 
     await client.query(`DELETE FROM impianto WHERE url = $1`, [url]);
+
+
+    // ✅ Update stato mobilerouter nel DB master
+    await client.query(
+      `UPDATE public.mobilerouter
+       SET stato = 'Disattivato' 
+       WHERE maclaninterna = $1`,
+      [maclaninterna]
+    );
 
     return { success: true, message: 'Impianto eliminato' };
   } catch (err: any) {
