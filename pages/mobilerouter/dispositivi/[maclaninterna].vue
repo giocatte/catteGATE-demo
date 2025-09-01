@@ -28,10 +28,18 @@
                         <USelect required type="text" v-model="form.modello" :items="modelli" class="w-full" />
                     </UFormField>
                     <UFormField label="Stato">
-                        <USelect v-model="form.stato" :items="stati" class="w-full" />
+                        <UTooltip
+                            :text="newRouter && newRouter === true ? 'Lo stato verrà cambiato in *In Magazzino* automaticamente' : ''">
+                            <USelect v-model="form.stato" :items="stati" class="w-full" />
+                        </UTooltip>
                     </UFormField>
                     <UFormField required label="Sito assegnato">
-                        <USelect required v-model="form.sito" :items="siti" class="w-full" />
+                        <UInputMenu required v-model="form.sito" create-item :items="siti" class="w-full"
+                            @create="createSito" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                            <template #leading>
+                                <UButton v-if="form.sito" variant="ghost" @click="form.sito = ''" icon="lucide:x" />
+                            </template>
+                        </UInputMenu>
                     </UFormField>
                     <!-- <UFormField label="Mac lan esterna">
                         <UInput type="text" v-model="form.maclanesterna" disabled class="w-full" />
@@ -99,14 +107,14 @@
 
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
-import { DateFormatter, getLocalTimeZone, now } from '@internationalized/date'
+import { DateFormatter } from '@internationalized/date'
 import bcrypt from 'bcryptjs'
-import ConfirModal from '~/components/ConfirModal.vue'
 
 const route = useRoute()
 const router = useRouter()
 const mac = route.params.maclaninterna as string
 const showPassword = ref(false)
+const newRouter = ref(false)
 
 const modelli = ref(<string[]>[])
 const stati = ref(<string[]>[])
@@ -136,6 +144,10 @@ const form = reactive({
     modello: ''
 })
 
+function createSito(item: string) {
+    siti.value.push(item)
+    form.sito = item
+}
 
 onMounted(async () => {
     pending.value = true
@@ -146,6 +158,11 @@ onMounted(async () => {
         console.error('Errore nel caricamento:', e)
     } finally {
         pending.value = false
+        console.log("form:", form)
+        if (form.stato === 'DaConfigurare' && form.seriale === 'dainserire') {
+            newRouter.value = true
+            form.seriale = ''
+        }
     }
 })
 
@@ -225,6 +242,7 @@ async function salvaModifiche() {
             showPassword.value = false
             form.root_password = bcrypt.hashSync(form.root_password, 10)
         }
+        if (newRouter.value === true) form.stato = "In Magazzino"
         try {
             await $fetch(`/api/mobilerouter/dispositivi/${mac}`, {
                 method: 'PUT' as any,

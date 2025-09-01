@@ -7,9 +7,11 @@
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-4 gap-3">
-      <USelectMenu v-model="selectedSito" :items="autocomplete.sito" label-key="schema_name" value-key="schema_name"
-        placeholder="Seleziona sito" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
-        :ui="{ input: 'pl-7' }" />
+      <ClientOnly>
+        <USelectMenu v-model="selectedSito" :items="autocomplete.sito" label-key="schema_name" value-key="schema_name"
+          placeholder="Seleziona sito" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
+          :ui="{ input: 'pl-7' }" />
+      </ClientOnly>
       <UButtonGroup>
         <UButton variant="subtle" color="neutral" @click="shiftMonth(true, false, 1)"
           icon="lucide:arrow-left-from-line" />
@@ -59,8 +61,8 @@
       loading-animation="carousel" :ui="{ tr: 'blur-xs' }" />
     <UTable v-else-if="logAccessi.length" :data="logAccessi" :columns="logColumns" v-model:global-filter="globalFilter"
       v-model:column-filters="columnFilters" sticky ref="table"
-      class="max-h-[55svh] xl:max-h-11/12 bg-background-top rounded-lg p-2"
-      :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'px-1.5 py-2.5 text-default' }" />
+      class="max-h-[55svh] xl:max-h-10/12 bg-background-top rounded-lg"
+      :ui="{ base: 'rounded-lg', thead: 'bg-background-top', td: 'py-2.5 text-default' }" />
 
     <div class="mt-4 mb-2.5 xl:mt-8 xl:mb-0 flex items-center justify-center gap-x-5">
       <UPagination v-model:page="page" :items-per-page="pageSize" :total="total" :show-edges="!$device.isMobile"
@@ -144,7 +146,8 @@ async function fetchLogs() {
     logAccessi.value = data.data
     // console.log("Siti from api:", data.siti)
     autocomplete.value.sito = data.siti || []
-    data.siti.map(sito => sito.schema_name == 'public' && !selectedSito.value ? selectedSito.value = 'public' : null)
+    const schema = getSchemaTenant()
+    data.siti.map(sito => sito.schema_name === schema && !selectedSito.value ? selectedSito.value = schema : null)
     total.value = data.pagination?.total || 0
   } catch (e) {
     console.error('Errore fetch logs:', e)
@@ -152,6 +155,24 @@ async function fetchLogs() {
     loading.value = false
     finish()
   }
+}
+
+const getSchemaTenant = () => {
+  const tenant = window.location.hostname.split('.')[0]
+  let schema = ''
+  switch (tenant) {
+    case 'www':
+      schema = 'remotegate_it'
+      break;
+    case undefined:
+      schema = 'public'
+      break;
+
+    default:
+      schema = tenant
+      break;
+  }
+  return schema
 }
 
 const shiftMonth = (start: boolean, forward: boolean, months: number) => {

@@ -11,7 +11,7 @@
 			<NuxtImg src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." format="webp" />
 		</div>
 
-		<UAccordion v-else-if="$device.isMobile && utentiAssociati.length && utentiAssociabili.length" v-model="openPanels"
+		<UAccordion v-else-if="!$device.isDesktop && (utentiAssociati.length || utentiAssociabili.length)" v-model="openPanels"
 			:items="accordionItems" :unmount-on-hide="false">
 			<template #default="{ item }">{{ item.label }}
 				<span
@@ -34,7 +34,7 @@
 						<UCard
 							v-for="utente in utentiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? utentiAssociatiFiltrati.length : 10)"
 							:key="utente.id" variant="outline"
-							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 							<template #header>
 								<div class="flex flex-row items-center justify-start gap-1 max-w-11/12">
 									<UTooltip :text="utente.data.categoria">
@@ -81,7 +81,7 @@
 						<UCard
 							v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 10)"
 							:key="utente.id" variant="outline"
-							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 							<template #header>
 								<div class="flex flex-row items-center justify-start gap-1 max-w-11/12">
 									<UTooltip :text="utente.data.categoria">
@@ -94,7 +94,7 @@
 										</p>
 									</UTooltip>
 								</div>
-								<UButton icon="ion:add-circle-outline" color="success" variant="ghost"
+								<UButton icon="lucide:circle-plus" color="success" variant="ghost"
 									@click="aggiornaAssociazioni(utente.id, true)" />
 							</template>
 							<template #default>
@@ -117,7 +117,7 @@
 			</template>
 		</UAccordion>
 
-		<div v-else-if="!$device.isMobile" class="relative flex flex-row gap-x-10 mt-10">
+		<div v-else-if="$device.isDesktop && (utentiAssociati.length || utentiAssociabili.length)" class="relative flex flex-row gap-x-10 mt-10">
 			<!-- Utenti associati -->
 			<div class="w-full flex flex-col justify-start items-center">
 				<p class="text-xl font-semibold pb-5 mx-auto">Utenti Associati</p>
@@ -131,7 +131,7 @@
 					<UCard
 						v-for="utente in utentiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? utentiAssociatiFiltrati.length : 10)"
 						:key="utente.id" variant="outline"
-						:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+						:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 						<template #header>
 							<div class="flex flex-row items-center justify-start gap-1 max-w-11/12">
 								<UTooltip :text="utente.data.categoria">
@@ -179,7 +179,7 @@
 					<UCard
 						v-for="utente in utentiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? utentiAssociabiliFiltrati.length : 10)"
 						:key="utente.id" variant="outline"
-						:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+						:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 						<template #header>
 							<div class="flex flex-row items-center justify-start gap-1 max-w-11/12">
 								<UTooltip :text="utente.data.categoria">
@@ -192,7 +192,7 @@
 									</p>
 								</UTooltip>
 							</div>
-							<UButton icon="ion:add-circle-outline" color="success" variant="ghost"
+							<UButton icon="lucide:circle-plus" color="success" variant="ghost"
 								@click="aggiornaAssociazioni(utente.id, true)" />
 						</template>
 						<template #default>

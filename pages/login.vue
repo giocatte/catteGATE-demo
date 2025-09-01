@@ -1,34 +1,37 @@
 <template>
-  <div id="contenitore" v-if="loaded" class="w-full h-full flex flex-col items-center justify-center gap-y-5">
-    <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
-    <NuxtImg class="max-w-xs md:w-1/2 md:max-w-lg min-h-52 select-none object-center object-contain" :src="loginImg" alt="Logo Remotegate Login"
-      draggable="false" format="webp" />
+  <div id="contenitore" v-if="loaded" class="w-full min-h-[90vh] h-full flex flex-col justify-between items-center">
+    <div class="flex flex-col items-center gap-y-5">
+      <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
+      <NuxtImg class="max-w-xs md:w-1/2 md:max-w-lg min-h-52 select-none object-center object-contain" :src="loginImg"
+        alt="Logo Remotegate Login" draggable="false" format="webp" />
 
-    <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
-      <UInput v-model="email" placeholder="Email" size="lg" required class="w-full" type="text" autofocus
-        autocomplete="email" :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
-      </UInput>
-      <UInput v-model="password" placeholder="Password" size="lg" required :type="showPassword ? 'text' : 'password'"
-        class="w-full" autocomplete="current-password" :ui="{ trailing: 'pe-1', base: 'no-edge-eye' }">
-        <template #trailing>
-          <UButton color="neutral" variant="link" size="sm" :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-            :aria-label="showPassword ? 'Hide password' : 'Show password'" :aria-pressed="showPassword"
-            aria-controls="password" @click="showPassword = !showPassword" />
-        </template>
-      </UInput>
+      <form @submit.prevent="login" class="flex flex-col items-center justify-center gap-y-4 min-w-64">
+        <UInput v-model="email" placeholder="Email" size="lg" required class="w-full" type="text" autofocus
+          autocomplete="email"
+          :ui="{ trailing: 'relative end-auto', base: 'h-full px-2 py-1', root: 'rounded-lg h-10' }">
+        </UInput>
+        <UInput v-model="password" placeholder="Password" size="lg" required :type="showPassword ? 'text' : 'password'"
+          class="w-full" autocomplete="current-password" :ui="{ trailing: 'pe-1', base: 'no-edge-eye' }">
+          <template #trailing>
+            <UButton color="neutral" variant="link" size="sm" :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+              :aria-label="showPassword ? 'Hide password' : 'Show password'" :aria-pressed="showPassword"
+              aria-controls="password" @click="showPassword = !showPassword" />
+          </template>
+        </UInput>
 
-      <UButton label="LOGIN" type="submit" icon="lucide:log-in" size="xl" class="btnLogin" />
-    </form>
+        <UButton label="LOGIN" type="submit" icon="lucide:log-in" size="xl" class="btnLogin" />
+      </form>
 
-    <div id="tentativiEsauriti" v-if="tentativiEsauriti && tempoRimanente && tempoRimanente !== '00:00'" class="mt-32">
-      <p class="text-lg font-semibold bg-red-500 p-3.5 border-2 border-error rounded-md text-white text-center">
-        Superato il numero di tentativi di login.<br />Riprova tra <b>{{ tempoRimanente }}</b> oppure
-        <NuxtLink to="/passwordReset">clicca qui</NuxtLink>.
-      </p>
+      <div id="tentativiEsauriti" v-if="tentativiEsauriti && tempoRimanente && tempoRimanente !== '00:00'"
+        class="mt-32">
+        <p class="text-lg font-semibold bg-red-500 p-3.5 border-2 border-error rounded-md text-white text-center">
+          Superato il numero di tentativi di login.<br />Riprova tra <b>{{ tempoRimanente }}</b> oppure
+          <NuxtLink to="/passwordReset">clicca qui</NuxtLink>.
+        </p>
+      </div>
     </div>
-
     <UButton label="Recupera password" to="/passwordReset" icon="lucide:key-round"
-      class="fixed bottom-10 text-white font-semibold bg-transparent border border-white shadow-2xl hover:shadow-xs hover:bg-background-btn-hover hover:text-btn-hover" />
+      class="text-white font-semibold bg-transparent border border-white shadow-2xl hover:shadow-xs hover:bg-background-btn-hover hover:text-btn-hover" />
   </div>
 </template>
 

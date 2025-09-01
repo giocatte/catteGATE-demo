@@ -10,7 +10,7 @@
                     class="w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024] h-10">
 
                     <UButton v-if="!openSlider" icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
-                        class="absolute top-0 left-0 lg:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
+                        class="absolute top-0 left-0 md:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
                     <USlideover :dismissible="!$device.isDesktop" :overlay="!$device.isDesktop"
                         :modal="!$device.isDesktop" v-model:open="openSlider" @close="toggleSlider()"
                         close-icon="lucide:x" side="left"
@@ -33,8 +33,10 @@
                         <template #footer>
                             <p class="w-full text-sm">remoteGATE {{ version }}</p>
                             <NuxtLink class="flex flex-row w-full h-5" to="https://www.criotherm.com" target="_blank">
-                                <NuxtImg src="/images/poweredbyCZplus.png" alt="powered by CZplus"
-                                    class="dark:bg-foreground" format="webp" />
+                                <ClientOnly>
+                                    <NuxtImg :src="`/images/powered_by_${isDark ? 'bianco' : 'nero'}_menu.png`"
+                                        alt="powered by CZplus" format="webp" />
+                                </ClientOnly>
                             </NuxtLink>
                         </template>
                     </USlideover>
@@ -48,7 +50,7 @@
                             alt="Logo Remotegate" class="max-h-full lg:mr-8 py-1" format="webp" />
                     </ClientOnly>
                     <div v-if="!$device.isMobile"
-                        class="absolute top-0 right-0 lg:right-20 h-full flex flex-row items-center">
+                        class="absolute top-0 right-0 md:right-20 h-full flex flex-row items-center">
                         <UBadge v-if="utenteInSession.length" variant="soft" color="neutral" size="lg"
                             class="flex flex-row items-center gap-0.5 bg-transparent px-0">
                             <Icon name="lucide:user" />
@@ -75,8 +77,10 @@
                 </ClientOnly>
                 <div class="flex-1/3 flex justify-center">
                     <NuxtLink href="https://www.criotherm.com" target="_blank">
-                        <NuxtImg src="/images/poweredbyCZplus_login.png" alt="powered by CZplus" class="h-10"
-                            format="webp" />
+                        <ClientOnly>
+                            <NuxtImg :src="`/images/powered_by_${isDark ? 'bianco' : 'nero'}_top.png`"
+                                alt="powered by CZplus" class="h-10" format="webp" />
+                        </ClientOnly>
                     </NuxtLink>
                 </div>
                 <div class="flex-1/3 flex justify-end">
@@ -94,8 +98,7 @@
 </template>
 
 <script setup lang="ts">
-const config = useRuntimeConfig()
-const version = config.public.version
+const version = 'v2.0.0'
 import { useUserStore } from '@/stores/user'
 import { useFiltersStore } from '@/stores/filters'
 import { computed } from 'vue'
@@ -135,7 +138,7 @@ onUnmounted(() => {
     clearInterval(clockInterval)
 })
 
-const openSlider = ref(!useDevice().isMobile)
+const openSlider = ref(useDevice().isDesktop)
 defineShortcuts({
     's': () => toggleSlider(),
     escape: () => openSlider.value = false

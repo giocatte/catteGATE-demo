@@ -2,17 +2,17 @@
   <div class="contenitore_main">
     <div class="flex flex-row items-center justify-between">
       <h1 class="title">Gestione Impianti</h1>
-      <UButton v-if="user.isSuperAdmin" to="/impianti/nuovo" label="Nuovo" icon="ion:add-circle-outline" variant="solid"
+      <UButton v-if="user.isSuperAdmin" to="/impianti/nuovo" label="Nuovo" icon="lucide:circle-plus" variant="solid"
         class="btn" />
     </div>
 
     <!-- <USeparator :ui="{ border: 'border-transparent', label: 'text-background-top' }" label="Filtri di ricerca" /> -->
     <p class="found">Filtri di ricerca</p>
 
-    <div class="mx-auto flex flex-col xl:flex-row items-center gap-2.5 xl:gap-5 w-full"
+    <div class="mx-auto flex flex-col lg:flex-row items-center gap-2.5 xl:gap-5 w-full"
       :class="user.isAdmin ? 'xl:w-3/5' : 'xl:w-4/5'">
       <UInput v-model="filtroNomeUrl" placeholder="Nome o URL" autofocus class="w-full"
-        :class="user.isAdmin ? 'xl:flex-2/3' : 'xl:flex-1/3'">
+        :class="user.isAdmin ? 'lg:flex-2/3 xl:flex-2/3' : 'lg:flex-1/3 xl:flex-1/3'">
         <template #trailing>
           <UButton v-if="filtroNomeUrl.length" icon="lucide:circle-x" @click="filtroNomeUrl = ''" variant="ghost"
             class="rounded-full" />
@@ -20,7 +20,7 @@
       </UInput>
       <ClientOnly>
         <USelect placeholder="Stato connessione" :items="onlineStatusOptions" v-model="filtroOnline" color="neutral"
-          class="w-full xl:flex-1/3" :ui="{ item: 'text-xs xl:text-sm' }">
+          class="w-full lg:flex-1/3" :ui="{ item: 'text-xs xl:text-sm' }">
         </USelect>
       </ClientOnly>
       <USelectMenu v-if="user.isUtente" v-model="selectedTipo" :items="autocomplete.tipoimpianto" multiple

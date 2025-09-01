@@ -13,8 +13,8 @@
 			<NuxtImg src="/images/spinningball.gif" class="worker mx-auto" alt="Caricamento..." format="webp" />
 		</div>
 
-		<UAccordion v-if="$device.isMobile && impiantiAssociati.length && impiantiAssociabili.length" v-model="openPanels"
-			:items="utentiAccordion" :unmount-on-hide="false">
+		<UAccordion v-if="!$device.isDesktop && (impiantiAssociati.length || impiantiAssociabili.length)"
+			v-model="openPanels" :items="utentiAccordion" :unmount-on-hide="false">
 			<template #default="{ item }">{{ item.label }}
 				<span
 					v-if="item.key === 'associati' && impiantiAssociati.length || item.key === 'associabili' && impiantiAssociabili.length"
@@ -37,7 +37,7 @@
 							v-for="impianto in impiantiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? impiantiAssociatiFiltrati.length : 10)"
 							:key="impianto.id" :color="impianto.online ? 'success' : 'neutral'" :ui="{ base: 'ring-0' }">
 							<UCard variant="outline"
-								:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+								:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 								<template #header>
 									<UTooltip :text="impianto.text">
 										<p class="font-semibold text-base text-ellipsis line-clamp-1 w-full">{{ impianto.text }}</p>
@@ -46,16 +46,16 @@
 										@click="aggiornaAssociazioni(impianto.id, false)" />
 								</template>
 								<template #default>
-									<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-5/12">{{ impianto.id }}</p>
+									<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-2/3">{{ impianto.id }}</p>
 									<p v-if="impianto.commessa"
-										class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/4">
+										class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/3">
 										{{ impianto.commessa }}
 									</p>
-									<div class="w-1/3">
+									<!-- <div class="w-1/3">
 										<NuxtImg
 											:src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
 											:alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
-									</div>
+									</div> -->
 									<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 										<UButton icon="lucide:pencil" color="warning" variant="ghost" />
 									</NuxtLink>
@@ -85,25 +85,25 @@
 							v-for="impianto in impiantiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? impiantiAssociabiliFiltrati.length : 10)"
 							:key="impianto.id" :color="impianto.online ? 'success' : 'neutral'" :ui="{ base: 'ring-0' }">
 							<UCard variant="outline"
-								:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+								:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 								<template #header>
 									<UTooltip :text="impianto.text">
 										<p class="font-semibold text-base text-ellipsis line-clamp-1 w-full">{{ impianto.text }}</p>
 									</UTooltip>
-									<UButton icon="ion:add-circle-outline" color="success" variant="ghost"
+									<UButton icon="lucide:circle-plus" color="success" variant="ghost"
 										@click="aggiornaAssociazioni(impianto.id, true)" />
 								</template>
 								<template #default>
-									<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-5/12">{{ impianto.id }}</p>
+									<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-2/3">{{ impianto.id }}</p>
 									<p v-if="impianto.commessa"
-										class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/4">
+										class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/3">
 										{{ impianto.commessa }}
 									</p>
-									<div class="w-1/3">
+									<!-- <div class="w-1/3">
 										<NuxtImg
 											:src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
 											:alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
-									</div>
+									</div> -->
 									<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 										<UButton icon="lucide:pencil" color="warning" variant="ghost" />
 									</NuxtLink>
@@ -121,7 +121,8 @@
 			</template>
 		</UAccordion>
 
-		<div v-else-if="!$device.isMobile" class="relative flex flex-row gap-x-10 mt-10">
+		<div v-else-if="$device.isDesktop && (impiantiAssociati.length || impiantiAssociabili.length)"
+			class="relative flex flex-row gap-x-10 mt-10">
 
 			<!-- Codice per sezione associati -->
 			<div class="w-full flex flex-col justify-start items-center">
@@ -140,7 +141,7 @@
 						v-for="impianto in impiantiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? impiantiAssociatiFiltrati.length : 20)"
 						:key="impianto.id" size="xl" :color="impianto.online ? 'success' : 'neutral'" :ui="{ base: 'ring-0' }">
 						<UCard variant="outline"
-							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 							<template #header>
 								<UTooltip :text="impianto.text">
 									<p class="font-semibold text-base text-ellipsis line-clamp-1 w-full">{{ impianto.text }}</p>
@@ -149,15 +150,15 @@
 									@click="aggiornaAssociazioni(impianto.id, false)" />
 							</template>
 							<template #default>
-								<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-5/12">{{ impianto.id }}</p>
-								<p v-if="impianto.commessa" class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/4">
+								<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-2/3">{{ impianto.id }}</p>
+								<p v-if="impianto.commessa" class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/3">
 									{{ impianto.commessa }}
 								</p>
-								<div class="w-1/3">
+								<!-- <div class="w-1/3">
 									<NuxtImg
 										:src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
 										:alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
-								</div>
+								</div> -->
 								<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 									<UButton icon="lucide:pencil" color="warning" variant="ghost" />
 								</NuxtLink>
@@ -192,24 +193,24 @@
 						v-for="impianto in impiantiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? impiantiAssociabiliFiltrati.length : 16)"
 						:key="impianto.id" size="xl" :color="impianto.online ? 'success' : 'neutral'" :ui="{ base: 'ring-0' }">
 						<UCard variant="outline"
-							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:px-2 flex flex-row items-center justify-between' }">
+							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 							<template #header>
 								<UTooltip :text="impianto.text">
 									<p class="font-semibold text-base text-ellipsis line-clamp-1 w-full">{{ impianto.text }}</p>
 								</UTooltip>
-								<UButton icon="ion:add-circle-outline" color="success" variant="ghost"
+								<UButton icon="lucide:circle-plus" color="success" variant="ghost"
 									@click="aggiornaAssociazioni(impianto.id, true)" />
 							</template>
 							<template #default>
-								<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-5/12">{{ impianto.id }}</p>
-								<p v-if="impianto.commessa" class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/4">
+								<p class="font-semibold text-sm text-ellipsis line-clamp-1 w-2/3">{{ impianto.id }}</p>
+								<p v-if="impianto.commessa" class="font-semibold text-center text-sm text-ellipsis line-clamp-1 w-1/3">
 									{{ impianto.commessa }}
 								</p>
-								<div class="w-1/3">
+								<!-- <div class="w-1/3">
 									<NuxtImg
 										:src="impianto.tipologia_impianto_img ? `/images/${impianto.tipologia_impianto_img}` : `/images/logo_WebServerGenerico.png`"
 										:alt="`Immagine ${impianto.tipoimpianto}`" class="inline-block h-5 w-[137px]" format="webp" />
-								</div>
+								</div> -->
 								<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 									<UButton icon="lucide:pencil" color="warning" variant="ghost" />
 								</NuxtLink>
@@ -272,18 +273,16 @@ const impiantiAssociabiliFiltrati = computed(() =>
 	)
 )
 
-const { data: utente, pending, error } = await useAsyncData(() =>
-	$fetch<{
-		username: string
-		nome: string
-		cognome: string
-		email: string
-		categoria: string
-		societa: string
-		valido: boolean
-		usernameresponsabile: string
-	}>(`/api/remotegate/utenti/${username}`)
-)
+const { data: utente, pending, error } = await useFetch<{
+	username: string
+	nome: string
+	cognome: string
+	email: string
+	categoria: string
+	societa: string
+	valido: boolean
+	usernameresponsabile: string
+}>(`/api/remotegate/utenti/${username}`)
 
 const { start, finish } = useLoadingIndicator()
 onMounted(async () => {

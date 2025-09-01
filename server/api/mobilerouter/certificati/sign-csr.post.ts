@@ -41,14 +41,14 @@ export default defineEventHandler(async (event) => {
                                  server_vpn = $5,
                                  modello = $6
                              WHERE maclaninterna = $1`,
-                            [cn, "dainserire", "In Magazzino", true, false, " "]
+                            [cn, "dainserire", "DaConfigurare", true, false, " "]
                         )
                     } else {
                         // Nuovo dispositivo → inserimento
                         await client.query(
                             `INSERT INTO public.mobilerouter (maclaninterna, seriale, stato, client_vpn, server_vpn, modello)
                              VALUES ($1, $2, $3, $4, $5, $6)`,
-                            [cn, "dainserire", "In Magazzino", true, false, " "]
+                            [cn, "dainserire", "DaConfigurare", true, false, " "]
                         )
                     }
 

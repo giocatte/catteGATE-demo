@@ -11,7 +11,7 @@
       </NuxtLink>
       <UButton v-if="impianto" icon="ion:ios-trash-outline" label="Elimina Impianto" color="error" variant="solid"
         class="font-semibold shadow-2xl hover:shadow-xs dark:text-default"
-        @click="eliminaImpianto(impianto?.nome, impianto?.url)" />
+        @click="eliminaImpianto(impianto?.nome, impianto?.url, impianto?.idmobilerouter)" />
     </div>
     <h1 class="title">Modifica Impianto <span class="font-normal italic" v-if="impianto?.nome">{{
       impianto.nome }}
@@ -279,12 +279,15 @@ async function salvaModifiche() {
   }
 }
 
-async function eliminaImpianto(nome: string, url: string) {
+async function eliminaImpianto(nome: string, url: string, idmobilerouter: string) {
   const confermaElimina = await chiediConferma(`Sei sicuro di voler eliminare ${nome}?`)
   if (confermaElimina) {
     try {
       const res = await $fetch(`/api/remotegate/impianti/${url}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        params: {
+          maclaninterna: idmobilerouter
+        }
       } as any);
 
       if (res?.success) {

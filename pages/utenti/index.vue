@@ -3,7 +3,7 @@
     <div class="flex flex-row items-center justify-between">
       <h1 class="title">Gestione Utenti</h1>
       <UButton v-if="user?.categoria !== 'Utente'" to="/utenti/nuovo" label="Nuovo" variant="solid" class="btn"
-        icon="ion:add-circle-outline" />
+        icon="lucide:circle-plus" />
     </div>
 
     <!-- <USeparator :ui="{ border: 'border-transparent', label: 'text-background-top' }" label="Filtri di ricerca" /> -->

@@ -1,13 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 // import tailwindcss from "@tailwindcss/vite";
-import { execSync } from 'node:child_process';
-let version = 'v2.0.0'
-try {
-  version = execSync('git describe --tags --abbrev=0').toString().trim()
-} catch (error) {
-  console.warn('⚠️ Nessun tag trovato, uso versione di default:', version)
-}
-
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-01",
   devtools: {
@@ -113,7 +105,6 @@ export default defineNuxtConfig({
       PUBLIC_BASE_URL: process.env.PUBLIC_BASE_URL,
       JWT_SECRET: process.env.JWT_SECRET,
       NODE_ENV: process.env.NODE_ENV,
-      version
     }
   },
 });
