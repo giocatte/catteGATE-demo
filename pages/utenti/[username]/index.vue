@@ -60,8 +60,7 @@
                         </UInput>
                     </UFormField>
                     <UFormField label="Responsabile" v-if="user.isAdmin">
-                        <UInput v-model="form.usernameresponsabile" placeholder="Responsabile" disabled
-                            class="w-full" />
+                        <UInput v-model="form.emailresponsabile" placeholder="Responsabile" disabled class="w-full" />
                     </UFormField>
                     <UButton type="submit" label="Salva utente" color="success" variant="solid" size="xl"
                         class="btn submit" icon="ion:checkmark-circle-outline" />
@@ -131,6 +130,7 @@ const fetchUtente = async () => {
             societa: utente.value?.societa || '',
             valido: utente.value?.valido || false,
             usernameresponsabile: utente.value?.usernameresponsabile || '',
+            emailresponsabile: utente.value?.emailresponsabile || ''
         })
     } catch (e) {
         error.value = e
@@ -149,6 +149,7 @@ const form = reactive<{
     societa?: string
     valido: boolean
     usernameresponsabile?: string
+    emailresponsabile: string,
     nuovaPassword: string
 }>({
     username: utente.value?.username,
@@ -159,6 +160,7 @@ const form = reactive<{
     societa: utente.value?.societa,
     valido: true,
     usernameresponsabile: utente.value?.usernameresponsabile,
+    emailresponsabile: utente.value?.emailresponsabile,
     nuovaPassword: ''
 })
 
