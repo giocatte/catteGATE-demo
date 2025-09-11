@@ -7,7 +7,7 @@ enum OnlineStatus {
     Disconnessi = "Disconnessi"
 }
 enum OnlineStatusRouters {
-    Tutti = "Tutti i Routers",
+    Tutti = "Tutti i routers",
     Connessi = "Connessi",
     Disconnessi = "Disconnessi"
 }

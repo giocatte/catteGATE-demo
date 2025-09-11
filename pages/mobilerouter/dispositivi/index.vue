@@ -9,22 +9,22 @@
     <p class="found">Filtri di ricerca</p>
 
     <div class="flex flex-col items-center justify-center lg:flex-row gap-4">
-      <ClientOnly>
-        <!-- <USwitch v-model="onlineRouter" :default-value="onlineRouter" class="w-fit flex-1/12" label="Online"
-                    :loading="loading" color="neutral" unchecked-icon="lucide:wifi-off" checked-icon="lucide:wifi"
-                    size="xl" />
-                <template #fallback>
-                    <div class="flex-1/12" />
-                </template> -->
-        <USelect placeholder="Stato" :items="onlineStatusOptions" v-model="filtroOnline" color="neutral"
-          class="w-fit flex-1/4" :ui="{ item: 'text-xs xl:text-sm' }">
-        </USelect>
-      </ClientOnly>
       <UInput v-model="serialeMac" placeholder="MAC o Seriale" autofocus class="w-full flex-1/4">
         <template #trailing>
           <UButton v-if="serialeMac.length" icon="lucide:x" @click="serialeMac = ''" class="rounded-full p-0.5" />
         </template>
       </UInput>
+      <ClientOnly>
+        <!-- <USwitch v-model="onlineRouter" :default-value="onlineRouter" class="w-fit flex-1/12" label="Online"
+                    :loading="loading" color="neutral" unchecked-icon="lucide:wifi-off" checked-icon="lucide:wifi"
+                    size="xl" /> -->
+        <USelect placeholder="Stato" :items="onlineStatusOptions" v-model="filtroOnline" color="neutral"
+          class="w-fit flex-1/4" :ui="{ item: 'text-xs xl:text-sm' }">
+        </USelect>
+        <template #fallback>
+          <div class="flex-1/4" />
+        </template>
+      </ClientOnly>
       <USelectMenu v-model="selectedStato" class="w-full flex-1/4" :items="autocomplete.stato" multiple
         placeholder="Seleziona stato" :search-input="{ placeholder: 'Cerca...', icon: 'i-lucide-search' }"
         :ui="{ input: 'pl-7' }" />
@@ -70,7 +70,7 @@
                 Sito assegnato: <span class="font-semibold" v-if="router.sito">{{ router.sito }}</span>
               </p>
               <p v-if="router.ip_vpn">Indirizzo Ip Lan: <span class="font-semibold">{{ router.ip_vpn
-              }}</span>
+                  }}</span>
               </p>
               <p v-if="router.inizio_collegamento">
                 Inizio collegamento:
@@ -105,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, computed } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { useFiltersStore } from '@/stores/filters'
 
 const filtriDispositivi = useFiltersStore().dispositivi
@@ -127,7 +127,7 @@ watch(filtroOnline, () => {
 })
 
 enum OnlineStatusRouters {
-  Tutti = "Tutti i Routers",
+  Tutti = "Tutti i routers",
   Connessi = "Connessi",
   Disconnessi = "Disconnessi"
 }
