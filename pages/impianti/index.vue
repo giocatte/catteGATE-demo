@@ -191,10 +191,7 @@ watch(selectedTipo, (val) => filtriImpianti.tipoImpianto = val)
 watch(selectedCliente, (val) => filtriImpianti.cliente = val)
 watch(selectedCommessa, (val) => filtriImpianti.commessa = val)
 watch(selectedStato, (val) => filtriImpianti.stato = val)
-watch(filtroOnline, (val) => {
-  // fetchImpianti()
-  getCurrentImpianti(val)
-})
+watch(filtroOnline, (val) => getCurrentImpianti(val))
 
 enum OnlineStatus {
   Tutti = "Tutti gli impianti",
@@ -364,43 +361,6 @@ const getStatoClass = (stato: string) => {
   }
   return css
 }
-
-// const getImgTipoImpianto = (tipo: string) => {
-//   let imgUrl = undefined;
-//   if (tipo.length) {
-//     switch (tipo.toLowerCase()) {
-//       case 'pco web':
-//         imgUrl = '/images/logo_pweb.png'
-//         break;
-//       case 'xweb':
-//         imgUrl = '/images/logo_xweb.png'
-//         break;
-//       case 'plantmanager':
-//         imgUrl = '/images/logo_plantmanager.png'
-//         break;
-//       case 'plantmanager xs':
-//         imgUrl = '/images/logo_plantmanager_xs.png'
-//         break;
-//       case 'plantmanager lt':
-//         imgUrl = '/images/logo_plantmanager_lt.png'
-//         break;
-//       case 'plantmanager ld':
-//         imgUrl = '/images/logo_plantmanager_ld.png'
-//         break;
-//       case 'kis':
-//         imgUrl = '/images/logo_kis.png'
-//         break;
-//       case 'web server':
-//         imgUrl = '/images/logo_webserver.png'
-//         break;
-
-//       default:
-//         imgUrl = '/images/logo_WebServerGenerico.png'
-//         break;
-//     }
-//   }
-//   return imgUrl
-// }
 </script>
 <style>
 div.chip>span.bg-success {
