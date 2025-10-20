@@ -303,7 +303,7 @@ async function aggiornaAssociazioni(username: string, associare: boolean) {
 			}
 		}
 	} catch (error: any) {
-		console.log("Errore", error?.data?.message ?? error?.message)
+		console.error("Errore", error?.data?.message ?? error?.message)
 		toast.add({
 			title: `${associare ? 'Associazione' : 'Dissociazione'} fallita`,
 			description: `${error?.data?.message ?? 'Errore sconosciuto'}`,

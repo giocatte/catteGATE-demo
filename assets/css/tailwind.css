@@ -18,7 +18,7 @@
   @apply w-40 flex items-center justify-center gap-x-2 bg-green-700 text-white font-semibold hover:bg-background-btn-hover hover:text-btn-hover;
 }
 
-span.ring-0.bg-inverted{
+span.ring-0.bg-inverted {
   @apply bg-gray-500;
 }
 
@@ -69,15 +69,15 @@ span.ring-0.bg-inverted{
 }
 
 :root {
-  --background: #7ba650;
-  --ui-primary: #7ba650;
-  --background-top: #ffffff;
-  --sidebar: #eaf0e2;
-  --ui-text: #080808;
-  --color-btn: #ffffff;
-  --text-btn: #2a860e;
-  --color-btn-hover: #ffffff;
-  --text-btn-hover: #3dbc15;
+  --background: #ffffff;
+  --ui-primary: #000000;
+  --background-top: #000000;
+  --sidebar: #000000;
+  --ui-text: #ffffff;
+  --color-btn: #000000;
+  --text-btn: #000000;
+  --color-btn-hover: #000000;
+  --text-btn-hover: #000000;
 
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.13 0.028 261.692);
@@ -113,14 +113,14 @@ span.ring-0.bg-inverted{
 }
 
 .dark {
-  --background: #030712;
-  --ui-primary: #78aa32;
-  --background-top: #4a6b1b;
-  --foreground: #f9fafb;
-  --ui-text: #f9fafb;
-  --color-btn: #3c5816;
+  --background: #000000;
+  --ui-primary: #ffffff;
+  --background-top: #ffffff;
+  --sidebar: #ffffff;
+  --ui-text: #000000;
+  --color-btn: #ffffff;
   --text-btn: #ffffff;
-  --color-btn-hover: #81c522;
+  --color-btn-hover: #ffffff;
   --text-btn-hover: #ffffff;
 
   --card: oklch(0.13 0.028 261.692);
@@ -156,6 +156,28 @@ span.ring-0.bg-inverted{
 }
 
 /* Colori custom per sottodomini */
+:root[data-theme="new"] {
+  --background: #7ba650;
+  --ui-primary: #7ba650;
+  --background-top: #ffffff;
+  --sidebar: #eaf0e2;
+  --ui-text: #080808;
+  --color-btn: #ffffff;
+  --text-btn: #2a860e;
+  --color-btn-hover: #ffffff;
+  --text-btn-hover: #3dbc15;
+}
+:root[data-theme="new"].dark {
+  --background: #030712;
+  --ui-primary: #78aa32;
+  --background-top: #4a6b1b;
+  --foreground: #f9fafb;
+  --ui-text: #f9fafb;
+  --color-btn: #3c5816;
+  --text-btn: #ffffff;
+  --color-btn-hover: #81c522;
+  --text-btn-hover: #ffffff;
+}
 :root[data-theme="clivet"] {
   --background: #ee742d;
   --ui-primary: #be2121;

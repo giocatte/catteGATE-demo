@@ -25,7 +25,13 @@
                         <UInput required type="text" v-model="form.seriale" class="w-full" />
                     </UFormField>
                     <UFormField required label="Modello">
-                        <USelect required type="text" v-model="form.modello" :items="modelli" class="w-full" />
+                        <UInputMenu required type="text" v-model="form.modello" :items="modelli" class="w-full"
+                            create-item @create="createModello" :ui="{ leading: 'p-0', base: 'pl-8' }">
+                            <template #leading>
+                                <UButton v-if="form.modello" variant="ghost" @click="form.modello = ''"
+                                    icon="lucide:x" />
+                            </template>
+                        </UInputMenu>
                     </UFormField>
                     <UFormField label="Stato">
                         <UTooltip
@@ -148,7 +154,11 @@ function createSito(item: string) {
     siti.value.push(item)
     form.sito = item
 }
-
+function createModello(item: string) {
+    modelli.value.push(item)
+    form.modello = item
+}
+const toast = useToast()
 onMounted(async () => {
     pending.value = true
     try {
@@ -158,7 +168,6 @@ onMounted(async () => {
         console.error('Errore nel caricamento:', e)
     } finally {
         pending.value = false
-        console.log("form:", form)
         if (form.stato === 'DaConfigurare' && form.seriale === 'dainserire') {
             newRouter.value = true
             form.seriale = ''

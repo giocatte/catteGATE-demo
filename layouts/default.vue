@@ -3,7 +3,10 @@
         class="w-full overflow-x-hidden xl:fixed px-0 sm:px-0 lg:px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
         :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
         <Particles v-if="route.path === '/login'" />
-        <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
+        <div v-if="!tenantReady" class="min-w-full min-h-svh size-full flex flex-col items-center justify-center">
+            <UIcon name="lucide:loader" class="animate-spin bg-primary" size="40" />
+        </div>
+        <div id="Layout" v-else-if="tenantReady" class="sticky top-0 left-0 bg-background w-full z-20">
             <div v-if="user.isAuthenticated">
                 <!-- <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" /> -->
                 <nav
@@ -107,6 +110,12 @@ import Particles from '~/components/Particles.vue'
 
 const route = useRoute()
 const pathsToExclude = ['/login', '/passwordReset']
+const tenantReady = ref(false)
+const { getServer, getClient } = useTenant()
+
+// Server-side first
+let currentTenant = getServer()
+if (!currentTenant) currentTenant = getClient()
 
 const dataNow = ref(Date.now())
 let clockInterval: NodeJS.Timeout;
@@ -132,7 +141,7 @@ onMounted(() => {
         colorMode.preference = colorMode.value
     }
     if (user?.username.length) getUserInfo()
-    // tenantSwitchTheme()
+    currentTenant.length ? tenantReady.value = true : null
 })
 onUnmounted(() => {
     clearInterval(clockInterval)

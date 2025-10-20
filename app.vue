@@ -1,7 +1,12 @@
 <template>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <NuxtLoadingIndicator :height="5" style="background: var(--ui-primary);" />
-  <UApp>
+  <UApp :toaster="{
+    // position: ['/login', '/passwordReset'].includes(route.fullPath) ? 'bottom-center' : 'bottom-right',
+    swipeThreshold: ['/login', '/passwordReset'].includes(route.fullPath) ? 5000 : 50,
+    expand: ['/login', '/passwordReset'].includes(route.fullPath) ? false : true,
+    // ui: { viewport: 'lg:w-lg' }
+  }">
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
@@ -10,23 +15,15 @@
 
 
 <script setup lang="ts">
-const tenantTheme = useState<string>('tenantTheme', () => '')
-const isReady = ref(false)
+const route = useRoute()
+const { getServer, getClient } = useTenant()
 
-onBeforeMount(() => {
-  const hostname = window.location.hostname
-  if (hostname.startsWith('criomega')) {
-    document.documentElement.setAttribute('data-theme', 'criomega')
-    tenantTheme.value = 'criomega'
-  } else if (hostname.startsWith('clivet')) {
-    document.documentElement.setAttribute('data-theme', 'clivet')
-    tenantTheme.value = 'clivet'
-  } else {
-    document.documentElement.removeAttribute('data-theme')
-    tenantTheme.value = ''
-  }
+// Server-side first
+let currentTenant = getServer()
+if (!currentTenant) currentTenant = getClient()
 
-  isReady.value = true
+watchEffect(() => {
+  document?.documentElement?.setAttribute('data-theme', currentTenant)
 })
 </script>
 

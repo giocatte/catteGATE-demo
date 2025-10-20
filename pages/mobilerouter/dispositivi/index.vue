@@ -178,7 +178,6 @@ onMounted(() => {
 
 async function fetchRouters() {
   loading.value = true
-  console.log(filtroOnline.value)
   try {
     const data = await $fetch('/api/mobilerouter/dispositivi', {
       params: {

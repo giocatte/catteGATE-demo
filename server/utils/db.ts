@@ -22,9 +22,12 @@ logger.info("Pool PostgreSQL creato con connectionString:", config.DATABASE_URL)
 const TENANT_SCHEMAS = {
   'www': 'remotegate_it',
   '192': 'new',
+  '127': 'criomega_new',
   // 'new': 'remotegate_it',
   // 'criomega_new': 'criomega',
-  // Aggiungi altri tenant qui
+  // 'clivet_new': 'clivet',
+  // 'ferrari_new': 'ferrari',
+  // 'mdservice_new': 'mdservice',
 } as const
 
 type TenantName = keyof typeof TENANT_SCHEMAS
@@ -60,18 +63,26 @@ export async function getTenantDatabaseConnection(event: any) {
 }
 
 export function getCurrentTenant(event: any): string {
-  const host = event.node.req.headers.host || ''
-  const subdomain = host.split('.')[0]
+  // console.log("getCurrentTenant headers:", event.node.req.headers)
+  const headers = event.node.req.headers
+  const tenant = headers['x-remotegate-tenant'] as string | undefined
 
-  logger.debug("Estrazione sottodominio da host:", host, "→ sottodominio:", subdomain)
-
-  if (!subdomain || subdomain === 'www' || subdomain === host) {
-    logger.debug("Sottodominio assente o 'www': uso schema predefinito 'remotegate_it'")
-    return 'remotegate_it'
+  if (tenant) {
+    if (tenant in TENANT_SCHEMAS) return TENANT_SCHEMAS[tenant as TenantName]
+    return tenant.toLowerCase()
   }
 
+  // fallback al vecchio sistema via sottodominio
+  const host = headers.host || ''
+  const subdomain = host.split('.')[0]
+
+  if (!subdomain || subdomain === 'www' || subdomain === host) {
+    return 'remotegate_it'
+  }
+  if (subdomain in TENANT_SCHEMAS) return TENANT_SCHEMAS[subdomain as TenantName]
   return subdomain.toLowerCase()
 }
+
 
 function getSchemaForTenant(tenant: string): string {
   if (tenant in TENANT_SCHEMAS) {

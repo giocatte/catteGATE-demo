@@ -1,5 +1,6 @@
 <template>
-  <div id="contenitore" v-if="loaded" class="w-full min-h-[90vh] h-full flex flex-col justify-between items-center">
+  <div id="contenitore" v-if="loaded && tenant"
+    class="w-full min-h-[90vh] h-full flex flex-col justify-between items-center">
     <div class="w-full flex flex-col items-center gap-y-5">
       <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
       <NuxtImg class="max-w-xs md:w-1/2 md:max-w-lg min-h-52 select-none object-center object-contain" :src="loginImg"
@@ -22,13 +23,13 @@
         <UButton label="LOGIN" type="submit" icon="lucide:log-in" size="xl" class="btnLogin" />
       </form>
 
-      <div id="tentativiEsauriti" v-if="tentativiEsauriti && tempoRimanente && tempoRimanente !== '00:00'"
+      <!-- <div id="tentativiEsauriti" v-if="tentativiEsauriti && tempoRimanente && tempoRimanente !== '00:00'"
         class="mt-32">
         <p class="text-lg font-semibold bg-red-500 p-3.5 border-2 border-error rounded-md text-white text-center">
           Superato il numero di tentativi di login.<br />Riprova tra <b>{{ tempoRimanente }}</b> oppure
           <NuxtLink to="/passwordReset">clicca qui</NuxtLink>.
         </p>
-      </div>
+      </div> -->
     </div>
     <UButton label="Recupera password" to="/passwordReset" icon="lucide:key-round"
       class="text-white font-semibold bg-transparent border border-white shadow-2xl hover:shadow-xs hover:bg-background-btn-hover hover:text-btn-hover" />
@@ -40,7 +41,11 @@ import { ref, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
 
+const tenant = useTenant()
+
 const toast = useToast()
+const toastShown = ref(false)
+
 const email = ref('')
 const password = ref('')
 const tentativiEsauriti = ref(false)
@@ -57,7 +62,6 @@ const loginImg = computed(() => getLoginImg_Tenant())
 
 onMounted(() => {
   loaded.value = true
-
   if (user.isAuthenticated) {
     router.push('/impianti')
     return
@@ -103,12 +107,6 @@ async function login() {
     let tentativi = Number(localStorage.getItem('tentativiLogin')) || 0
     tentativi++
     localStorage.setItem('tentativiLogin', tentativi)
-    toast.add({
-      title: 'Errore',
-      description: result.message,
-      color: 'error',
-      icon: 'ion:warning-outline'
-    })
 
     if (tentativi >= maxTentativi && !result.tentativiSuperati) {
       // Blocca login per minutiBlocco
@@ -116,9 +114,18 @@ async function login() {
       localStorage.setItem('loginBlockUntil', blockUntil.toISOString())
       tentativiEsauriti.value = true
 
+      showBlockToast(minutiBlocco)
+
       // ✅ Inizia subito il countdown
       aggiornaCountdown()
       countdownInterval = setInterval(aggiornaCountdown, 1000)
+    }
+    else {
+      toast.add({
+        title: result.message,
+        color: 'error',
+        icon: 'ion:warning-outline'
+      })
     }
   }
 }
@@ -137,18 +144,70 @@ function aggiornaCountdown() {
     localStorage.setItem('tentativiLogin', '0')
     localStorage.removeItem('loginBlockUntil')
     tempoRimanente.value = ''
+    toast.remove('BlockLoginToast')
+    toastShown.value = false
     return
   }
 
   const minuti = Math.floor(diffMs / 60000)
   const secondi = Math.floor((diffMs % 60000) / 1000)
   tempoRimanente.value = `${minuti.toString().padStart(2, '0')}:${secondi.toString().padStart(2, '0')}`
+
+  // 🔍 Cerca il toast con id "BlockLoginToast"
+  const existingToast = toast.toasts.value.find(t => t.id === 'BlockLoginToast')
+
+  if (existingToast) {
+    // ✅ Aggiorna la descrizione se il toast esiste già
+    toast.update('BlockLoginToast', {
+      description: `Riprova tra ${secondi} secondi.`
+    })
+  } else if (!toastShown.value) {
+    // ✅ Se non esiste (es. dopo un refresh), crealo da zero
+    showBlockToast(minuti)
+  }
+}
+
+
+function showBlockToast(minutiBlocco = 0) {
+  toast.add({
+    id: 'BlockLoginToast',
+    title: 'Troppi tentativi di login errati.',
+    description: `Riprova tra ${minutiBlocco * 60} secondi.`, //\nO clicca qui per resettare la password.
+    duration: minutiBlocco * 60 * 1000, // millisecondi
+    close: false,                        // nasconde la X / bottone di chiusura (documentato). :contentReference[oaicite:4]{index=4}
+    color: 'error',
+    icon: 'ion:warning-outline',
+    orientation: 'vertical',
+    progress: false,                      // mostra la barra di progresso (opzionale)
+    // idealmente: disabilitiamo swipe/drag/pause per sicurezza (vedi nota sotto)
+    swipe: false,
+    draggable: false,
+    pauseOnHover: false,
+    pauseOnFocusLoss: false,
+    closeOnEscape: false,
+    // click sull'intero toast: unica azione consentita -> naviga a /passwordReset
+    // onClick: () => router.push('/passwordReset'),
+    ui: { title: 'text-lg font-bold', description: 'text-default' },
+    actions: [{
+      icon: 'i-lucide-refresh-cw',
+      label: 'Reset password',
+      color: 'neutral',
+      variant: 'outline',
+      onClick: () => router.push('/passwordReset')
+    }]
+  })
+  toastShown.value = true
 }
 
 const getLoginImg_Tenant = () => {
-  const hostname = window.location.hostname
-  if (hostname.startsWith('criomega')) return '/images/logo_criomega_login.png'
-  else if (hostname.startsWith('clivet')) return '/images/logo_remotegate_login.png'
-  else return '/images/logo_remotegate_login.png'
+  // console.log("getLoginImg_Tenant", tenant.value)
+  switch (tenant.value) {
+    case 'criomega':
+      return '/images/logo_criomega_login.png'
+    case 'clivet':
+      return '/images/logo_remotegate_login.png'
+    default:
+      return '/images/logo_remotegate_login.png'
+  }
 }
 </script>
