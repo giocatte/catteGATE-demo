@@ -22,12 +22,12 @@ logger.info("Pool PostgreSQL creato con connectionString:", config.DATABASE_URL)
 const TENANT_SCHEMAS = {
   'www': 'remotegate_it',
   '192': 'new',
-  '127': 'criomega_new',
+  '127': 'new',
   // 'new': 'remotegate_it',
-  // 'criomega_new': 'criomega',
-  // 'clivet_new': 'clivet',
-  // 'ferrari_new': 'ferrari',
-  // 'mdservice_new': 'mdservice',
+  'criomega': 'criomega_new',
+  'clivet': 'clivet_new',
+  'ferrari': 'ferrari_new',
+  'mdservice': 'mdservice_new',
 } as const
 
 type TenantName = keyof typeof TENANT_SCHEMAS
@@ -68,6 +68,7 @@ export function getCurrentTenant(event: any): string {
   const tenant = headers['x-remotegate-tenant'] as string | undefined
 
   if (tenant) {
+    logger.info(`Tenant rilevato da headers['x-remotegate-tenant']: ${tenant}`)
     if (tenant in TENANT_SCHEMAS) return TENANT_SCHEMAS[tenant as TenantName]
     return tenant.toLowerCase()
   }

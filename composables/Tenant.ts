@@ -20,7 +20,7 @@ export const useTenant = () => {
   const getServer = (): string => {
     if (!import.meta.server) return ''
 
-    console.debug('useTenant server side')
+    // console.debug('useTenant server side')
     const event = useRequestEvent()
     const headerTenant = event?.node.req.headers['x-remotegate-tenant'] as string | undefined
 
@@ -40,10 +40,10 @@ export const useTenant = () => {
    */
   const getClient = (): string => {
     if (!import.meta.client) return ''
-    console.debug('useTenant client side')
+    // console.debug('useTenant client side')
 
     const hostname = window.location.hostname
-    console.debug("hostname:", hostname)
+    // console.debug("hostname:", hostname)
     const prefix = hostname.split('.')[0]
     if (prefix in TENANT_SCHEMAS) {
       return TENANT_SCHEMAS[prefix as TenantName]

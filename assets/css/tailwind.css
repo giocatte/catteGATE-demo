@@ -171,6 +171,7 @@ span.ring-0.bg-inverted {
   --background: #030712;
   --ui-primary: #78aa32;
   --background-top: #4a6b1b;
+  --sidebar: #030712;
   --foreground: #f9fafb;
   --ui-text: #f9fafb;
   --color-btn: #3c5816;
@@ -214,6 +215,54 @@ span.ring-0.bg-inverted {
   --text-btn-hover: #0004ff;
 }
 :root[data-theme="criomega"].dark {
+  --background: #03102c;
+  --ui-primary: #41d8d8;
+  --background-top: #1a80c4;
+  --sidebar: #101828;
+  --foreground: #f9fafb;
+  --ui-text: #f9fafb;
+  --color-btn: #3c5816;
+  --text-btn: #ffffff;
+  --color-btn-hover: #81c522;
+  --text-btn-hover: #ffffff;
+}
+
+:root[data-theme="ferrari"] {
+  --background: #2da1ee;
+  --ui-primary: #41d8d8;
+  --background-top: #ffffff;
+  --sidebar: #eaf0e2;
+  --ui-text: #080808;
+  --color-btn: #f80707;
+  --text-btn: #ffffff;
+  --color-btn-hover: #ffffff;
+  --text-btn-hover: #0004ff;
+}
+:root[data-theme="ferrari"].dark {
+  --background: #03102c;
+  --ui-primary: #41d8d8;
+  --background-top: #1a80c4;
+  --sidebar: #101828;
+  --foreground: #f9fafb;
+  --ui-text: #f9fafb;
+  --color-btn: #3c5816;
+  --text-btn: #ffffff;
+  --color-btn-hover: #81c522;
+  --text-btn-hover: #ffffff;
+}
+
+:root[data-theme="mdservice"] {
+  --background: #2da1ee;
+  --ui-primary: #41d8d8;
+  --background-top: #ffffff;
+  --sidebar: #eaf0e2;
+  --ui-text: #080808;
+  --color-btn: #f80707;
+  --text-btn: #ffffff;
+  --color-btn-hover: #ffffff;
+  --text-btn-hover: #0004ff;
+}
+:root[data-theme="mdservice"].dark {
   --background: #03102c;
   --ui-primary: #41d8d8;
   --background-top: #1a80c4;

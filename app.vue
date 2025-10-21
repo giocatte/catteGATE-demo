@@ -16,11 +16,12 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const { getServer, getClient } = useTenant()
+const { getServer, getClient, tenant } = useTenant()
 
 // Server-side first
 let currentTenant = getServer()
 if (!currentTenant) currentTenant = getClient()
+tenant.value = currentTenant
 
 watchEffect(() => {
   document?.documentElement?.setAttribute('data-theme', currentTenant)

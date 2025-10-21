@@ -111,11 +111,7 @@ import Particles from '~/components/Particles.vue'
 const route = useRoute()
 const pathsToExclude = ['/login', '/passwordReset']
 const tenantReady = ref(false)
-const { getServer, getClient } = useTenant()
-
-// Server-side first
-let currentTenant = getServer()
-if (!currentTenant) currentTenant = getClient()
+const { tenant, getClient } = useTenant()
 
 const dataNow = ref(Date.now())
 let clockInterval: NodeJS.Timeout;
@@ -141,7 +137,7 @@ onMounted(() => {
         colorMode.preference = colorMode.value
     }
     if (user?.username.length) getUserInfo()
-    currentTenant.length ? tenantReady.value = true : null
+    tenant.value.length ? tenantReady.value = true : tenant.value = getClient()
 })
 onUnmounted(() => {
     clearInterval(clockInterval)
