@@ -1,18 +1,14 @@
 <template>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <NuxtLoadingIndicator :height="5" style="background: var(--ui-primary);" />
-  <UApp :toaster="{
-    // position: ['/login', '/passwordReset'].includes(route.fullPath) ? 'bottom-center' : 'bottom-right',
+  <UApp v-if="route" :toaster="{
     swipeThreshold: ['/login', '/passwordReset'].includes(route.fullPath) ? 5000 : 50,
     expand: ['/login', '/passwordReset'].includes(route.fullPath) ? false : true,
-    // ui: { viewport: 'lg:w-lg' }
   }">
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
   </UApp>
 </template>
-
 
 <script setup lang="ts">
 const route = useRoute()
@@ -26,6 +22,23 @@ console.debug("app.vue tenant:", tenant.value)
 
 watchEffect(() => {
   document?.documentElement?.setAttribute('data-theme', currentTenant)
+})
+
+const showTenant = computed(() => {
+  switch (tenant.value) {
+    case 'criomega':
+      return 'Criomega -'
+    case 'ferrari':
+      return 'Ferrari -'
+    case 'mdservice':
+      return 'MD service -'
+
+    default:
+      return ''
+  }
+})
+useSeoMeta({
+  title: showTenant.value
 })
 </script>
 

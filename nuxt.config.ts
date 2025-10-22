@@ -17,11 +17,13 @@ export default defineNuxtConfig({
   app: {
     baseURL: "/",
     head: {
-      title: "RemoteGATE", // default fallback title
+      title: "remoteGATE", // default fallback title,
+      titleTemplate: "%s remoteGATE",
       htmlAttrs: {
         lang: "it",
       },
       link: [{ rel: "icon", type: "image/x-icon", href: "/remotegate_favicon.ico" }],
+      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1, maximum-scale=1' }]
     },
     pageTransition: { name: 'page', mode: 'out-in' }
   },
@@ -68,8 +70,8 @@ export default defineNuxtConfig({
       enabled: false,
     },
     manifest: {
-      name: "RemoteGATE",
-      short_name: "RemoteGATE",
+      name: "remoteGATE",
+      short_name: "remoteGATE",
       start_url: "/",
       display: "standalone",
       background_color: "#ffffff",

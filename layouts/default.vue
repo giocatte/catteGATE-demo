@@ -7,7 +7,6 @@
         :class="pathsToExclude.includes(route.path) || !openSlider
             ? 'xl:max-w-full xl:top-0 xl:left-0'
             : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
-        <NuxtImg v-if="bgImage.length" :src="bgImage" class="-z-10 size-full absolute top-0 left-0 object-center object-fill" draggable="false" />
         <Particles v-if="route.path === '/login'" />
         <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
             <div v-if="user.isAuthenticated">
@@ -194,18 +193,5 @@ const getUserInfo = (async () => {
         localStorage.setItem('userinfo', utenteInSession.value)
     }
 })
-
-
-const bgImage = computed(() => getBackgroundImg_Tenant())
-const getBackgroundImg_Tenant = () => {
-    // console.log("getBackgroundImg_Tenant:", tenant.value)
-    switch (tenant.value) {
-        case 'criomega':
-            console.log(tenant.value)
-            return '/images/criomega_bg.jpg'
-        default:
-            return ''
-    }
-}
 
 </script>

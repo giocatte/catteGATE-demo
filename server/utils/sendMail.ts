@@ -28,7 +28,7 @@ transporter.verify((error, success) => {
 
 export async function sendMail(to: string, subject: string, html: string) {
   await transporter.sendMail({
-    from: `"RemoteGATE" <${config.SMTP_User}>`,
+    from: `"remoteGATE" <${config.SMTP_User}>`,
     to,
     subject,
     html
