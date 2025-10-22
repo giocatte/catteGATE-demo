@@ -2,7 +2,7 @@
   <div id="contenitore" v-if="loaded && tenant"
     class="w-full h-[calc(100vh-2.5rem)] flex flex-col justify-between items-center">
     <NuxtImg v-if="bgImage.length" :src="bgImage"
-      class="-z-10 size-full absolute top-0 left-0 object-center object-fill" draggable="false" />
+      class="-z-10 size-full absolute top-0 left-0 object-center object-cover" draggable="false" />
     <div class="w-full flex flex-col items-center gap-y-5">
       <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
       <NuxtImg class="max-w-xs md:w-1/2 md:max-w-lg min-h-52 select-none object-center object-contain" :src="loginImg"
@@ -206,8 +206,10 @@ const getLoginImg_Tenant = () => {
   switch (tenant.value) {
     case 'criomega':
       return '/images/logo_criomega_login.png'
-    case 'clivet':
-      return '/images/logo_remotegate_login.png'
+    case 'ferrari':
+      return '/images/logo_ferrari_login.png'
+    case 'mdservice':
+      return '/images/logo_mdservice_login.png'
     default:
       return '/images/logo_remotegate_login.png'
   }
@@ -218,8 +220,11 @@ const getBackgroundImg_Tenant = () => {
     // console.log("getBackgroundImg_Tenant:", tenant.value)
     switch (tenant.value) {
         case 'criomega':
-            console.log(tenant.value)
             return '/images/criomega_bg.jpg'
+        case 'ferrari':
+            return '/images/ferrari_bg.jpg'
+        case 'mdservice':
+            return '/images/mdservice_bg.jpg'
         default:
             return ''
     }

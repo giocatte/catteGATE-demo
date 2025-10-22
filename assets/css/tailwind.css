@@ -232,7 +232,7 @@ span.ring-0.bg-inverted {
   --text-btn-hover: #ffffff;
 
   --btnLogin: #1775b5;
-  --btnLogin-hover: #1775b5;
+  --btnLogin-hover: #0F172B;
   --text-btnLogin: #ffffff;
   --text-btnLogin-hover: #ffffff;
 }
@@ -266,7 +266,7 @@ span.ring-0.bg-inverted {
   --text-btn-hover: #ffffff;
 
   --btnLogin: #1775b5;
-  --btnLogin-hover: #1775b5;
+  --btnLogin-hover: #0F172B;
   --text-btnLogin: #ffffff;
   --text-btnLogin-hover: #ffffff;
 }
@@ -298,9 +298,9 @@ span.ring-0.bg-inverted {
   --text-btn: #ffffff;
   --color-btn-hover: #3098de;
   --text-btn-hover: #ffffff;
-
+  
   --btnLogin: #1775b5;
-  --btnLogin-hover: #1775b5;
+  --btnLogin-hover: #0F172B;
   --text-btnLogin: #ffffff;
   --text-btnLogin-hover: #ffffff;
 }
