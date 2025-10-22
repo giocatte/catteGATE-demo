@@ -14,8 +14,17 @@
   }
 }
 
+/* .btnLogin {
+  @apply w-40 flex items-center justify-center gap-x-2 bg-green-700 text-white hover:text-green-700 dark:bg-[#4a6b1b] dark:hover:bg-[#0F172B] dark:hover:text-white font-semibold hover:bg-background-btn-hover;
+} */
+
+/* //criomega */
+/* .btnLogin {
+  @apply w-40 flex items-center justify-center gap-x-2 bg-[#006ed5] text-white hover:bg-white hover:text-[#006ed5] dark:bg-[#1775b5] dark:hover:bg-[#0F172B] dark:hover:text-white font-semibold;
+} */
+
 .btnLogin {
-  @apply w-40 flex items-center justify-center gap-x-2 bg-green-700 text-white font-semibold hover:bg-background-btn-hover hover:text-btn-hover;
+  @apply w-40 flex items-center justify-center gap-x-2 font-semibold bg-btnLogin text-text-btnLogin hover:bg-btnLogin-hover hover:text-text-btnLogin-hover;
 }
 
 span.ring-0.bg-inverted {
@@ -29,6 +38,10 @@ span.ring-0.bg-inverted {
   --color-background-btn-hover: var(--color-btn-hover);
   --color-btn: var(--text-btn);
   --color-btn-hover: var(--text-btn-hover);
+  --color-btnLogin: var(--btnLogin);
+  --color-btnLogin-hover: var(--btnLogin-hover);
+  --color-text-btnLogin: var(--text-btnLogin);
+  --color-text-btnLogin-hover: var(--text-btnLogin-hover);
 
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -158,27 +171,140 @@ span.ring-0.bg-inverted {
 /* Colori custom per sottodomini */
 :root[data-theme="new"] {
   --background: #7ba650;
-  --ui-primary: #7ba650;
+  --ui-primary: #008236;
   --background-top: #ffffff;
   --sidebar: #eaf0e2;
   --ui-text: #080808;
   --color-btn: #ffffff;
-  --text-btn: #2a860e;
+  --text-btn: #008236;
   --color-btn-hover: #ffffff;
-  --text-btn-hover: #3dbc15;
+  --text-btn-hover: #7ba650;
+
+  --btnLogin: #008236;
+  --btnLogin-hover: #ffffff;
+  --text-btnLogin: #ffffff;
+  --text-btnLogin-hover: #008236;
 }
 :root[data-theme="new"].dark {
   --background: #030712;
-  --ui-primary: #78aa32;
+  --ui-primary: #668c30;
   --background-top: #4a6b1b;
   --sidebar: #030712;
   --foreground: #f9fafb;
   --ui-text: #f9fafb;
-  --color-btn: #3c5816;
+  --color-btn: #43621a;
   --text-btn: #ffffff;
-  --color-btn-hover: #81c522;
+  --color-btn-hover: #668c30;
   --text-btn-hover: #ffffff;
+
+  --btnLogin: #4a6b1b;
+  --btnLogin-hover: #0f172b;
+  --text-btnLogin: #ffffff;
+  --text-btnLogin-hover: #ffffff;
 }
+
+:root[data-theme="criomega"] {
+  --background: #2da1ee;
+  --ui-primary: #006ed5;
+  --background-top: #ffffff;
+  --sidebar: #eaf0e2;
+  --ui-text: #080808;
+  --color-btn: #ffffff;
+  --text-btn: #006ed5;
+  --color-btn-hover: #ffffff;
+  --text-btn-hover: #2da1ee;
+
+  --btnLogin: #006ed5;
+  --btnLogin-hover: #ffffff;
+  --text-btnLogin: #ffffff;
+  --text-btnLogin-hover: #006ed5;
+}
+:root[data-theme="criomega"].dark {
+  --background: #03102c;
+  --ui-primary: #1775b5;
+  --background-top: #1a80c4;
+  --sidebar: #101828;
+  --foreground: #f9fafb;
+  --ui-text: #f9fafb;
+  --color-btn: #1775b5;
+  --text-btn: #ffffff;
+  --color-btn-hover: #3098de;
+  --text-btn-hover: #ffffff;
+
+  --btnLogin: #1775b5;
+  --btnLogin-hover: #1775b5;
+  --text-btnLogin: #ffffff;
+  --text-btnLogin-hover: #ffffff;
+}
+
+:root[data-theme="ferrari"] {
+  --background: #2da1ee;
+  --ui-primary: #006ed5;
+  --background-top: #ffffff;
+  --sidebar: #eaf0e2;
+  --ui-text: #080808;
+  --color-btn: #ffffff;
+  --text-btn: #006ed5;
+  --color-btn-hover: #ffffff;
+  --text-btn-hover: #2da1ee;
+
+  --btnLogin: #006ed5;
+  --btnLogin-hover: #ffffff;
+  --text-btnLogin: #ffffff;
+  --text-btnLogin-hover: #006ed5;
+}
+:root[data-theme="ferrari"].dark {
+  --background: #03102c;
+  --ui-primary: #1775b5;
+  --background-top: #1a80c4;
+  --sidebar: #101828;
+  --foreground: #f9fafb;
+  --ui-text: #f9fafb;
+  --color-btn: #1775b5;
+  --text-btn: #ffffff;
+  --color-btn-hover: #3098de;
+  --text-btn-hover: #ffffff;
+
+  --btnLogin: #1775b5;
+  --btnLogin-hover: #1775b5;
+  --text-btnLogin: #ffffff;
+  --text-btnLogin-hover: #ffffff;
+}
+
+:root[data-theme="mdservice"] {
+  --background: #2da1ee;
+  --ui-primary: #006ed5;
+  --background-top: #ffffff;
+  --sidebar: #eaf0e2;
+  --ui-text: #080808;
+  --color-btn: #ffffff;
+  --text-btn: #006ed5;
+  --color-btn-hover: #ffffff;
+  --text-btn-hover: #2da1ee;
+
+  --btnLogin: #006ed5;
+  --btnLogin-hover: #ffffff;
+  --text-btnLogin: #ffffff;
+  --text-btnLogin-hover: #006ed5;
+}
+:root[data-theme="mdservice"].dark {
+  --background: #03102c;
+  --ui-primary: #1775b5;
+  --background-top: #1a80c4;
+  --sidebar: #101828;
+  --foreground: #f9fafb;
+  --ui-text: #f9fafb;
+  --color-btn: #1775b5;
+  --text-btn: #ffffff;
+  --color-btn-hover: #3098de;
+  --text-btn-hover: #ffffff;
+
+  --btnLogin: #1775b5;
+  --btnLogin-hover: #1775b5;
+  --text-btnLogin: #ffffff;
+  --text-btnLogin-hover: #ffffff;
+}
+
 :root[data-theme="clivet"] {
   --background: #ee742d;
   --ui-primary: #be2121;
@@ -194,78 +320,6 @@ span.ring-0.bg-inverted {
   --background: #040d1f;
   --ui-primary: #be2121;
   --background-top: #a52020;
-  --sidebar: #101828;
-  --foreground: #f9fafb;
-  --ui-text: #f9fafb;
-  --color-btn: #3c5816;
-  --text-btn: #ffffff;
-  --color-btn-hover: #81c522;
-  --text-btn-hover: #ffffff;
-}
-
-:root[data-theme="criomega"] {
-  --background: #2da1ee;
-  --ui-primary: #41d8d8;
-  --background-top: #ffffff;
-  --sidebar: #eaf0e2;
-  --ui-text: #080808;
-  --color-btn: #f80707;
-  --text-btn: #ffffff;
-  --color-btn-hover: #ffffff;
-  --text-btn-hover: #0004ff;
-}
-:root[data-theme="criomega"].dark {
-  --background: #03102c;
-  --ui-primary: #41d8d8;
-  --background-top: #1a80c4;
-  --sidebar: #101828;
-  --foreground: #f9fafb;
-  --ui-text: #f9fafb;
-  --color-btn: #3c5816;
-  --text-btn: #ffffff;
-  --color-btn-hover: #81c522;
-  --text-btn-hover: #ffffff;
-}
-
-:root[data-theme="ferrari"] {
-  --background: #2da1ee;
-  --ui-primary: #41d8d8;
-  --background-top: #ffffff;
-  --sidebar: #eaf0e2;
-  --ui-text: #080808;
-  --color-btn: #f80707;
-  --text-btn: #ffffff;
-  --color-btn-hover: #ffffff;
-  --text-btn-hover: #0004ff;
-}
-:root[data-theme="ferrari"].dark {
-  --background: #03102c;
-  --ui-primary: #41d8d8;
-  --background-top: #1a80c4;
-  --sidebar: #101828;
-  --foreground: #f9fafb;
-  --ui-text: #f9fafb;
-  --color-btn: #3c5816;
-  --text-btn: #ffffff;
-  --color-btn-hover: #81c522;
-  --text-btn-hover: #ffffff;
-}
-
-:root[data-theme="mdservice"] {
-  --background: #2da1ee;
-  --ui-primary: #41d8d8;
-  --background-top: #ffffff;
-  --sidebar: #eaf0e2;
-  --ui-text: #080808;
-  --color-btn: #f80707;
-  --text-btn: #ffffff;
-  --color-btn-hover: #ffffff;
-  --text-btn-hover: #0004ff;
-}
-:root[data-theme="mdservice"].dark {
-  --background: #03102c;
-  --ui-primary: #41d8d8;
-  --background-top: #1a80c4;
   --sidebar: #101828;
   --foreground: #f9fafb;
   --ui-text: #f9fafb;

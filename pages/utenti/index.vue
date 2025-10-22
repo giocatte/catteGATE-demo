@@ -65,7 +65,7 @@
           <div class="flex flex-row items-center justify-start gap-1 max-w-full">
             <UTooltip :text="utente.categoria">
               <Icon size="16" name="lucide:user-round"
-                :class="utente.categoria === 'Utente' ? 'text-default' : utente.categoria === 'Amministratore' ? 'text-warning' : 'text-success'" />
+                :class="utente.categoria === 'Utente' ? 'text-default' : utente.categoria === 'Amministratore' ? 'text-warning' : 'text-[#7BA650]'" />
             </UTooltip>
             <UTooltip :text="utente.email">
               <p class="xl:text-lg font-bold text-ellipsis line-clamp-1 break-all max-w-full">{{ utente.email }}</p>

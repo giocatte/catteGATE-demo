@@ -22,6 +22,7 @@ const { getServer, getClient, tenant } = useTenant()
 let currentTenant = getServer()
 if (!currentTenant) currentTenant = getClient()
 tenant.value = currentTenant
+console.debug("app.vue tenant:", tenant.value)
 
 watchEffect(() => {
   document?.documentElement?.setAttribute('data-theme', currentTenant)

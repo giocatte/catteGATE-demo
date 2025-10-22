@@ -18,7 +18,7 @@
 }
 
 .contenitore_main {
-  @apply pt-1.5 xl:pb-16 flex flex-col gap-y-2.5 xl:gap-y-2.5 xl:px-20 xl:overflow-y-auto xl:max-h-[100vh] xl:pt-8;
+  @apply pt-1.5 xl:pb-16 flex flex-col gap-y-2.5 xl:gap-y-2.5 xl:px-20 xl:overflow-y-auto xl:max-h-screen xl:pt-8;
 }
 
 .title {
@@ -37,7 +37,7 @@
 }
 
 .backLink {
-  @apply xl:text-lg text-highlighted hover:text-secondary-800 hover:dark:text-primary-600 flex items-center justify-start my-2 cursor-pointer;
+  @apply xl:text-lg text-white hover:text-primary flex items-center justify-start my-2 cursor-pointer;
 }
 
 .button {

@@ -1,12 +1,15 @@
 <template>
-    <UContainer v-if="route.path" id="mainContainer"
+    <div v-if="!tenant.length" class="absolute top-0 h-screen w-screen size-full flex flex-col items-center justify-center">
+        <UIcon name="lucide:loader" class="animate-spin bg-primary" size="40" />
+    </div>
+    <UContainer v-else-if="route.path" id="mainContainer"
         class="w-full overflow-x-hidden xl:fixed px-0 sm:px-0 lg:px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
-        :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
+        :class="pathsToExclude.includes(route.path) || !openSlider
+            ? 'xl:max-w-full xl:top-0 xl:left-0'
+            : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
+        <NuxtImg v-if="bgImage.length" :src="bgImage" class="-z-10 size-full absolute top-0 left-0 object-center object-fill" draggable="false" />
         <Particles v-if="route.path === '/login'" />
-        <div v-if="!tenantReady" class="min-w-full min-h-svh size-full flex flex-col items-center justify-center">
-            <UIcon name="lucide:loader" class="animate-spin bg-primary" size="40" />
-        </div>
-        <div id="Layout" v-else-if="tenantReady" class="sticky top-0 left-0 bg-background w-full z-20">
+        <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
             <div v-if="user.isAuthenticated">
                 <!-- <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" /> -->
                 <nav
@@ -110,8 +113,8 @@ import Particles from '~/components/Particles.vue'
 
 const route = useRoute()
 const pathsToExclude = ['/login', '/passwordReset']
-const tenantReady = ref(false)
-const { tenant, getClient } = useTenant()
+
+const { tenant } = useTenant()
 
 const dataNow = ref(Date.now())
 let clockInterval: NodeJS.Timeout;
@@ -137,7 +140,6 @@ onMounted(() => {
         colorMode.preference = colorMode.value
     }
     if (user?.username.length) getUserInfo()
-    tenant.value.length ? tenantReady.value = true : tenant.value = getClient()
 })
 onUnmounted(() => {
     clearInterval(clockInterval)
@@ -192,5 +194,18 @@ const getUserInfo = (async () => {
         localStorage.setItem('userinfo', utenteInSession.value)
     }
 })
+
+
+const bgImage = computed(() => getBackgroundImg_Tenant())
+const getBackgroundImg_Tenant = () => {
+    // console.log("getBackgroundImg_Tenant:", tenant.value)
+    switch (tenant.value) {
+        case 'criomega':
+            console.log(tenant.value)
+            return '/images/criomega_bg.jpg'
+        default:
+            return ''
+    }
+}
 
 </script>

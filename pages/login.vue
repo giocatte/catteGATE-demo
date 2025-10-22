@@ -1,6 +1,6 @@
 <template>
   <div id="contenitore" v-if="loaded && tenant"
-    class="w-full min-h-[90vh] h-full flex flex-col justify-between items-center">
+    class="w-full h-[calc(100vh-2.5rem)] flex flex-col justify-between items-center">
     <div class="w-full flex flex-col items-center gap-y-5">
       <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
       <NuxtImg class="max-w-xs md:w-1/2 md:max-w-lg min-h-52 select-none object-center object-contain" :src="loginImg"

@@ -97,8 +97,7 @@
           <template #default>
             <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly *:text-sm">
               <p v-if="user.isAdmin">Contratto:&nbsp;&nbsp;
-                <span v-if="impianto.stato"
-                  class="font-semibold py-0.5 border-[1px] border-transparent rounded-md text-black"
+                <span v-if="impianto.stato" class="font-semibold py-0.5 border border-transparent rounded-md text-black"
                   :class="getStatoClass(impianto.stato)">
                   {{ impianto.stato }}
                 </span>
