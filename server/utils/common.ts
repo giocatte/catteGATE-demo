@@ -5,6 +5,13 @@ export class Common {
    * Determina il tenant corrente dal sottodominio
    */
   static getCurrentTenant(event: any): string {
+
+    if (import.meta.server) {
+      const headerTenant = event.node.req.headers['z-remotegate-tenant'] as string | undefined
+      if (headerTenant) return headerTenant.toLowerCase() || 'remotegate_it'
+      // se non c'è header, prosegui con la logica basata su host
+    }
+
     const host = event.node.req.headers.host || ''
 
     // Estrai il sottodominio (primo segmento prima del primo punto)
@@ -13,9 +20,6 @@ export class Common {
     // Se non c'è sottodominio o è www, usa default
     if (!subdomain || subdomain === 'www' || subdomain === host || subdomain.includes('localhost')) {
       return 'remotegate_it'
-    }
-    if (subdomain === 'criomega_new') {
-      return 'criomega'
     }
 
     return subdomain.toLowerCase()
