@@ -1,6 +1,7 @@
 // server/utils/db.ts
 import pg from "pg"
 import { logger } from "./logger"
+import { TENANT_SCHEMAS, TenantName } from "~/server/utils/tenants"
 
 const config = useRuntimeConfig()
 
@@ -17,20 +18,6 @@ pool.on('error', (err) => {
 
 
 logger.info("Pool PostgreSQL creato con connectionString:", config.DATABASE_URL)
-
-// Configurazione schemi tenant
-const TENANT_SCHEMAS = {
-  'www': 'remotegate_it',
-  '192': 'new',
-  '127': 'new',
-  // 'new': 'remotegate_it',
-  'criomega': 'criomega_new',
-  'clivet': 'clivet_new',
-  'ferrari': 'ferrari_new',
-  'mdservice': 'mdservice_new',
-} as const
-
-type TenantName = keyof typeof TENANT_SCHEMAS
 
 export async function getTenantDatabaseConnection(event: any) {
   logger.debug("getTenantDatabaseConnection chiamata con host:", event.node.req.headers.host)

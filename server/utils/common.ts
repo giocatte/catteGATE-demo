@@ -1,4 +1,5 @@
 // server/utils/common.ts
+import { TENANT_SCHEMAS, TenantName } from "~/server/utils/tenants"
 
 export class Common {
   /**
@@ -7,8 +8,11 @@ export class Common {
   static getCurrentTenant(event: any): string {
 
     if (import.meta.server) {
-      const headerTenant = event.node.req.headers['z-remotegate-tenant'] as string | undefined
-      if (headerTenant) return headerTenant.toLowerCase() || 'remotegate_it'
+      const headerTenant = event.node.req.headers['x-remotegate-tenant'] as string | undefined
+      if (headerTenant) {
+        if (headerTenant in TENANT_SCHEMAS) return TENANT_SCHEMAS[headerTenant as TenantName]
+        return headerTenant.toLowerCase() || 'remotegate_it'
+      }
       // se non c'è header, prosegui con la logica basata su host
     }
 
@@ -21,6 +25,7 @@ export class Common {
     if (!subdomain || subdomain === 'www' || subdomain === host || subdomain.includes('localhost')) {
       return 'remotegate_it'
     }
+    if (subdomain in TENANT_SCHEMAS) return TENANT_SCHEMAS[subdomain as TenantName]
 
     return subdomain.toLowerCase()
   }

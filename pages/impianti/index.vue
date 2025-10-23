@@ -158,10 +158,6 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({
-  layout: 'default',
-})
-
 import { useUserStore } from '@/stores/user'
 import { ref, watch, onMounted } from 'vue'
 import { useFiltersStore } from '@/stores/filters'
