@@ -1,13 +1,10 @@
 // server/api/utenti/[username].put.ts
 import { defineEventHandler, getRouterParam, readBody } from "h3";
 import { getTenantDatabaseConnection } from "@/server/utils/db";
-import { requireSuperAdmin } from '@/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
   const username = getRouterParam(event, "username");
   const body = await readBody(event);
-
-  if (!body.cambioPassword) await requireAdmin(event)
 
   if (!username || !body) {
     throw createError({ statusCode: 400, statusMessage: "Dati mancanti" });
@@ -23,9 +20,8 @@ export default defineEventHandler(async (event) => {
           categoria = $4,
           societa = $5,
           valido = $6,
-          password = COALESCE($7, password),
-          username = $8
-      WHERE username = $9
+          username = $7
+      WHERE username = $8
     `;
 
     await client.query(query, [
@@ -35,7 +31,6 @@ export default defineEventHandler(async (event) => {
       body.categoria,
       body.societa,
       body.valido,
-      body.nuovaPassword || null, // opzionale: viene aggiornata solo se presente
       body.username,
       username
     ]);

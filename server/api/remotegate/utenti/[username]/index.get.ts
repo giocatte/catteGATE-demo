@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const { rows } = await client.query(
-      `SELECT u.*, ur.email as emailresponsabile
+      `SELECT u.username, u.cognome, u.nome, u.email, u.categoria, u.usernameresponsabile, u.valido, u.societa, ur.email as emailresponsabile
       FROM utente u LEFT JOIN utente ur ON u.usernameresponsabile = ur.username
       WHERE u.username = $1`,
       [username]

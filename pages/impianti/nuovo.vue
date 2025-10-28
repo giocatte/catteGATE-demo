@@ -173,7 +173,7 @@ const getMobileRouter = (async () => {
   try {
     const data = await $fetch<{ routers: router[] }>('/api/remotegate/mobilerouter/nuovo')
     availableRouters.value = data.routers.filter(mr => {
-      if (tenant.value === 'new') return ['remotegate_it', 'new'].includes(mr.sito)
+      if (tenant.value === 'new') return ['remotegate_it'].includes(mr.sito)
       else return tenant.value.includes(mr.sito)
     })
   } catch (err) {

@@ -169,7 +169,7 @@ span.ring-0.bg-inverted {
 }
 
 /* Colori custom per sottodomini */
-:root[data-theme="new"] {
+:root[data-theme="remotegate_it"] {
   --background: #7ba650;
   --ui-primary: #008236;
   --background-top: #ffffff;
@@ -185,7 +185,7 @@ span.ring-0.bg-inverted {
   --text-btnLogin: #ffffff;
   --text-btnLogin-hover: #008236;
 }
-:root[data-theme="new"].dark {
+:root[data-theme="remotegate_it"].dark {
   --background: #030712;
   --ui-primary: #668c30;
   --background-top: #4a6b1b;

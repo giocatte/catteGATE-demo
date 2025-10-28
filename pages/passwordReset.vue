@@ -51,8 +51,8 @@
                         </template>
                     </UInput>
                 </UFormField>
-                <UButton :disabled="isSubmitting" type="submit" label="Salva" color="success" variant="subtle" size="xl"
-                    class="max-w-40 flex justify-center" trailing-icon="lucide:circle-check" />
+                <UButton :disabled="isSubmitting" type="submit" label="Salva" size="xl"
+                    class="btn max-w-40 flex justify-center" trailing-icon="lucide:circle-check" />
             </form>
             <p v-if="error" class="text-error font-semibold text-2xl">{{ error }}</p>
             <p v-if="success" class="text-success font-semibold text-2xl py-5">

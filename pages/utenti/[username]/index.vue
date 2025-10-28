@@ -74,7 +74,6 @@
 import { Categoria, categoriaOptions } from '@/server/utils/roles'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ref, reactive, onMounted } from 'vue'
-import bcrypt from 'bcryptjs'
 
 const route = useRoute()
 const router = useRouter()
@@ -150,7 +149,7 @@ const form = reactive<{
     valido: boolean
     usernameresponsabile?: string
     emailresponsabile: string,
-    nuovaPassword: string
+    nuovaPassword: string | null
 }>({
     username: utente.value?.username,
     nome: utente.value?.nome,
@@ -161,7 +160,7 @@ const form = reactive<{
     valido: true,
     usernameresponsabile: utente.value?.usernameresponsabile,
     emailresponsabile: utente.value?.emailresponsabile,
-    nuovaPassword: ''
+    nuovaPassword: null
 })
 
 const { start, finish } = useLoadingIndicator()
@@ -204,17 +203,20 @@ function chiediConferma(title: string): Promise<boolean> {
 async function salvaModifiche() {
     const confermato = await chiediConferma(`Confermi le modifiche apportate a ${utente.value?.email}?`)
     if (confermato) {
-        if (form.nuovaPassword != null && form.nuovaPassword.length > 0) {
-            showPassword.value = false
-            form.nuovaPassword = bcrypt.hashSync(form.nuovaPassword, 10)
-        }
         if (!form.username || !user.isSuperAdmin) form.username = utente.value?.email.replace('.', '').replace('@', '.')
         const { error } = await useFetch(`/api/remotegate/utenti/${username}`, {
             method: 'PUT' as any,
             body: form
         })
-
-        if (error.value) toast.add({
+        const pwdError = ref<string | null>(null)
+        if (form.nuovaPassword) {
+            const { error: pwderror } = await useFetch(`/api/remotegate/utenti/cambioPassword`, {
+                method: 'PUT' as any,
+                body: { nuovaPassword: form.nuovaPassword, username: form.username }
+            })
+            if (pwderror) pwdError.value = pwderror.value?.statusMessage || null
+        }
+        if (error.value || pwdError.value) toast.add({
             title: 'Errore',
             description: `Inserimento fallito: ${error.value?.message}`,
             color: 'error',

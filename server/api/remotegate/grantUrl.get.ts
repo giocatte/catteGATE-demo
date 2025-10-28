@@ -204,7 +204,7 @@ export default defineEventHandler(async (event) => {
         setCookie(event, cookieName, newCookieValue, {
             domain: rootDomain,
             path: '/',
-            maxAge: 4 * 60 * 60,
+            maxAge: 1 * 60 * 60,
             httpOnly: false,
         })
 

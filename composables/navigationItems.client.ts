@@ -10,8 +10,7 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
   const routeSplits = route.fullPath.split('/')
 
   const { tenant } = useTenant()
-  const tenantMRadmin = ref(false)
-  if (tenant.value) tenantMRadmin.value = ['remotegate_it', 'new'].includes(tenant.value)
+  const tenantMRadmin = ref(tenant.value === 'remotegate_it')
 
 
   const handleSelect = (lo: boolean = false) => {

@@ -280,16 +280,16 @@ async function fetchImpianti() {
 async function fetchAutocomplete() {
   try {
     const data: {
-      tipoimpianto?: string[],
+      tipologia_impianto?: string[],
       cliente?: string[],
       commessa?: string[],
       stato?: string[]
-    } = await $fetch<{ tipoimpianto?: string[], cliente?: string[], commessa?: string[], stato?: string[] }>('/api/remotegate/impianti/autocomplete');
+    } = await $fetch<{ tipologia_impianto?: string[], cliente?: string[], commessa?: string[], stato?: string[] }>('/api/remotegate/impianti/autocomplete');
 
     if (data) {
       autocomplete.value = {
         // nome: data.nome || [],
-        tipoimpianto: data.tipoimpianto || [],
+        tipoimpianto: data.tipologia_impianto || [],
         cliente: data.cliente || [],
         commessa: data.commessa || [],
         stato: data.stato || [],

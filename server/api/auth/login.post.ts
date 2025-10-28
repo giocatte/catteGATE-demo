@@ -83,7 +83,7 @@ export default defineEventHandler(async (event) => {
       path: "/",
       sameSite: "lax",
       secure: config.NODE_ENV === "production",
-      maxAge: 3 * 60 * 60,
+      maxAge: 2 * 60 * 60,
     });
 
     // JWT
@@ -103,7 +103,7 @@ export default defineEventHandler(async (event) => {
       path: "/",
       sameSite: "lax",
       secure: config.NODE_ENV === "production",
-      maxAge: 3 * 60 * 60,
+      maxAge: 2 * 60 * 60,
     });
 
     return {

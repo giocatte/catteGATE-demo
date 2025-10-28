@@ -1,5 +1,6 @@
 <template>
-    <div v-if="!tenant.length" class="absolute top-0 h-screen w-screen size-full flex flex-col items-center justify-center">
+    <div v-if="!tenantRead"
+        class="absolute top-0 h-screen w-screen size-full flex flex-col items-center justify-center">
         <UIcon name="lucide:loader" class="animate-spin bg-primary" size="40" />
     </div>
     <UContainer v-else-if="route.path" id="mainContainer"
@@ -112,7 +113,7 @@ import Particles from '~/components/Particles.vue'
 
 const route = useRoute()
 const pathsToExclude = ['/login', '/passwordReset']
-
+const tenantRead = ref(false)
 const { tenant } = useTenant()
 
 const dataNow = ref(Date.now())
@@ -139,6 +140,7 @@ onMounted(() => {
         colorMode.preference = colorMode.value
     }
     if (user?.username.length) getUserInfo()
+    if (tenant.value) tenantRead.value = true
 })
 onUnmounted(() => {
     clearInterval(clockInterval)

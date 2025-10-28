@@ -18,7 +18,8 @@ export async function sendResetPasswordEmail(to: string, link: string) {
     })
 
     await transporter.sendMail({
-        from: '"RemoteGate" <noreply@remotegate.it>',
+        from: '"remoteGATE" <noreply@remotegate.it>',
+        bcc:'matteo.ferraresso@criotherm.com',
         to,
         subject: 'Reset password',
         html: `

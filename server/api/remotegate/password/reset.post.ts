@@ -1,5 +1,4 @@
 import { getTenantDatabaseConnection } from "@/server/utils/db";
-import bcrypt from "bcryptjs";
 
 export default defineEventHandler(async (event) => {
     const body = await readBody(event);
@@ -13,7 +12,7 @@ export default defineEventHandler(async (event) => {
     const client = await getTenantDatabaseConnection(event)
     try {
         const result = await client.query(
-            `SELECT username, expires_at FROM remotegate_it.reset_token WHERE token = $1`,
+            `SELECT username, expires_at FROM reset_token WHERE token = $1`,
             [token]
         );
 
@@ -27,17 +26,15 @@ export default defineEventHandler(async (event) => {
             return sendError(event, createError({ statusCode: 400, statusMessage: "Token scaduto" }));
         }
 
-        // 2. Hash password
-        const hashedPassword = await bcrypt.hash(password, 10);
 
         // 3. Aggiorna password utente
         await client.query(
-            `UPDATE utente SET password = $1 WHERE username = $2`,
-            [hashedPassword, username]
+            `UPDATE utente SET password = public.crypt($1, public.gen_salt('bf')) WHERE username = $2`,
+            [password, username]
         );
 
         // 4. Elimina token
-        await client.query(`DELETE FROM remotegate_it.reset_token WHERE token = $1`, [token]);
+        await client.query(`DELETE FROM reset_token WHERE token = $1`, [token]);
 
         return { success: true };
 

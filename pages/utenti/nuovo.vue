@@ -85,7 +85,7 @@ async function creaUtente() {
   form.username = form.username === '' ? form.email.replace('.', '').replace('@', '.') : form.username
   form.usernameresponsabile = form.categoria === categorieDisponibili[2] ? '' : user.username
   showPwd.value = false
-  form.password = bcrypt.hashSync(form.password, 10)
+  // form.password = bcrypt.hashSync(form.password, 10)
   const { data, error } = await useFetch('/api/remotegate/utenti', {
     method: 'POST' as any,
     body: form
