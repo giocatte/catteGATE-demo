@@ -87,18 +87,6 @@
                             <UCheckbox v-model="form.server_vpn" class="w-full" />
                         </UFormField>
                     </div>
-                    <!-- <UFormField label="Password Root">
-                        <UInput v-model="form.root_password" placeholder="Password" size="lg"
-                            :type="showPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
-                            <template #trailing>
-                                <UButton ref="showPasswordBtn" color="neutral" variant="link" size="sm"
-                                    :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                                    :aria-label="showPassword ? 'Hide password' : 'Show password'"
-                                    :aria-pressed="showPassword" aria-controls="password"
-                                    @click="showPassword = !showPassword" />
-                            </template>
-                        </UInput>
-                    </UFormField> -->
                     <UFormField label="Note" class="col-span-2">
                         <UTextarea :rows="5" autoresize v-model="form.note" class="w-full" />
                     </UFormField>
@@ -114,12 +102,10 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { DateFormatter } from '@internationalized/date'
-import bcrypt from 'bcryptjs'
 
 const route = useRoute()
 const router = useRouter()
 const mac = route.params.maclaninterna as string
-const showPassword = ref(false)
 const newRouter = ref(false)
 
 const modelli = ref(<string[]>[])
@@ -144,7 +130,6 @@ const form = reactive({
     url_dyndns: '',
     client_vpn: false,
     server_vpn: false,
-    root_password: '',
     note: '',
     sito: '',
     modello: ''
@@ -195,7 +180,6 @@ async function fetchDispositivo() {
         url_dyndns: data.url_dyndns,
         client_vpn: data.client_vpn,
         server_vpn: data.server_vpn,
-        root_password: '',
         note: data.note,
         sito: data.sito,
         modello: data.modello
@@ -247,10 +231,6 @@ function chiediConferma(title: string): Promise<boolean> {
 async function salvaModifiche() {
     const confermato = await chiediConferma(`Confermi le modifiche apportate a ${dispositivo.value?.maclaninterna}?`)
     if (confermato) {
-        if (form.root_password != null) {
-            showPassword.value = false
-            form.root_password = bcrypt.hashSync(form.root_password, 10)
-        }
         if (newRouter.value === true) form.stato = "In Magazzino"
         try {
             await $fetch(`/api/mobilerouter/dispositivi/${mac}`, {
@@ -260,9 +240,6 @@ async function salvaModifiche() {
             router.push('/mobilerouter/dispositivi')
         } catch (e) {
             console.error('Errore salvataggio:', e)
-        }
-        finally {
-            form.root_password = ''
         }
     }
 }

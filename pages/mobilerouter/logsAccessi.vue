@@ -130,6 +130,7 @@ onMounted(() => {
   fetchLogs()
 })
 
+const { tenant } = useTenant()
 async function fetchLogs() {
   loading.value = true
   try {
@@ -146,7 +147,8 @@ async function fetchLogs() {
     logAccessi.value = data.data
     // console.log("Siti from api:", data.siti)
     autocomplete.value.sito = data.siti || []
-    const schema = getSchemaTenant()
+    const schema = String(tenant.value)
+    // console.log(tenant.val\)
     data.siti.map(sito => sito.schema_name === schema && !selectedSito.value ? selectedSito.value = schema : null)
     total.value = data.pagination?.total || 0
   } catch (e) {
@@ -157,22 +159,23 @@ async function fetchLogs() {
   }
 }
 
-const getSchemaTenant = () => {
-  const tenant = window.location.hostname.split('.')[0]
-  let schema = ''
-  switch (tenant) {
-    case 'www':
-      schema = 'remotegate_it'
-      break;
-    case undefined:
-      schema = 'public'
-      break;
-
-    default:
-      schema = tenant
-      break;
+async function fetchAllLogs() {
+  let allLogs
+  try {
+    const data = await $fetch('/api/mobilerouter/logs', {
+      params: {
+        all: true,
+        sito: selectedSito.value,
+        startDate: dateRange.value.start.toString(),
+        endDate: dateRange.value.end.toString()
+      }
+    })
+    allLogs = data.data
+  } catch (e) {
+    console.error('Errore fetch AllLogs:', e)
+  } finally {
+    return allLogs
   }
-  return schema
 }
 
 const shiftMonth = (start: boolean, forward: boolean, months: number) => {
@@ -322,19 +325,6 @@ const logColumns: TableColumn<unknown>[] = [
   // },
 ]
 
-
-async function fetchAllLogs() {
-  let allLogs
-  try {
-    const data = await $fetch('/api/mobilerouter/logs?all=true')
-    allLogs = data.data
-  } catch (e) {
-    console.error('Errore fetch AllLogs:', e)
-  } finally {
-    return allLogs
-  }
-}
-
 const headerMap: Record<string, string> = {
   dataora: 'Data Accesso',
   username: 'Username',
@@ -403,7 +393,7 @@ async function exportToCSV() {
 
   const link = document.createElement('a')
   link.href = url
-  link.setAttribute('download', 'log_accessi.csv')
+  link.setAttribute('download', `logAccessi_${selectedSito.value}_${dateRange.value.start.toString()}-${dateRange.value.end.toString()}.csv`)
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)

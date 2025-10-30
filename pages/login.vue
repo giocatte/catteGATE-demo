@@ -1,8 +1,8 @@
 <template>
   <div id="contenitore" v-if="loaded && tenant"
-    class="w-full h-[calc(100vh-2.5rem)] flex flex-col justify-between items-center">
+    class="w-full h-[calc(100vh-5rem)] flex flex-col justify-between items-center">
     <NuxtImg v-if="bgImage.length" :src="bgImage"
-      class="-z-10 size-full absolute top-0 left-0 object-center object-cover" draggable="false" />
+      class="-z-10 size-full fixed bottom-0 left-0 object-center object-cover" draggable="false" />
     <div class="w-full flex flex-col items-center gap-y-5">
       <h1 class="mt-8 text-xl xl:text-2xl text-white">I tuoi impianti remoti, <b>sempre con te</b></h1>
       <NuxtImg class="max-w-xs md:w-1/2 md:max-w-lg min-h-52 select-none object-center object-contain" :src="loginImg"
@@ -24,17 +24,9 @@
 
         <UButton label="LOGIN" type="submit" icon="lucide:log-in" size="xl" class="btnLogin" />
       </form>
-
-      <!-- <div id="tentativiEsauriti" v-if="tentativiEsauriti && tempoRimanente && tempoRimanente !== '00:00'"
-        class="mt-32">
-        <p class="text-lg font-semibold bg-red-500 p-3.5 border-2 border-error rounded-md text-white text-center">
-          Superato il numero di tentativi di login.<br />Riprova tra <b>{{ tempoRimanente }}</b> oppure
-          <NuxtLink to="/passwordReset">clicca qui</NuxtLink>.
-        </p>
-      </div> -->
     </div>
     <UButton label="Recupera password" to="/passwordReset" icon="lucide:key-round"
-      class="text-white font-semibold bg-transparent border border-white shadow-2xl hover:shadow-xs hover:bg-background-btn-hover hover:text-btn-hover mb-10" />
+      class="mb-2 text-white font-semibold bg-transparent border border-white shadow-2xl hover:shadow-xs hover:bg-btnLogin-hover hover:text-text-btnLogin-hover" />
   </div>
 </template>
 

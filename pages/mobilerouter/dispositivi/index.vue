@@ -69,7 +69,7 @@
               <p>
                 Sito assegnato: <span class="font-semibold" v-if="router.sito">{{ router.sito }}</span>
               </p>
-              <p v-if="router.ip_vpn">Indirizzo Ip Lan: <span class="font-semibold">{{ router.ip_vpn
+              <p v-if="router.ip_vpn">Indirizzo IP VPN: <span class="font-semibold">{{ router.ip_vpn
                   }}</span>
               </p>
               <p v-if="router.inizio_collegamento">

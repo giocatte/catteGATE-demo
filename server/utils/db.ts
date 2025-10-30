@@ -28,10 +28,10 @@ export async function getTenantDatabaseConnection(event: any) {
 
     try {
       const tenant = getCurrentTenant(event)
-      logger.info("Tenant rilevato:", tenant)
+      // logger.info("Tenant rilevato:", tenant)
 
       const schema = getSchemaForTenant(tenant)
-      logger.info(`Schema da usare per tenant '${tenant}': ${schema}`)
+      // logger.info(`Schema da usare per tenant '${tenant}': ${schema}`)
 
       logger.debug(`Eseguo: SET search_path TO ${schema}, public`)
       await client.query(`SET search_path TO ${schema}, public`)
@@ -55,7 +55,7 @@ export function getCurrentTenant(event: any): string {
   const tenant = headers['x-remotegate-tenant'] as string | undefined
 
   if (tenant) {
-    logger.info(`Tenant rilevato da headers['x-remotegate-tenant']: ${tenant}`)
+    // logger.info(`Tenant rilevato da headers['x-remotegate-tenant']: ${tenant}`)
     if (tenant in TENANT_SCHEMAS) return TENANT_SCHEMAS[tenant as TenantName]
     return tenant.toLowerCase()
   }

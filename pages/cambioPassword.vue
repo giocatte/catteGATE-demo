@@ -109,9 +109,6 @@ const cambioPassword = async () => {
             showNewPassword.value = false
             showConfirmPassword.value = false
             form.nuovaPassword = confirmPassword.value
-            // form.vecchiaPassword = ''
-            // newPassword.value = ''
-            // confirmPassword.value = ''
             const { error } = await useFetch(`/api/remotegate/utenti/cambioPassword`, {
                 method: 'PUT' as any,
                 body: form

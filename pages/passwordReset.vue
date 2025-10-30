@@ -11,22 +11,20 @@
         <div v-if="!token">
             <form @submit.prevent="requestReset" class="xl:max-w-3xl mx-auto flex flex-col gap-5">
                 <UFormField label="Inserisci l'email associata al tuo utente" required class="col-span-2">
-                    <UInput v-model="email" placeholder="Email" class="w-full" required />
+                    <UInput type="email" v-model="email" placeholder="Email" class="w-full" required />
                 </UFormField>
-                <UButton type="submit" label="Richiedi recupero" color="success" variant="subtle" size="xl"
-                    class="max-w-fit self-center btn flex justify-center" icon="ion:refresh-circle-sharp" />
+                <UButton type="submit" label="Richiedi recupero" size="xl"
+                    class="btn max-w-fit self-center flex justify-center" icon="ion:refresh-circle-outline" />
             </form>
-            <p v-if="message" class="font-semibold text-2xl">{{ message }}</p>
         </div>
 
         <div v-else-if="!tokenValid">
-            <p style="color: red">{{ error }}</p>
+            <p style="color: red">Token non valido, riprovare<br />{{ error }}</p>
         </div>
 
         <div v-else>
-            <form @submit.prevent="resetPassword"
-                class="max-w-3xl flex flex-col lg:grid xl:grid-cols-3 lg:items-end gap-3">
-                <UFormField label="Nuova password" required class="col-span-2">
+            <form @submit.prevent="resetPassword" class="w-full flex flex-col lg:grid lg:grid-cols-2 gap-y-5 gap-x-3">
+                <UFormField label="Nuova password" required>
                     <UInput required v-model="password" placeholder="Nuova password" size="lg"
                         :type="showPassword ? 'text' : 'password'" class="w-full"
                         :ui="{ trailing: 'pe-1', base: 'no-edge-eye' }">
@@ -39,7 +37,7 @@
                         </template>
                     </UInput>
                 </UFormField>
-                <UFormField label="Conferma password" required class="col-span-2">
+                <UFormField label="Conferma password" required>
                     <UInput required v-model="confirmPassword" placeholder="Conferma password" size="lg"
                         :type="showConfirmPassword ? 'text' : 'password'" class="w-full" :ui="{ trailing: 'pe-1' }">
                         <template #trailing>
@@ -51,21 +49,24 @@
                         </template>
                     </UInput>
                 </UFormField>
-                <UButton :disabled="isSubmitting" type="submit" label="Salva" size="xl"
-                    class="btn max-w-40 flex justify-center" trailing-icon="lucide:circle-check" />
+                <div class="col-span-2 flex justify-center">
+                    <UButton :disabled="isSubmitting" type="submit" label="Salva" size="xl" class="btn px-12"
+                        icon="lucide:circle-check" />
+                </div>
             </form>
-            <p v-if="error" class="text-error font-semibold text-2xl">{{ error }}</p>
+            <!-- <p v-if="error" class="text-error font-semibold text-2xl">{{ error }}</p>
             <p v-if="success" class="text-success font-semibold text-2xl py-5">
                 Password aggiornata con successo! Verrai reindirizzato al login...
-            </p>
+            </p> -->
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { ref } from 'vue'
 import { useUserStore } from '@/stores/user'
+const { setToast } = useGlobalToast()
 
 const route = useRoute()
 const toast = useToast()
@@ -75,7 +76,6 @@ const user = useUserStore()
 const email = ref('')
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
-const message = ref('')
 
 const tokenValid = ref(true)
 
@@ -86,6 +86,7 @@ onMounted(async () => {
         } catch (e: any) {
             tokenValid.value = false
             error.value = e?.data?.statusMessage || 'Token non valido'
+            setToast('error', 'Token non valido', error.value)
         }
     }
 })
@@ -98,44 +99,27 @@ const requestReset = async () => {
             body: { email: email.value }
         })
         if (res.success) {
-            toast.add({
-                title: 'Invio Email',
-                description: `Link per il recupero password inviato a: ${email.value}`,
-                color: 'success',
-                icon: 'lucide:circle-check'
-            })
+            setToast('success', 'Invio Email', `Link per il recupero password inviato a: ${email.value}`)
         }
     } catch (err: any) {
-        toast.add({
-            title: 'Invio Email',
-            description: `Errore durante l'invio mail a ${email.value};\nErrore: ${err.statusCode === 400 ? 'Email non valida.' : (err?.data?.statusMessage || 'Errore sconosciuto.')}`,
-            color: 'error',
-            icon: 'ion:warning-outline'
-        })
+        setToast('error', 'Invio Email', `Errore durante l'invio mail a ${email.value};\nErrore: ${err.statusCode === 400 ? 'Email non valida.' : (err?.data?.statusMessage || 'Errore sconosciuto.')}`)
     }
 }
 
 const password = ref("");
 const confirmPassword = ref("");
 const error = ref("");
-const success = ref(false);
 const isSubmitting = ref(false);
 
 const resetPassword = async () => {
     error.value = "";
 
-    if (!token) {
-        error.value = "Token mancante.";
-        return;
-    }
+    if (!token) error.value = "Token mancante.";
+    if (!password.value || !confirmPassword.value) error.value = "Inserisci la nuova password e la conferma.";
+    if (password.value !== confirmPassword.value) error.value = "Le password non coincidono.";
 
-    if (!password.value || !confirmPassword.value) {
-        error.value = "Inserisci la nuova password e la conferma.";
-        return;
-    }
-
-    if (password.value !== confirmPassword.value) {
-        error.value = "Le password non coincidono.";
+    if (error.value.length) {
+        setToast('error', 'Errore', error.value)
         return;
     }
 
@@ -150,13 +134,14 @@ const resetPassword = async () => {
             },
         });
 
-        success.value = true;
+        setToast('success', 'Successo', 'Password aggiornata con successo! Verrai reindirizzato al login...')
         setTimeout(() => {
             user.clearUser()
             navigateTo('/login')
         }, 3000);
     } catch (e: any) {
         error.value = e?.data?.statusMessage || "Errore durante il recupero.";
+        setToast('error', 'Errore', error.value)
     } finally {
         isSubmitting.value = false;
     }

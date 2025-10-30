@@ -77,7 +77,7 @@
       class="flex flex-col gap-y-4 lg:grid lg:grid-cols-2 lg:gap-8"
       :class="currentImpianti.length > 3 ? 'xl:grid-cols-4' : currentImpianti.length > 2 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'">
       <UChip v-for="impianto in currentImpianti" :key="impianto.url" :color="impianto.ip_vpn ? 'success' : 'neutral'"
-        inset :ui="{ base: 'ring-0 top-1.5 xl:top-2.5 right-1.5 xl:right-2.5 size-4 xl:size-6' }" class="chip">
+        inset :ui="{ base: 'ring-0 top-2.5 right-2.5 size-4' }" class="chip">
         <UCard variant="soft" :ui="{
           root: 'w-full h-full bg-background-top/90 divide-none rounded-xl border-px',
           header: 'relative p-2.5 sm:px-5 lg:py-4 flex flex-col items-start bg-background-top text-default rounded-t-xl',
@@ -96,8 +96,9 @@
 
           <template #default>
             <div class="col-span-8 flex flex-col gap-y-0.5 justify-evenly *:text-sm">
-              <p v-if="user.isAdmin">Contratto:&nbsp;&nbsp;
-                <span v-if="impianto.stato" class="font-semibold py-0.5 border border-transparent rounded-md text-black"
+              <p v-if="user.isAdmin">
+                <span v-if="user.isAdmin && impianto.stato"
+                  class="font-semibold py-0.5 border border-transparent rounded-md text-black"
                   :class="getStatoClass(impianto.stato)">
                   {{ impianto.stato }}
                 </span>
@@ -143,12 +144,11 @@
           </template>
 
           <template #footer v-if="user.isSuperAdmin && impianto?.ip_vpn">
-            <div class="flex flex-row items-center justify-evenly gap-x-2 *:text-sm">
-              <p v-if="impianto?.ip_vpn">IP LAN: <b>{{ impianto.ip_vpn }}</b></p>
-              <p v-if="impianto?.inizio_collegamento">
-                Inizio collegamento:
-                <NuxtTime :datetime="impianto.inizio_collegamento" locale="it-IT" />
-              </p>
+            <div class="w-full flex flex-row items-center justify-between *:text-sm">
+              <div v-if="impianto?.ip_vpn">IP VPN:<br /><span class="font-bold">{{ impianto.ip_vpn }}</span></div>
+              <div v-if="impianto?.inizio_collegamento" class="text-right">Inizio collegamento:<br />
+                <NuxtTime class="block" :datetime="impianto.inizio_collegamento" locale="it-IT" />
+              </div>
             </div>
           </template>
         </UCard>
@@ -344,9 +344,12 @@ const getStatoClass = (stato: string) => {
       css += 'bg-[#f1d477] px-1.5'
       break;
     case 'ATTIVO':
-      css += 'bg-[#3dbc15] px-1.5'
+      css += 'bg-[#c4e0a9] px-1.5'
       break;
     case 'SCADUTO':
+      css += 'bg-[#dbdbdb] px-1.5'
+      break;
+    case 'EXPIRED':
       css += 'bg-[#dbdbdb] px-1.5'
       break;
 
