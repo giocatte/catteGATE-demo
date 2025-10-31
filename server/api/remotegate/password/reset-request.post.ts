@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
 
         // 1.5. Eliminazione di token generati precedentemente per lo stesso utente
         await client.query(
-            'DELETE FROM remotegate_it.reset_token WHERE username = $1',
+            'DELETE FROM reset_token WHERE username = $1',
             [username]
         )
 
@@ -46,13 +46,15 @@ export default defineEventHandler(async (event) => {
 
         // 3. Inserisce il token
         await client.query(
-            `INSERT INTO remotegate_it.reset_token (username, token, expires_at)
+            `INSERT INTO reset_token (username, token, expires_at)
             VALUES ($1, $2, $3)`,
             [username, token, expiresAt]
         )
 
         // 4. Invio email (per ora stampiamo il link)
-        const resetLink = `${config.PUBLIC_BASE_URL}/passwordReset?token=${token}`
+        const tenant = Common.getCurrentTenant(event)
+        const tenantF = tenant.length && tenant === 'remotegate_it' ? 'www.' : `${tenant}.`
+        const resetLink = `https://${tenantF}remotegate.it/passwordReset?token=${token}`
         console.log(`Link reset per ${email}: ${resetLink}`)
 
         // Invio effettivo mail per reset password: 

@@ -113,7 +113,7 @@ const form = reactive<{
     societa?: string
     valido: boolean
     usernameresponsabile?: string
-    nuovaPassword: string
+    nuovaPassword: string | null
 }>({
     username: utente.value?.username,
     nome: utente.value?.nome,
@@ -123,7 +123,7 @@ const form = reactive<{
     societa: utente.value?.societa,
     valido: true,
     usernameresponsabile: utente.value?.usernameresponsabile,
-    nuovaPassword: ''
+    nuovaPassword: null
 })
 
 const { start, finish } = useLoadingIndicator()
@@ -166,9 +166,13 @@ function chiediConferma(title: string): Promise<boolean> {
 async function salvaModifiche() {
     const confermato = await chiediConferma(`Confermi le modifiche apportate al tuo profilo?`)
     if (confermato) {
-        if (form.nuovaPassword != null && form.nuovaPassword.length > 0) {
-            showPassword.value = false
-            form.nuovaPassword = bcrypt.hashSync(form.nuovaPassword, 10)
+        const pwdError = ref<string | null>(null)
+        if (form.nuovaPassword) {
+            const { error: pwderror } = await useFetch(`/api/remotegate/utenti/cambioPassword`, {
+                method: 'PUT' as any,
+                body: { nuovaPassword: form.nuovaPassword, username: form.username }
+            })
+            if (pwderror) pwdError.value = pwderror.value?.statusMessage || null
         }
         if (!form.username || !user.isSuperAdmin) form.username = utente.value?.email.replace('.', '').replace('@', '.')
         const { error } = await useFetch(`/api/remotegate/utenti/${username}`, {
@@ -176,7 +180,7 @@ async function salvaModifiche() {
             body: form
         })
 
-        if (error.value) toast.add({
+        if (error.value|| pwdError.value) toast.add({
             title: 'Errore',
             description: `Inserimento fallito: ${error.value?.message}`,
             color: 'error',

@@ -1,5 +1,5 @@
 // server/api/remotegate/grantUrl.get.ts
-import { defineEventHandler, getQuery, getCookie, setCookie, createError, sendRedirect } from 'h3'
+import { defineEventHandler, getQuery, getCookie, setCookie, createError, sendRedirect, deleteCookie } from 'h3'
 import { v4 as uuidv4 } from 'uuid'
 import { Base64 } from 'js-base64'
 import { getTenantDatabaseConnection } from '~/server/utils/db'
@@ -193,11 +193,18 @@ export default defineEventHandler(async (event) => {
         await client.query('COMMIT')
         logger.info('✅ Transazione committata')
 
+        const allCookies = parseCookies(event)
+        for (const key in allCookies) {
+            if (key.startsWith('plantKey_')) {
+                deleteCookie(event, key, { domain: rootDomain, path: '/' })
+            }
+        }
+
         // Set del cookie
         setCookie(event, cookieName, newCookieValue, {
             domain: rootDomain,
             path: '/',
-            maxAge: 4 * 60 * 60,
+            maxAge: 1 * 60 * 60,
             httpOnly: false,
         })
 
@@ -207,7 +214,10 @@ export default defineEventHandler(async (event) => {
         logger.info(`✅ Redirect finale a: ${finalUrl}`)
         logger.info('=== GRANT URL SUCCESS ===')
 
-        return renderRedirectPage(event, finalUrl)
+        // return renderRedirectPage(event, finalUrl)
+
+        // 🔧 Nuova versione renderRedirectPage: con rimozione di tutti i cookie "plantKey_"
+        return renderRedirectPageWithCleanup(event, finalUrl, cookieName, newCookieValue)
 
     } catch (err) {
         await client.query('ROLLBACK')
@@ -230,4 +240,31 @@ export default defineEventHandler(async (event) => {
 function renderRedirectPage(event: any, targetUrl: string) {
     event.node.res.setHeader('Content-Type', 'text/html')
     return `<html><head><script type="text/javascript">window.location = "${targetUrl}";</script></head><body><a href="${targetUrl}">Accedi</a></body></html>`
+}
+
+function renderRedirectPageWithCleanup(event: any, targetUrl: string, cookieName: string, cookieValue: string) {
+    event.node.res.setHeader('Content-Type', 'text/html')
+    const html = `
+    <html>
+      <head>
+        <script type="text/javascript">
+          // 🔹 Rimuove tutti i cookie plantKey_ nel dominio corrente
+          document.cookie.split(';').forEach(c => {
+            const [name] = c.trim().split('=');
+            if (name.startsWith('plantKey_')) {
+              document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            }
+          });
+          // 🔹 Imposta il nuovo cookie
+          document.cookie = "${cookieName}=${cookieValue}; path=/;";
+          // 🔹 Redirect alla pagina finale
+          window.location = "${targetUrl}";
+        </script>
+      </head>
+      <body>
+        <p>Reindirizzamento in corso...</p>
+        <a href="${targetUrl}">Clicca qui se non vieni reindirizzato automaticamente</a>
+      </body>
+    </html>`
+    return html
 }

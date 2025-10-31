@@ -9,6 +9,10 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
   const route = useRoute()
   const routeSplits = route.fullPath.split('/')
 
+  const { tenant } = useTenant()
+  const tenantMRadmin = ref(tenant.value === 'remotegate_it')
+
+
   const handleSelect = (lo: boolean = false) => {
     emit('close')
     if (lo === true) user.clearUser()
@@ -65,11 +69,13 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
         icon: 'ion:arrow-graph-up-right',
         defaultOpen: true,
         active: route.fullPath.includes('/mobilerouter'),
+        class: !tenantMRadmin.value ? 'hidden' : null,
         children: [
           {
             label: 'Gestione mobileROUTER',
             to: "/mobilerouter/dispositivi",
             description: 'Visualizza la lista dei dispositivi',
+            class: !tenantMRadmin.value ? 'hidden' : null,
             icon: 'lucide:list',
             onSelect: handleSelect
           },
@@ -77,11 +83,13 @@ export function getNavigationItems(emit: (event: "close", ...args: any[]) => voi
             label: 'Log accessi',
             to: "/mobilerouter/logsAccessi",
             description: 'Log accessi ai siti',
+            class: !tenantMRadmin.value ? 'hidden' : null,
             icon: 'lucide:clipboard-list',
             onSelect: handleSelect
           },
           {
             label: 'Certificati',
+            class: !tenantMRadmin.value ? 'hidden' : null,
             icon: 'lucide:file-key-2',
             defaultOpen: route.fullPath.includes('/certificati') || route.fullPath.includes('/newCertificato'),
             active: route.fullPath.includes('/certificati') || route.fullPath.includes('/newCertificato'),

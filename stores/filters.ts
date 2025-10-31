@@ -6,6 +6,11 @@ enum OnlineStatus {
     Connessi = "Connessi",
     Disconnessi = "Disconnessi"
 }
+enum OnlineStatusRouters {
+    Tutti = "Tutti i routers",
+    Connessi = "Connessi",
+    Disconnessi = "Disconnessi"
+}
 
 export const useFiltersStore = defineStore('filters', {
     state: () => ({
@@ -27,7 +32,7 @@ export const useFiltersStore = defineStore('filters', {
         },
         dispositivi: {
             serialeMac: '',
-            online: false,
+            online: OnlineStatusRouters.Tutti as OnlineStatusRouters,
             stato: [] as string[],
             sito: [] as string[],
             pagina: 1
@@ -57,7 +62,7 @@ export const useFiltersStore = defineStore('filters', {
                     this.utenti = { email: '', username: '', nome: '', cognome: '', societa: '', categoria: [] }
                     break;
                 case 'dispositivi':
-                    this.dispositivi = { serialeMac: '', online: false, stato: [], sito: [], pagina: 1 }
+                    this.dispositivi = { serialeMac: '', online: OnlineStatusRouters.Tutti, stato: [], sito: [], pagina: 1 }
                     break;
                 case 'logsAccessi':
                     this.logsAccessi = { sito: '', generale: '', pagina: 1, pageSize: useDevice().isMobile ? 15 : 15, dateRange: { start: '', end: '' } }

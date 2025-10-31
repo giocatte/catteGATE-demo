@@ -7,6 +7,7 @@ export default defineEventHandler(async (event) => {
   await requireSuperAdmin(event)
 
   const username = getRouterParam(event, 'username');
+  if (!username) return createError({ statusCode: 400, statusMessage: 'Username mancante!' })
 
   const client = await getTenantDatabaseConnection(event)
   try {
@@ -16,8 +17,8 @@ export default defineEventHandler(async (event) => {
     );
 
     return { success: true, message: 'Utente eliminato' };
-  } catch (err) {
-    const errorMessage = err instanceof Error ? err.toString() : 'Errore in eliminazione a DB';
-    throw createError({ statusCode: 500, message: 'Errore del server', statusMessage: errorMessage });
+  } catch (err: any) {
+    console.error('Errore durante eliminazione utente:', err);
+    return createError({ statusCode: 500, statusMessage: err.message });
   } finally { client.release() }
 });

@@ -10,11 +10,10 @@
                 Torna indietro
             </NuxtLink>
             <UButton v-if="user.isSuperAdmin" icon="ion:ios-trash-outline" label="Elimina Utente" color="error"
-                variant="solid" class="font-semibold shadow-2xl hover:shadow-xs"
-                @click="eliminaUtente(utente?.username)" />
+                variant="solid" class="font-semibold shadow-2xl hover:shadow-xs" @click="eliminaUtente" />
         </div>
         <h1 class="title">Modifica Utente <span class="font-normal italic" v-if="utente?.email">{{ utente.email
-                }}</span></h1>
+        }}</span></h1>
         <div v-if="pending">Caricamento...</div>
         <div v-else>
             <UContainer>
@@ -60,8 +59,7 @@
                         </UInput>
                     </UFormField>
                     <UFormField label="Responsabile" v-if="user.isAdmin">
-                        <UInput v-model="form.usernameresponsabile" placeholder="Responsabile" disabled
-                            class="w-full" />
+                        <UInput v-model="form.emailresponsabile" placeholder="Responsabile" disabled class="w-full" />
                     </UFormField>
                     <UButton type="submit" label="Salva utente" color="success" variant="solid" size="xl"
                         class="btn submit" icon="ion:checkmark-circle-outline" />
@@ -75,7 +73,6 @@
 import { Categoria, categoriaOptions } from '@/server/utils/roles'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ref, reactive, onMounted } from 'vue'
-import bcrypt from 'bcryptjs'
 
 const route = useRoute()
 const router = useRouter()
@@ -131,6 +128,7 @@ const fetchUtente = async () => {
             societa: utente.value?.societa || '',
             valido: utente.value?.valido || false,
             usernameresponsabile: utente.value?.usernameresponsabile || '',
+            emailresponsabile: utente.value?.emailresponsabile || ''
         })
     } catch (e) {
         error.value = e
@@ -149,7 +147,8 @@ const form = reactive<{
     societa?: string
     valido: boolean
     usernameresponsabile?: string
-    nuovaPassword: string
+    emailresponsabile: string,
+    nuovaPassword: string | null
 }>({
     username: utente.value?.username,
     nome: utente.value?.nome,
@@ -159,7 +158,8 @@ const form = reactive<{
     societa: utente.value?.societa,
     valido: true,
     usernameresponsabile: utente.value?.usernameresponsabile,
-    nuovaPassword: ''
+    emailresponsabile: utente.value?.emailresponsabile,
+    nuovaPassword: null
 })
 
 const { start, finish } = useLoadingIndicator()
@@ -202,17 +202,20 @@ function chiediConferma(title: string): Promise<boolean> {
 async function salvaModifiche() {
     const confermato = await chiediConferma(`Confermi le modifiche apportate a ${utente.value?.email}?`)
     if (confermato) {
-        if (form.nuovaPassword != null && form.nuovaPassword.length > 0) {
-            showPassword.value = false
-            form.nuovaPassword = bcrypt.hashSync(form.nuovaPassword, 10)
-        }
         if (!form.username || !user.isSuperAdmin) form.username = utente.value?.email.replace('.', '').replace('@', '.')
         const { error } = await useFetch(`/api/remotegate/utenti/${username}`, {
             method: 'PUT' as any,
             body: form
         })
-
-        if (error.value) toast.add({
+        const pwdError = ref<string | null>(null)
+        if (form.nuovaPassword) {
+            const { error: pwderror } = await useFetch(`/api/remotegate/utenti/cambioPassword`, {
+                method: 'PUT' as any,
+                body: { nuovaPassword: form.nuovaPassword, username: form.username }
+            })
+            if (pwderror) pwdError.value = pwderror.value?.statusMessage || null
+        }
+        if (error.value || pwdError.value) toast.add({
             title: 'Errore',
             description: `Inserimento fallito: ${error.value?.message}`,
             color: 'error',
@@ -230,52 +233,43 @@ async function salvaModifiche() {
     }
 }
 
-async function eliminaUtente(username: string) {
+async function eliminaUtente() {
     const confermato = await chiediConferma(`Sei sicuro di voler eliminare ${utente.value?.email}?`)
     if (confermato) {
+        // try {
+        // const { data, error } = await useFetch('/api/auth/logout', { method: 'POST', params: { username } })
+        // const logout = await $fetch('/api/auth/logout', { method: 'POST', params: { username: username } })
+        // if (logout.message) {
         try {
-            const { data, error } = await useFetch('/api/auth/logout', { method: 'POST', params: { username } })
-            if (data.value) {
-                try {
-                    const { data, error } = await useFetch(`/api/remotegate/utenti/${username}`, {
-                        method: 'DELETE' as any
-                    });
-                    if (data.value) {
-                        toast.add({
-                            title: 'Eliminazione',
-                            description: `Utente '${utente.value?.email}' eliminato con successo!`,
-                            color: 'success',
-                            icon: 'ion:trash'
-                        })
-                        await navigateTo('/utenti');
-                    }
-                    else if (error.value) {
-                        toast.add({
-                            title: 'Eliminazione',
-                            description: `Errore durante l'eliminazione di '${utente.value?.email}': ${error?.value.statusMessage}`,
-                            color: 'error',
-                            icon: 'ion:trash'
-                        })
-                    }
-                } catch (err) {
-                    toast.add({
-                        title: 'Eliminazione',
-                        description: `Impossibile eliminare l'utente '${utente.value?.email}'. Errore: ${err}`,
-                        color: 'warning',
-                        icon: 'ion:trash'
-                    })
-                }
+            const res = await $fetch(`/api/remotegate/utenti/${username}`, { method: 'DELETE' });
+            if (res) {
+                toast.add({
+                    title: 'Eliminazione',
+                    description: `Utente '${utente.value?.email}' eliminato con successo!`,
+                    color: 'success',
+                    icon: 'ion:trash'
+                })
+                await navigateTo('/utenti');
             }
-        } catch (error) {
+        } catch (err: any) {
+            console.debug(err)
+            console.error(err.value.statusMessage)
             toast.add({
                 title: 'Eliminazione',
-                description: `Impossibile eliminare l'utente '${utente.value?.email}'. Errore: ${error}`,
-                color: 'warning',
+                description: `Errore durante l'eliminazione di '${utente.value?.email}': ${error.value.statusMessage}`,
+                color: 'error',
                 icon: 'ion:trash'
             })
         }
     }
+    // } catch (error) {
+    //     toast.add({
+    //         title: 'Eliminazione',
+    //         description: `Impossibile eliminare l'utente '${utente.value?.email}'. Errore: ${error}`,
+    //         color: 'warning',
+    //         icon: 'ion:trash'
+    //     })
+    // }
+    // }
 }
 </script>
-
-<style scoped></style>

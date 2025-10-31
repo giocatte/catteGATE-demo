@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     try {
         const result = await client.query(
             `SELECT username, expires_at
-            FROM remotegate_it.reset_token
+            FROM reset_token
             WHERE token = $1`,
             [token]
         );

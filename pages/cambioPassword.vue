@@ -11,9 +11,9 @@
             <form v-if="utente" @submit.prevent="cambioPassword"
                 class="w-full flex flex-col xl:grid xl:grid-cols-3 gap-y-5 xl:gap-3">
                 <UFormField label="Vecchia password" required class="row-start-1 col-start-1">
-                    <UInput required v-model="oldPassword" placeholder="Vecchia password" size="lg" class="w-full"
-                        :ui="{ trailing: 'pe-1' }" :type="showOldPassword ? 'text' : 'password'"
-                        @blur="comparePasswords">
+                    <UInput required v-model="form.vecchiaPassword" placeholder="Vecchia password" size="lg"
+                        class="w-full" :ui="{ trailing: 'pe-1' }" :type="showOldPassword ? 'text' : 'password'">
+                        <!-- @blur="comparePasswords"> -->
                         <template #trailing>
                             <UButton color="neutral" variant="link" size="sm"
                                 :icon="showOldPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
@@ -25,8 +25,8 @@
                 </UFormField>
                 <UFormField label="Nuova password" required class="row-start-1 col-start-2">
                     <UInput required v-model="newPassword" placeholder="Nuova password" size="lg" class="w-full"
-                        :ui="{ trailing: 'pe-1' }" :type="showNewPassword ? 'text' : 'password'"
-                        @change="comparePasswords">
+                        :ui="{ trailing: 'pe-1' }" :type="showNewPassword ? 'text' : 'password'">
+                        <!-- @change="comparePasswords"> -->
                         <template #trailing>
                             <UButton color="neutral" variant="link" size="sm"
                                 :icon="showNewPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
@@ -38,8 +38,8 @@
                 </UFormField>
                 <UFormField label="Conferma Nuova password" required class="row-start-1 col-start-3">
                     <UInput required v-model="confirmPassword" placeholder="Conferma Nuova password" size="lg"
-                        class="w-full" :ui="{ trailing: 'pe-1' }" :type="showConfirmPassword ? 'text' : 'password'"
-                        @change="comparePasswords">
+                        class="w-full" :ui="{ trailing: 'pe-1' }" :type="showConfirmPassword ? 'text' : 'password'">
+                        <!-- @change="comparePasswords"> -->
                         <template #trailing>
                             <UButton color="neutral" variant="link" size="sm"
                                 :icon="showConfirmPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
@@ -49,7 +49,7 @@
                         </template>
                     </UInput>
                 </UFormField>
-                <UButton :disabled="!enableSubmit" type="submit" label="Salva" color="success" variant="solid" size="xl"
+                <UButton type="submit" label="Salva" color="success" variant="solid" size="xl"
                     class="row-start-2 col-start-2 place-self-center btn w-44 mt-5 justify-center"
                     icon="ion:checkmark-circle-outline" />
             </form>
@@ -65,17 +65,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useUserStore } from '@/stores/user'
-import bcrypt from 'bcryptjs'
 
 const user = useUserStore()
 
 const showOldPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
-const pwdError = ref('')
-const enableSubmit = ref(false)
-
-onMounted(() => comparePasswords())
 
 const { data: utente, pending, error } = await useAsyncData(() =>
     $fetch<{
@@ -87,7 +82,6 @@ const { data: utente, pending, error } = await useAsyncData(() =>
         societa: string
         valido: boolean
         usernameresponsabile: string
-        password: string
     }>(`/api/remotegate/utenti/${user.username}`)
 )
 
@@ -100,97 +94,28 @@ const form = reactive({
     societa: utente.value?.societa,
     valido: true,
     usernameresponsabile: utente.value?.usernameresponsabile,
+    vecchiaPassword: '',
     nuovaPassword: '',
-    cambioPassword: true
 })
 
-const oldPassword = ref("");
 const newPassword = ref("");
 const confirmPassword = ref("");
 const success = ref(false);
 const toast = useToast()
-
-const isOldPasswordValid = ref(false)
-const isNewPasswordValid = ref(false)
-const isConfirmPasswordValid = ref(false)
-
-const comparePasswords = () => {
-    enableSubmit.value = false
-    pwdError.value = ''
-
-    if (!utente.value?.password) {
-        pwdError.value = 'Errore nel recupero password utente.'
-        return
-    }
-
-    // Verifica old password
-    if (oldPassword.value) {
-        const matchOld = bcrypt.compareSync(oldPassword.value, utente.value.password)
-        if (!matchOld) {
-            pwdError.value = 'Password diversa da quella corrente.'
-            isOldPasswordValid.value = false
-            return
-        } else {
-            isOldPasswordValid.value = true
-        }
-    }
-
-    // Verifica new password diversa da old
-    if (newPassword.value) {
-        if (newPassword.value === oldPassword.value) {
-            pwdError.value = 'La nuova password deve essere diversa dalla vecchia.'
-            isNewPasswordValid.value = false
-            return
-        } else {
-            isNewPasswordValid.value = true
-        }
-    }
-
-    // Verifica conferma password
-    if (confirmPassword.value) {
-        if (confirmPassword.value !== newPassword.value) {
-            pwdError.value = 'La conferma non coincide con la nuova password.'
-            isConfirmPasswordValid.value = false
-            return
-        } else {
-            isConfirmPasswordValid.value = true
-        }
-    }
-
-    if (isOldPasswordValid.value && isNewPasswordValid.value && isConfirmPasswordValid.value) {
-        enableSubmit.value = true
-        pwdError.value = ''
-    }
-}
-
-watch(pwdError, (val) => {
-    if (val.length) {
-        toast.add({
-            title: 'Errore',
-            description: val,
-            color: 'error',
-            icon: 'ion:warning-outline'
-        })
-    } else toast.clear()
-})
-
 const cambioPassword = async () => {
-    if (isOldPasswordValid && isNewPasswordValid && isConfirmPasswordValid) {
+    if (newPassword.value === confirmPassword.value) {
         try {
             showOldPassword.value = false
             showNewPassword.value = false
             showConfirmPassword.value = false
-            form.nuovaPassword = bcrypt.hashSync(confirmPassword.value, 10)
-            oldPassword.value = ''
-            newPassword.value = ''
-            confirmPassword.value = ''
-            const { error } = await useFetch(`/api/remotegate/utenti/${user.username}`, {
+            form.nuovaPassword = confirmPassword.value
+            const { error } = await useFetch(`/api/remotegate/utenti/cambioPassword`, {
                 method: 'PUT' as any,
                 body: form
             })
             if (error.value) toast.add({
                 title: 'Errore',
-                description: `Cambio password fallito: ${error.value?.message}`,
+                description: `Cambio password fallito: ${error.value?.statusMessage}`,
                 color: 'error',
                 icon: 'ion:warning-outline'
             })

@@ -59,6 +59,11 @@ export default defineNuxtRouteMiddleware(async (to) => {
         return navigateTo('/login')
       }
     } else {
+      const me = await $fetch('/api/me')
+      if (!me?.username) {
+        user.clearUser()
+        return navigateTo('/login')
+      }
       // 🔒 Se già loggato e client-side, controlla il ruolo direttamente da Pinia
       if (superadminOnlyPages.some(p => to.path.startsWith(p)) && user.categoria !== 'SuperAmministratore') {
         return navigateTo('/impianti')

@@ -1,16 +1,22 @@
 <template>
-    <UContainer v-if="route.path" id="mainContainer"
-        class="w-full overflow-x-hidden xl:fixed px-0 sm:px-0 lg:px-0 max-h-svh xl:max-h-none overflow-y-auto xl:overflow-y-hidden"
-        :class="pathsToExclude.includes(route.path) || !openSlider ? 'xl:max-w-full xl:top-0 xl:left-0' : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
+    <div v-if="!tenantRead"
+        class="absolute top-0 h-screen w-screen size-full flex flex-col items-center justify-center">
+        <UIcon name="lucide:loader" class="animate-spin bg-primary" size="40" />
+    </div>
+    <UContainer v-else-if="route.path" id="mainContainer" class="w-full overflow-x-hidden xl:fixed px-0 sm:px-0 lg:px-0"
+        :class="pathsToExclude.includes(route.path) || !openSlider
+            ? 'xl:max-w-full xl:top-0 xl:left-0'
+            : 'xl:max-w-[85vw] top-0 right-0 px-0 mx-0'">
         <Particles v-if="route.path === '/login'" />
-        <div id="Layout" class="sticky top-0 left-0 bg-background w-full z-20">
+        <div id="Layout" class="bg-background w-full z-20">
             <div v-if="user.isAuthenticated">
                 <!-- <SideBar class="not-xl:hidden fixed top-0 left-0 h-lvh z-30 w-[16.25vw]" /> -->
                 <nav
-                    class="w-full flex items-center justify-center bg-background-top shadow-[0px_2px_13px_0px_#00000024] h-10">
+                    class="relative w-full grid grid-cols-3 grid-rows-1 grid-flow-col justify-items-center bg-background-top shadow-[0px_2px_13px_0px_#00000024] h-10 px-4 sm:px-6 lg:px-8 xl:pl-20 xl:pr-[92px]">
 
                     <UButton v-if="!openSlider" icon="lucide:menu" variant="ghost" size="xl" @click="toggleSlider()"
-                        class="absolute top-0 left-0 md:left-16 p-0 m-2 bg-transparent cursor-pointer text-background" />
+                        class="justify-self-start p-0 bg-transparent cursor-pointer text-background" />
+                    <span v-else class="bg-transparent" />
                     <USlideover :dismissible="!$device.isDesktop" :overlay="!$device.isDesktop"
                         :modal="!$device.isDesktop" v-model:open="openSlider" @close="toggleSlider()"
                         close-icon="lucide:x" side="left"
@@ -40,26 +46,19 @@
                             </NuxtLink>
                         </template>
                     </USlideover>
-                    <!-- <div v-if="!$device.isMobile" id="navigation"
-                        class="absolute top-0 left-16 flex flex-row items-center">
-                        <Icon @click="$router.back()" class="cursor-pointer" size="24" name="lucide:chevron-left" />
-                        <Icon @click="$router.forward()" class="cursor-pointer" size="24" name="lucide:chevron-right" />
-                    </div> -->
                     <ClientOnly>
                         <NuxtImg :src="`/images/logo_remotegate_top${isDark ? '_bianco' : ''}.png`"
-                            alt="Logo Remotegate" class="max-h-full lg:mr-8 py-1" format="webp" />
+                            alt="Logo Remotegate" class="max-h-full py-1" format="webp" />
                     </ClientOnly>
-                    <div v-if="!$device.isMobile"
-                        class="absolute top-0 right-0 md:right-20 h-full flex flex-row items-center">
+                    <!-- <div class="w-24 h-full py-1 flex flex-row justify-center">
+                        <USeparator orientation="vertical" class="h-svh w-4" color="error" />
+                    </div> -->
+                    <div v-if="!$device.isMobile" class="justify-self-end h-full flex flex-row items-center">
                         <UBadge v-if="utenteInSession.length" variant="soft" color="neutral" size="lg"
                             class="flex flex-row items-center gap-0.5 bg-transparent px-0">
                             <Icon name="lucide:user" />
                             <p>{{ utenteInSession }}</p>
                         </UBadge>
-                        <!-- <UBadge variant="soft" color="neutral">
-                            <NuxtTime :datetime="dataNow" locale="it-IT" hour-cycle="h24" hour="2-digit"
-                                minute="2-digit" />
-                        </UBadge> -->
                     </div>
                 </nav>
             </div>
@@ -104,12 +103,12 @@ import { useFiltersStore } from '@/stores/filters'
 import { computed } from 'vue'
 import { getNavigationItems } from '~/composables/navigationItems.client'
 import Particles from '~/components/Particles.vue'
+import { useTenant } from '~/composables/Tenant'
 
 const route = useRoute()
 const pathsToExclude = ['/login', '/passwordReset']
-
-const dataNow = ref(Date.now())
-let clockInterval: NodeJS.Timeout;
+const tenantRead = ref(false)
+const { tenant } = useTenant()
 
 const user = useUserStore()
 const utenteInSession = ref('')
@@ -124,21 +123,22 @@ const isDark = computed({
     }
 })
 
+const { isDesktop } = useDevice()
+const openSlider = ref(isDesktop)
+const viewPort = ref(import.meta.client ? window.innerWidth : 0)
+
 onMounted(() => {
-    clockInterval = setInterval(() => {
-        dataNow.value = Date.now()
-    }, 1000);
+    window.addEventListener('resize', () => viewPort.value = window.innerWidth)
     if (colorMode.value !== colorMode.preference) {
         colorMode.preference = colorMode.value
     }
     if (user?.username.length) getUserInfo()
-    // tenantSwitchTheme()
+    if (tenant.value) tenantRead.value = true
 })
 onUnmounted(() => {
-    clearInterval(clockInterval)
+    window.removeEventListener('resize', () => viewPort.value = window.innerWidth)
 })
 
-const openSlider = ref(useDevice().isDesktop)
 defineShortcuts({
     's': () => toggleSlider(),
     escape: () => openSlider.value = false
@@ -148,7 +148,7 @@ const toggleSlider = (() => openSlider.value = !openSlider.value)
 
 const emit = defineEmits(['close'])
 const navigationItems = computed(() => getNavigationItems((event, ...args) => {
-    if (event === 'close' && !useDevice().isDesktop) {
+    if (event === 'close' && (!isDesktop || viewPort.value < 1280)) {
         toggleSlider()
     }
 }))

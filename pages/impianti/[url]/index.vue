@@ -73,14 +73,20 @@
           </UFormField>
 
           <UFormField label="Scadenza impianto">
-            <UPopover>
-              <UButton class="xl:min-w-56 justify-center" color="neutral" variant="subtle" icon="i-lucide-calendar">
-                {{ calendarioScadenza ? df.format(calendarioScadenza.toDate(getLocalTimeZone())) : 'Scegli una data' }}
-              </UButton>
-              <template #content>
-                <UCalendar v-model="calendarioScadenza" class="p-2" />
-              </template>
-            </UPopover>
+            <div class="flex flex-row items-center gap-x-5">
+              <UPopover>
+                <UButton class="xl:min-w-56 justify-center" color="neutral" variant="subtle" icon="i-lucide-calendar">
+                  {{ calendarioScadenza
+                    ? df.format(calendarioScadenza.toDate(getLocalTimeZone()))
+                    : 'Scegli una data' }}
+                </UButton>
+                <template #content>
+                  <UCalendar v-model="calendarioScadenza" class="p-2" />
+                </template>
+              </UPopover>
+              <UInput :ui="{ base: 'text-center', }" v-maska="'##/##/####'" placeholder="GG/MM/AAAA"
+                v-model="inputScadenza" size="lg" />
+            </div>
           </UFormField>
 
           <UButton type="submit" label="Salva impianto" color="success" variant="solid" size="xl" class="btn submit"
@@ -107,11 +113,13 @@
 import { useRoute, useRouter } from 'vue-router'
 import { reactive } from 'vue'
 import { DateFormatter, getLocalTimeZone, parseDate } from '@internationalized/date'
+import { vMaska } from 'maska/vue'
 
 const df = new DateFormatter('it-IT', {
   dateStyle: 'medium'
 })
 const calendarioScadenza = shallowRef() //shallowRef(parseDate('2099-12-31'))
+const inputScadenza = ref('')
 
 const route = useRoute()
 const router = useRouter()
@@ -149,13 +157,11 @@ function createCommessa(item: string) {
 
 const impianto = ref<any>(null)
 const pending = ref(true)
-const error = ref<any>(null)
 
 const fetchImpianto = async () => {
   try {
     pending.value = true
     impianto.value = await $fetch(`/api/remotegate/impianti/${url}`)
-    error.value = null
 
     // Popola il form con i dati aggiornati
     Object.assign(form, {
@@ -178,19 +184,27 @@ const fetchImpianto = async () => {
       calendarioScadenza.value = parseDate(jsDate.toISOString().split('T')[0])
     }
 
-  } catch (e) {
-    error.value = e
+  } catch (e: any) {
+    toast.add({ color: 'error', title: `Errore fetching Impianto ${url}`, description: e.statusMessage })
   } finally {
     pending.value = false
     finish()
   }
 }
-
+const user = useUserStore()
+const { setToast } = useGlobalToast()
+import { Categoria } from '@/server/utils/roles'
 const { start, finish } = useLoadingIndicator()
-onMounted(() => {
-  start({ force: true })
-  fetchImpianto()
-  getAutocompleteFields()
+onMounted(async () => {
+  if (user.categoria !== Categoria.SuperAmministratore) {
+    setToast('error', 'Non autorizzato', 'Non sei autorizzato a visionare questa pagina.')
+    await navigateTo('/impianti')
+  }
+  else {
+    start({ force: true })
+    fetchImpianto()
+    getAutocompleteFields()
+  }
 })
 
 const form = reactive({
@@ -227,10 +241,25 @@ watch(calendarioScadenza, (val) => {
   if (val === undefined) {
     // console.log("calendarioScadenza", val)
     form.scadenzaimpianto = ''
+    inputScadenza.value = ''
   }
   else {
-    // console.log("calendarioScadenza", val.toString())
+    console.log("calendarioScadenza", val.day, val.month, val.year)
     form.scadenzaimpianto = val.toString()
+    const jsDate = val.toDate(getLocalTimeZone())
+    const giorno = String(jsDate.getDate()).padStart(2, '0')
+    const mese = String(jsDate.getMonth() + 1).padStart(2, '0')
+    const anno = jsDate.getFullYear()
+    inputScadenza.value = `${giorno}/${mese}/${anno}`
+    console.log(inputScadenza.value)
+  }
+})
+
+watch(inputScadenza, (val) => {
+  const match = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+  if (match) {
+    const [_, gg, mm, aaaa] = match
+    calendarioScadenza.value = parseDate(`${aaaa}-${mm}-${gg}`)
   }
 })
 
@@ -310,8 +339,8 @@ async function eliminaImpianto(nome: string, url: string, idmobilerouter: string
     } catch (error: any) {
       console.error(`Errore durante l'eliminazione dell'impianto "${nome}":`, error);
       toast.add({
-        title: 'Errore',
-        description: `Errore durante l'eliminazione: ${error?.data?.message || error.message}`,
+        title: 'Errore eliminazione',
+        description: error?.data?.message || error.message,
         color: 'error',
         icon: 'ion:warning-outline'
       });

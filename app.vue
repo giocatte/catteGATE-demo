@@ -1,32 +1,45 @@
 <template>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <NuxtLoadingIndicator :height="5" style="background: var(--ui-primary);" />
-  <UApp>
+  <UApp v-if="route" :toaster="{
+    swipeThreshold: ['/login', '/passwordReset'].includes(route.fullPath) ? 5000 : 50,
+    expand: ['/login', '/passwordReset'].includes(route.fullPath) ? false : true,
+  }">
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
   </UApp>
 </template>
 
-
 <script setup lang="ts">
-const tenantTheme = useState<string>('tenantTheme', () => '')
-const isReady = ref(false)
+const route = useRoute()
+const { getServer, getClient, tenant } = useTenant()
 
-onBeforeMount(() => {
-  const hostname = window.location.hostname
-  if (hostname.startsWith('criomega')) {
-    document.documentElement.setAttribute('data-theme', 'criomega')
-    tenantTheme.value = 'criomega'
-  } else if (hostname.startsWith('clivet')) {
-    document.documentElement.setAttribute('data-theme', 'clivet')
-    tenantTheme.value = 'clivet'
-  } else {
-    document.documentElement.removeAttribute('data-theme')
-    tenantTheme.value = ''
+// Server-side first
+let currentTenant = getServer()
+if (!currentTenant) currentTenant = getClient()
+tenant.value = currentTenant
+console.debug("app.vue tenant:", tenant.value)
+
+watchEffect(() => {
+  document?.documentElement?.setAttribute('data-theme', currentTenant)
+})
+
+const showTenant = computed(() => {
+  switch (tenant.value) {
+    case 'criomega':
+      return 'Criomega -'
+    case 'ferrari':
+      return 'Ferrari -'
+    case 'mdservice':
+      return 'MD service -'
+
+    default:
+      return ''
   }
-
-  isReady.value = true
+})
+useSeoMeta({
+  title: showTenant.value
 })
 </script>
 

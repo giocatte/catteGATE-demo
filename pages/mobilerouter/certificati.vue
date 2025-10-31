@@ -189,7 +189,7 @@ async function revocaCertificato(cert: any) {
         await fetchCertificati()
         toast.add({
             title: 'Certificato revocato',
-            description: `Certifiato Cn="${cert.cn}" revocato con successo.`,
+            description: `Certificato Cn="${cert.cn}" revocato con successo.`,
             color: 'success',
             icon: 'ion:checkmark-circle-outline'
         });
@@ -197,7 +197,7 @@ async function revocaCertificato(cert: any) {
         console.error('Errore durante la revoca:', e)
         toast.add({
             title: 'Errore',
-            description: `Errore nella revoca certifiato CN="${cert.cn}", ${e}`,
+            description: `Errore nella revoca certificato CN="${cert.cn}", ${e}`,
             color: 'error',
             icon: 'ion:warning-outline'
         });

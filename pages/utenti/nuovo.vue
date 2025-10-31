@@ -85,7 +85,6 @@ async function creaUtente() {
   form.username = form.username === '' ? form.email.replace('.', '').replace('@', '.') : form.username
   form.usernameresponsabile = form.categoria === categorieDisponibili[2] ? '' : user.username
   showPwd.value = false
-  form.password = bcrypt.hashSync(form.password, 10)
   const { data, error } = await useFetch('/api/remotegate/utenti', {
     method: 'POST' as any,
     body: form
@@ -93,7 +92,7 @@ async function creaUtente() {
   if (error.value) {
     toast.add({
       title: 'Errore',
-      description: `Errore durante la creazione dell'utente '${form.email}':${error.value.message}`,
+      description: `Errore durante la creazione dell'utente '${form.email}':${error.value.statusMessage}`,
       color: 'error',
       icon: 'ion:warning-outline'
     })

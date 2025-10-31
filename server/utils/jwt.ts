@@ -13,7 +13,7 @@ export function verifyUser(token: string, JWT_SECRET: string) {
             id: string
             username: string
             email: string
-            categoria: string
+            categoria: Categoria.Utente | Categoria.Amministratore | Categoria.SuperAmministratore
             livello: number
         }
     } catch (err) {
