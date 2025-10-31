@@ -1,5 +1,5 @@
 <template>
-    <div class="relative contenitore_main">
+    <div v-if="tokenVerified" class="relative contenitore_main">
         <NuxtLink to="/login" class="backLink">
             <Icon name="ion:arrow-back" />
             Torna alla pagina di Login
@@ -8,7 +8,7 @@
             <h1 class="title">Recupero password</h1>
         </div>
 
-        <div v-if="!token">
+        <div v-if="!token || !tokenValid">
             <form @submit.prevent="requestReset" class="xl:max-w-3xl mx-auto flex flex-col gap-5">
                 <UFormField label="Inserisci l'email associata al tuo utente" required class="col-span-2">
                     <UInput type="email" v-model="email" placeholder="Email" class="w-full" required />
@@ -18,11 +18,11 @@
             </form>
         </div>
 
-        <div v-else-if="!tokenValid">
-            <p style="color: red">Token non valido, riprovare<br />{{ error }}</p>
-        </div>
+        <!-- <div v-else-if="!tokenValid">
+            <p style="color: red">Token non valido, effettuare una nuova richiesta.</p>
+        </div> -->
 
-        <div v-else>
+        <div v-else-if="token && tokenValid">
             <form @submit.prevent="resetPassword" class="w-full flex flex-col lg:grid lg:grid-cols-2 gap-y-5 gap-x-3">
                 <UFormField label="Nuova password" required>
                     <UInput required v-model="password" placeholder="Nuova password" size="lg"
@@ -77,18 +77,20 @@ const email = ref('')
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 
-const tokenValid = ref(true)
+const tokenValid = ref(false)
+const tokenVerified = ref(false)
 
 onMounted(async () => {
     if (token) {
         try {
             await $fetch('/api/remotegate/password/reset', { method: 'GET', params: { token } })
+            tokenValid.value = true
         } catch (e: any) {
-            tokenValid.value = false
-            error.value = e?.data?.statusMessage || 'Token non valido'
-            setToast('error', 'Token non valido', error.value)
+            await navigateTo('/passwordReset')
+            setToast('error', 'Token non valido', 'Il token non è corretto o è scaduto, effettuare una nuova richiesta')
         }
     }
+    tokenVerified.value = true
 })
 
 

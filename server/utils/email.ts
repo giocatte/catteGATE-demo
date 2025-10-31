@@ -376,36 +376,9 @@ export async function sendResetPasswordEmail(to: string, link: string) {
                     altrimenti clicca sul pulsante qui sotto per modificare la
                     password:
                   </p>
-                  <table
-                    role="presentation"
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    class="btn btn-primary"
-                  >
-                    <tbody>
-                      <tr>
-                        <td>
-                          <table
-                            role="presentation"
-                            border="0"
-                            cellpadding="0"
-                            cellspacing="0"
-                          >
-                            <tbody>
-                              <tr>
-                                <td>
-                                  <a href="${link}" target="_blank"
-                                    >RESET PASSWORD</a
-                                  >
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  <div class="btn btn-primary">
+                    <a href="${link}" target="_blank">RESET PASSWORD</a>
+                  </div>
                   <p>&nbsp;</p>
                   <p>p.s. Il link è valido solo per 1 ora!</p>
                 </td>
