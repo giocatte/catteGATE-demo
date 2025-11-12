@@ -26,7 +26,7 @@ Per riferimenti aggiuntivi, è presente un dump delle mail in `Appunti/ScambioMa
 
 * `Nuxt/remotegate_nuxt3-2025/` → codice sorgente Nuxt 3.
 
-  * Framework: **Nuxt 3.17.1** (Nitro 2.12.1).
+  * Framework: **Nuxt 3.19.3** (Nitro 2.12.7, Vite 7.1.11, Vue 3.5.22).
 * `Nuxt/nuxt3-remotegate-deploy/` → build pronta per il deploy.
 
   * Contenuto rigenerato dallo script `moveDeploy.bat`.
