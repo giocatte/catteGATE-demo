@@ -18,7 +18,7 @@ Questo repository raccoglie il progetto **RemoteGATE** (porting 2025 in Nuxt 3).
 Oltre al codice sorgente, contiene appunti, materiale storico e risorse tecniche necessarie per sviluppo e manutenzione.
 
 Gli **appunti di modifiche, riunioni e osservazioni** sono disponibili nella cartella [`Appunti/`](./Appunti).
-Per riferimenti aggiuntivi, è previsto un dump delle mail in `Appunti/ScambioMail`
+Per riferimenti aggiuntivi, è presente un dump delle mail in `Appunti/ScambioMail`
 
 ---
 
