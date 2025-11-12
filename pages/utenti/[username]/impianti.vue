@@ -37,7 +37,7 @@
 							v-for="impianto in impiantiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? impiantiAssociatiFiltrati.length : 10)"
 							:key="impianto.id" :color="impianto.online ? 'success' : 'neutral'" :ui="{ base: 'ring-0' }">
 							<UCard variant="outline"
-								:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
+								:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between', footer: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 								<template #header>
 									<UTooltip :text="impianto.text">
 										<p class="font-semibold text-base text-ellipsis line-clamp-1 w-full">{{ impianto.text }}</p>
@@ -59,6 +59,15 @@
 									<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 										<UButton icon="lucide:pencil" color="warning" variant="ghost" />
 									</NuxtLink>
+								</template>
+								<template #footer>
+									<p class="text-sm *:font-semibold">Scadenza:
+										<NuxtTime v-if="impianto.scadenzaimpianto" :datetime="impianto.scadenzaimpianto" locale="it-IT"
+											date-style="long" />
+										<span v-else>nessuna</span>
+									</p>
+									<p v-if="impianto.stato" class="text-sm font-semibold border border-transparent rounded-md text-black"
+										:class="getStatoClass(impianto.stato)">{{ impianto.stato }}</p>
 								</template>
 							</UCard>
 						</UChip>
@@ -85,7 +94,7 @@
 							v-for="impianto in impiantiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? impiantiAssociabiliFiltrati.length : 10)"
 							:key="impianto.id" :color="impianto.online ? 'success' : 'neutral'" :ui="{ base: 'ring-0' }">
 							<UCard variant="outline"
-								:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
+								:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between', footer: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 								<template #header>
 									<UTooltip :text="impianto.text">
 										<p class="font-semibold text-base text-ellipsis line-clamp-1 w-full">{{ impianto.text }}</p>
@@ -107,6 +116,15 @@
 									<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 										<UButton icon="lucide:pencil" color="warning" variant="ghost" />
 									</NuxtLink>
+								</template>
+								<template #footer>
+									<p class="text-sm *:font-semibold">Scadenza:
+										<NuxtTime v-if="impianto.scadenzaimpianto" :datetime="impianto.scadenzaimpianto" locale="it-IT"
+											date-style="long" />
+										<span v-else>nessuna</span>
+									</p>
+									<p v-if="impianto.stato" class="text-sm font-semibold border border-transparent rounded-md text-black"
+										:class="getStatoClass(impianto.stato)">{{ impianto.stato }}</p>
 								</template>
 							</UCard>
 						</UChip>
@@ -141,7 +159,7 @@
 						v-for="impianto in impiantiAssociatiFiltrati.slice(0, mostraTuttiAssociati ? impiantiAssociatiFiltrati.length : 20)"
 						:key="impianto.id" size="xl" :color="impianto.online ? 'success' : 'neutral'" :ui="{ base: 'ring-0' }">
 						<UCard variant="outline"
-							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
+							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between', footer: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 							<template #header>
 								<UTooltip :text="impianto.text">
 									<p class="font-semibold text-base text-ellipsis line-clamp-1 w-full">{{ impianto.text }}</p>
@@ -162,6 +180,15 @@
 								<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 									<UButton icon="lucide:pencil" color="warning" variant="ghost" />
 								</NuxtLink>
+							</template>
+							<template #footer>
+								<p class="text-sm *:font-semibold">Scadenza:
+									<NuxtTime v-if="impianto.scadenzaimpianto" :datetime="impianto.scadenzaimpianto" locale="it-IT"
+										date-style="long" />
+									<span v-else>nessuna</span>
+								</p>
+								<p v-if="impianto.stato" class="text-sm font-semibold border border-transparent rounded-md text-black"
+									:class="getStatoClass(impianto.stato)">{{ impianto.stato }}</p>
 							</template>
 						</UCard>
 					</UChip>
@@ -193,7 +220,7 @@
 						v-for="impianto in impiantiAssociabiliFiltrati.slice(0, mostraTuttiAssociabili ? impiantiAssociabiliFiltrati.length : 16)"
 						:key="impianto.id" size="xl" :color="impianto.online ? 'success' : 'neutral'" :ui="{ base: 'ring-0' }">
 						<UCard variant="outline"
-							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
+							:ui="{ root: 'w-full', header: 'py-1 sm:px-2 flex flex-row items-center justify-between', body: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between', footer: 'py-1 sm:p-1 sm:px-2 flex flex-row items-center justify-between' }">
 							<template #header>
 								<UTooltip :text="impianto.text">
 									<p class="font-semibold text-base text-ellipsis line-clamp-1 w-full">{{ impianto.text }}</p>
@@ -214,6 +241,15 @@
 								<NuxtLink v-if="user.isSuperAdmin" :to="`/impianti/${impianto.id}`" class="cursor-pointer">
 									<UButton icon="lucide:pencil" color="warning" variant="ghost" />
 								</NuxtLink>
+							</template>
+							<template #footer>
+								<p class="text-sm *:font-semibold">Scadenza:
+									<NuxtTime v-if="impianto.scadenzaimpianto" :datetime="impianto.scadenzaimpianto" locale="it-IT"
+										date-style="long" />
+									<span v-else>nessuna</span>
+								</p>
+								<p v-if="impianto.stato" class="text-sm font-semibold border border-transparent rounded-md text-black"
+									:class="getStatoClass(impianto.stato)">{{ impianto.stato }}</p>
 							</template>
 						</UCard>
 					</UChip>
@@ -335,6 +371,33 @@ async function aggiornaAssociazioni(url: string, associare: boolean) {
 			color: 'error'
 		})
 	}
+}
+
+
+const getStatoClass = (stato: string) => {
+	let css = '';
+	switch (stato.toUpperCase()) {
+		case 'DA VERIFICARE':
+			css += 'bg-[#e49191] px-1'
+			break;
+		case 'DA AVVIARE':
+			css += 'bg-[#f1d477] px-1'
+			break;
+		case 'ATTIVO':
+			css += 'bg-[#c4e0a9] px-1'
+			break;
+		case 'SCADUTO':
+			css += 'bg-[#dbdbdb] px-1'
+			break;
+		case 'EXPIRED':
+			css += 'bg-[#dbdbdb] px-1'
+			break;
+
+		default:
+			css += 'text-foreground px-0'
+			break;
+	}
+	return css
 }
 
 </script>

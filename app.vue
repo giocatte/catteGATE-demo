@@ -1,10 +1,9 @@
 <template>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <NuxtLoadingIndicator :height="5" style="background: var(--ui-primary);" />
   <UApp v-if="route" :toaster="{
     swipeThreshold: ['/login', '/passwordReset'].includes(route.fullPath) ? 5000 : 50,
     expand: ['/login', '/passwordReset'].includes(route.fullPath) ? false : true,
   }">
+    <NuxtLoadingIndicator :height="5" style="background: var(--ui-primary);" />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
@@ -14,6 +13,23 @@
 <script setup lang="ts">
 const route = useRoute()
 const { getServer, getClient, tenant } = useTenant()
+
+useSeoMeta({
+  // title: 'remoteGATE',
+  description: 'remoteGATE: i tuoi impianti remoti sempre con te.',
+  ogTitle: 'remoteGATE',
+  ogDescription: 'remoteGATE: i tuoi impianti remoti sempre con te.',
+  ogUrl: 'https://remotegate.it',
+  twitterCard: 'summary_large_image',
+  robots: 'index, follow',
+})
+defineWebPage({
+  name: 'remoteGATE',
+  url: 'https://remotegate.it',
+})
+// defineOgImageComponent('NuxtSeo', {
+//   title: 'remoteGATE',
+// })
 
 // Server-side first
 let currentTenant = getServer()
