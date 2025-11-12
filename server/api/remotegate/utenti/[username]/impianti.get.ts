@@ -21,6 +21,8 @@ export default defineEventHandler(async (event: H3Event) => {
           '#' AS parent,
           i.nome AS text,
           i.commessa,
+          i.stato,
+          i.scadenzaimpianto,
           i.tipoimpianto AS tipo,
           mr.ip_vpn
         FROM impianto i
@@ -39,6 +41,8 @@ export default defineEventHandler(async (event: H3Event) => {
           '#' AS parent,
           i.nome AS text,
           i.commessa,
+          i.stato,
+          i.scadenzaimpianto,
           i.tipoimpianto AS tipo,
           mr.ip_vpn
         FROM impianto i
@@ -57,6 +61,8 @@ export default defineEventHandler(async (event: H3Event) => {
       parent: "#",
       text: row.text,
       commessa: row.commessa,
+      stato: row.stato,
+      scadenzaimpianto: row.scadenzaimpianto,
       online: (row.ip_vpn && String(row.ip_vpn).length > 0) ? true : false,
       tipo: row.tipo,
       state: { opened: true },

@@ -22,8 +22,20 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: "it",
       },
-      link: [{ rel: "icon", type: "image/x-icon", href: "/remotegate_favicon.ico" }],
-      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1, maximum-scale=1' }]
+      meta: [
+        { charset: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        {
+          name: "description",
+          content: "remoteGATE: i tuoi impianti remoti sempre con te.",
+        },
+        { name: "author", content: "Criotherm Zeta Plus; Giosuè Cattelan" },
+        { name: "robots", content: "index, follow" },
+      ],
+      link: [
+        { rel: "icon", type: "image/x-icon", href: "/remotegate_favicon.ico" },
+        { rel: "canonical", href: "https://remotegate.it" },
+      ],
     },
     pageTransition: { name: 'page', mode: 'out-in' }
   },
@@ -35,12 +47,22 @@ export default defineNuxtConfig({
     "@nuxtjs/device",
     "@nuxtjs/google-fonts",
     'nuxt-particles',
-    "@nuxt/image"
+    "@nuxt/image",
+    "@nuxtjs/sitemap",
+    "@nuxtjs/seo"
   ],
   css: [
     "~/assets/css/main.css",
     "~/assets/css/tailwind.css",
   ],
+  site: {
+    url: 'remotegate.it',
+    name: 'remoteGATE',
+    description: "I tuoi impianti remoti, sempre con te.",
+  },
+  sitemap:{
+    exclude:['/mobilerouter/**', '/utenti/**', 'impianti/nuovo']
+  },
   ui: {
     colorMode: true,
     fonts: false,

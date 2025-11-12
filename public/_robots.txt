@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /$
+Allow: /remotegate_favicon.ico
+Allow: /images/
+Disallow: /mobilerouter/*
+Disallow: /utenti/*
+Disallow: /impianti/nuovo
