@@ -54,11 +54,13 @@
                         <USeparator orientation="vertical" class="h-svh w-4" color="error" />
                     </div> -->
                     <div v-if="!$device.isMobile" class="justify-self-end h-full flex flex-row items-center">
-                        <UBadge v-if="utenteInSession.length" variant="soft" color="neutral" size="lg"
-                            class="flex flex-row items-center gap-0.5 bg-transparent px-0">
-                            <Icon name="lucide:user" />
-                            <p>{{ utenteInSession }}</p>
-                        </UBadge>
+                        <!-- <UContextMenu :items="contextItems"> -->
+                            <UBadge v-if="utenteInSession.length" variant="soft" color="neutral" size="lg"
+                                class="flex flex-row items-center gap-0.5 bg-transparent px-0">
+                                <Icon name="lucide:user" />
+                                <p>{{ utenteInSession }}</p>
+                            </UBadge>
+                        <!-- </UContextMenu> -->
                     </div>
                 </nav>
             </div>
@@ -98,6 +100,7 @@
 
 <script setup lang="ts">
 const version = 'v2.0.0'
+import type { ContextMenuItem } from '@nuxt/ui'
 import { useUserStore } from '@/stores/user'
 import { useFiltersStore } from '@/stores/filters'
 import { computed } from 'vue'
@@ -112,6 +115,11 @@ const { tenant } = useTenant()
 
 const user = useUserStore()
 const utenteInSession = ref('')
+// const contextItems = ref<ContextMenuItem[]>([
+//     { label: 'Profilo', type: 'link', icon: 'lucide:user-cog', to: '/profile' },
+//     { label: 'Cambio password', type: 'link', icon: 'lucide:refresh-ccw', to: '/cambioPassword' },
+//     { label: 'Logout', type: 'link', icon: 'lucide:log-out', onSelect: () => user.clearUser() },
+// ])
 
 const colorMode = useColorMode()
 const isDark = computed({
