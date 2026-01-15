@@ -63,7 +63,7 @@ export default defineEventHandler(async (event) => {
     idx++;
 
     //Esclusione vista Impianti scaduti per gli Utenti non Amministratori
-    conditions.push(`(impianto.scadenzaimpianto IS NOT NULL AND impianto.scadenzaimpianto > CURRENT_DATE)`); //impianto.scadenzaimpianto IS NULL OR 
+    conditions.push(`(impianto.scadenzaimpianto IS NOT NULL AND impianto.scadenzaimpianto >= CURRENT_DATE)`); //impianto.scadenzaimpianto IS NULL OR 
   }
 
   // MOD: Join con mobilerouter per utenti non 'Utente'
