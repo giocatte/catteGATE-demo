@@ -17,8 +17,8 @@ export default defineNuxtConfig({
   app: {
     baseURL: "/",
     head: {
-      title: "remoteGATE", // default fallback title,
-      titleTemplate: "%s remoteGATE",
+      title: "catteGATE", // default fallback title,
+      titleTemplate: "%s catteGATE",
       htmlAttrs: {
         lang: "it",
       },
@@ -27,7 +27,7 @@ export default defineNuxtConfig({
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         {
           name: "description",
-          content: "remoteGATE: i tuoi impianti remoti sempre con te.",
+          content: "catteGATE: i tuoi impianti remoti sempre con te.",
         },
         { name: "author", content: "Criotherm Zeta Plus; Giosuè Cattelan" },
         { name: "robots", content: "index, follow" },
@@ -57,11 +57,11 @@ export default defineNuxtConfig({
   ],
   site: {
     url: 'remotegate.it',
-    name: 'remoteGATE',
+    name: 'catteGATE',
     description: "I tuoi impianti remoti, sempre con te.",
   },
-  sitemap:{
-    exclude:['/mobilerouter/**', '/utenti/**', 'impianti/nuovo']
+  sitemap: {
+    exclude: ['/mobilerouter/**', '/utenti/**', 'impianti/nuovo']
   },
   ui: {
     colorMode: true,
@@ -92,8 +92,8 @@ export default defineNuxtConfig({
       enabled: false,
     },
     manifest: {
-      name: "remoteGATE",
-      short_name: "remoteGATE",
+      name: "catteGATE",
+      short_name: "catteGATE",
       start_url: "/",
       display: "standalone",
       background_color: "#ffffff",
@@ -127,6 +127,7 @@ export default defineNuxtConfig({
       DATABASE_URL: process.env.DATABASE_URL,
       JWT_SECRET: process.env.JWT_SECRET,
       NODE_ENV: process.env.NODE_ENV,
+      appMode: process.env.APP_MODE
     }
   },
 });

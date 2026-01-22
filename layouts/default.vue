@@ -37,7 +37,7 @@
                                 :ui="{ link: 'not-data-active:text-default/65' }" />
                         </template>
                         <template #footer>
-                            <p class="w-full text-sm">remoteGATE {{ version }}</p>
+                            <p class="w-full text-sm">catteGATE {{ version }}</p>
                             <NuxtLink class="flex flex-row w-full h-5" to="https://www.criotherm.com" target="_blank">
                                 <ClientOnly>
                                     <NuxtImg :src="`/images/powered_by_${isDark ? 'bianco' : 'nero'}_menu.png`"
@@ -85,7 +85,7 @@
                     </NuxtLink>
                 </div>
                 <div class="flex-1/3 flex justify-end">
-                    <UButton :label="$device.isMobile ? 'remoteGATE' : 'scopri remoteGATE'"
+                    <UButton :label="$device.isMobile ? 'catteGATE' : 'scopri catteGATE'"
                         to="https://www.criotherm.com/remotegate/" target="_blank" icon="lucide:circle-help"
                         class="text-default bg-transparent border not-dark:border-black dark:border-white px-1.5 py-0.5" />
                 </div>

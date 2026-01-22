@@ -18,7 +18,7 @@ export async function sendResetPasswordEmail(to: string, link: string) {
   })
 
   // await transporter.sendMail({
-  //     from: '"remoteGATE" <noreply@remotegate.it>',
+  //     from: '"catteGATE" <noreply@remotegate.it>',
   //     bcc:'matteo.ferraresso@criotherm.com',
   //     to,
   //     subject: 'Reset password',
@@ -30,7 +30,7 @@ export async function sendResetPasswordEmail(to: string, link: string) {
   // })
 
   await transporter.sendMail({
-    from: '"remoteGATE" <noreply@remotegate.it>',
+    from: '"catteGATE" <noreply@remotegate.it>',
     bcc: 'matteo.ferraresso@criotherm.com',
     to,
     subject: 'Reset password',
@@ -398,7 +398,7 @@ export async function sendResetPasswordEmail(to: string, link: string) {
                 <tr>
                   <td class="content-block">
                     <p>
-                      remoteGATE by <a href="https://www.criotherm.com">CZ+</a>
+                      catteGATE by <a href="https://www.criotherm.com">CZ+</a>
                     </p>
                   </td>
                 </tr>

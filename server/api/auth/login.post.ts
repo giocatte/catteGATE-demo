@@ -3,6 +3,7 @@ import { defineEventHandler, readBody, setCookie, getHeader } from "h3";
 import { getTenantDatabaseConnection } from "@/server/utils/db";
 import { randomUUID } from "crypto";
 import { signUser } from "@/server/utils/jwt";
+import { demoUsers } from '~/server/utils/demoUsers';
 
 const config = useRuntimeConfig();
 
@@ -33,6 +34,19 @@ function normalizeIp(ip: string) {
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
+
+  if (config.public.appMode === 'demo') {
+    const user = demoUsers.find(u => u.username === body.username && u.password === body.password)
+
+    if (!user) throw createError({ statusCode: 401 })
+
+    return {
+      username: user.username,
+      categoria: user.ruolo,
+      demo: true
+    }
+  }
+
   // accetta sia email che username in un unico campo
   const { email, username, login, password } = body as {
     email?: string; username?: string; login?: string; password?: string;

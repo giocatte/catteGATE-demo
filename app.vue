@@ -15,20 +15,20 @@ const route = useRoute()
 const { getServer, getClient, tenant } = useTenant()
 
 useSeoMeta({
-  // title: 'remoteGATE',
-  description: 'remoteGATE: i tuoi impianti remoti sempre con te.',
-  ogTitle: 'remoteGATE',
-  ogDescription: 'remoteGATE: i tuoi impianti remoti sempre con te.',
+  // title: 'catteGATE',
+  description: 'catteGATE: i tuoi impianti remoti sempre con te.',
+  ogTitle: 'catteGATE',
+  ogDescription: 'catteGATE: i tuoi impianti remoti sempre con te.',
   ogUrl: 'https://remotegate.it',
   twitterCard: 'summary_large_image',
   robots: 'index, follow',
 })
 defineWebPage({
-  name: 'remoteGATE',
+  name: 'catteGATE',
   url: 'https://remotegate.it',
 })
 // defineOgImageComponent('NuxtSeo', {
-//   title: 'remoteGATE',
+//   title: 'catteGATE',
 // })
 
 // Server-side first
